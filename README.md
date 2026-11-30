@@ -7,8 +7,8 @@ thin-walled folded concrete shells.
 ![Crack opening in a thin-walled folded concrete module](docs/figures/crack_opening_wb10.png)
 
 *Cracks in the WB1.0 module at its peak load, 28.56 kN at 8.8 mm imposed deflection: microplane M7 concrete, embedded carbon rovings,
-swept hexahedral mesh, computed on an NVIDIA H100. Each black line is a crack where it meets the surface, wider where it
-opens more (0.1–0.3 mm, 0.3–1 mm, over 1 mm); cracks under 0.1 mm are not drawn.*
+swept hexahedral mesh (drawn on top), computed on an NVIDIA H100. Each plate is a crack at an integration point, in its
+crack plane, larger and redder as it opens wider (0.05 mm to 0.28 mm, the 98th percentile of the run; dark red above).*
 
 The shells are built from waterbomb modules: thin carbon-reinforced concrete plates folded like origami and bolted into
 slabs and façades. Every stage works on the same closed-form geometry, so a change of one design parameter runs through the
