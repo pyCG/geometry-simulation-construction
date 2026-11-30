@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "waterbomb"
+version = "0.1.0"
+description = "Parametric origami-inspired waterbomb CRC module: geometry, assembly, visualisation, export"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+viz = ["k3d", "matplotlib", "pillow"]
+scan = ["trimesh", "scipy", "open3d"]
+atena = ["shapely>=2.0"]
+web = ["fastapi", "uvicorn", "streamlit", "plotly"]
+dev = ["pytest", "jupyter", "nbconvert"]
+
+[tool.setuptools.package-data]
+"waterbomb.symmetric" = ["vendor/*.js"]
+
+[tool.setuptools.packages.find]
+include = ["waterbomb*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

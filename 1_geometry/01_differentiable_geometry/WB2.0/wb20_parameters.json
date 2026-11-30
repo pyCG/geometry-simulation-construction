@@ -1,0 +1,104 @@
+{
+ "name": "WB2.0",
+ "description": "Parameters of the WB2.0 module: the cast series, the scanned WB2-LC3 modules and the 2 x 3 demonstrator. The seven module parameters equal the design point DP-SERIES of inputs/symmetric_inputs.json.",
+ "date": "2026-10-16",
+ "units": {
+  "lengths": "mm",
+  "gamma": "rad"
+ },
+ "module": {
+  "a": 120,
+  "b": 330,
+  "c": 80,
+  "gamma": 0.524,
+  "e_x": 40,
+  "e_y": 20,
+  "h": 15
+ },
+ "bolt": {
+  "size": "M10",
+  "d_b": 10.0,
+  "d_head": 30.0,
+  "e_b": 36.0,
+  "bolt_config": [
+   [
+    23,
+    13,
+    -1,
+    36.0,
+    67.146,
+    14.0
+   ],
+   [
+    31,
+    3,
+    1,
+    36.0,
+    10.85,
+    31.007
+   ]
+  ],
+  "openings_ur": {
+   "bolt 1, plate VII": [
+    [
+     216.01,
+     311.67,
+     21.64
+    ],
+    [
+     216.01,
+     308.59,
+     7.3
+    ]
+   ],
+   "bolt 1 of the neighbour, plate IV": [
+    [
+     50.0,
+     120.85,
+     21.65
+    ],
+    [
+     50.0,
+     117.77,
+     35.98
+    ]
+   ],
+   "bolt 2, plate IV": [
+    [
+     92.99,
+     366.72,
+     74.42
+    ],
+    [
+     92.99,
+     363.64,
+     88.75
+    ]
+   ],
+   "bolt 2 of the neighbour, plate VII": [
+    [
+     173.02,
+     65.81,
+     74.43
+    ],
+    [
+     173.02,
+     62.73,
+     60.09
+    ]
+   ]
+  },
+  "source": "bolt positions fitted to GH-Rhino/WB2.0-Reference.3dm on 2026-10-16: the axes of its 16 openings lie on the package bolt axes within 0.004 mm; TMSEB.check_bolts passes",
+  "note": "M10 bolts, d_b = 10 mm. The reference has Ø18 openings, the placeholders of the fabrication around the bolts, which the model does not carry. bolt_config is the long form [reference node, TMSE facet, proj sign, e_b, d1, d2] per bolt of the upper-right quarter; the other quarters mirror it. Both reference corners are right angles, so the geometry fixes e_b + d1 and e_b + d2 only, and e_b keeps the 36 mm of the earlier layout. openings_ur: centre on the interface face and exit of each opening, module frame, mm. The earlier layout (e_b 36, d1 31, d2 14 for both bolts) is the one of DP-SERIES."
+ },
+ "assembly": {
+  "kind": "TMSEB",
+  "n_x": 2,
+  "n_y": 3,
+  "instructions": "demonstrator_2x3 of inputs/symmetric_inputs.json"
+ },
+ "used_by": [
+  "GH-Rhino/make_gh.py: slider defaults of the forward group of Symmetric_Final_Assembly.gh and the panel bolt_config",
+  "notebooks: WaterbombModule(**module_inputs('DP-SERIES')) builds the same module (with the earlier bolt layout of DP-SERIES)"
+ ]
+}

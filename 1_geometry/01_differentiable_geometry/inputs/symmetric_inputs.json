@@ -1,0 +1,264 @@
+{
+ "version": "1.0",
+ "generated_by": "PhD/01_Symmetric_Waterbomb/notebooks/00_inputs.ipynb",
+ "date": "2026-10-17",
+ "active": "DP-UNIT",
+ "design_points": {
+  "WB_FIGURES": {
+   "description": "Catalogue reference: the package defaults, used by the derivation and demonstration notebooks (kinematics, catalogue, mapping, sheet layers, reinforcement, bolts, TMSEB/ZTMSEB, assembly instructions).",
+   "module": {
+    "a": 150,
+    "b": 400,
+    "c": 100,
+    "e_x": 40,
+    "e_y": 20,
+    "gamma": 0.524,
+    "h": 15,
+    "s_width": 12.7,
+    "s_depth": 28,
+    "layers": [
+     7.5
+    ],
+    "l_x": 12.7,
+    "l_y": 12.7,
+    "c_reinf": 0.0,
+    "margin": 1.0,
+    "bolt_config": null,
+    "e_b": 20,
+    "d_min": null,
+    "d1": 0,
+    "d2": 0,
+    "d_b": 12.0,
+    "d_head": null,
+    "h_head": null,
+    "n_seg": 32
+   }
+  },
+  "DP-SERIES": {
+   "description": "The analysed and manufactured series: the 27 WCCM runs, the four scanned WB2-LC3 modules, the DOE baseline, the formwork and the visualisation notebook.",
+   "module": {
+    "a": 120,
+    "b": 330,
+    "c": 80,
+    "e_x": 40,
+    "e_y": 20,
+    "gamma": 0.524,
+    "h": 15,
+    "s_width": 12.7,
+    "s_depth": 12.7,
+    "layers": [
+     7.5
+    ],
+    "l_x": 12.7,
+    "l_y": 12.7,
+    "c_reinf": 1.0,
+    "margin": 1.0,
+    "bolt_config": null,
+    "e_b": 36,
+    "d_min": null,
+    "d1": 31,
+    "d2": 14,
+    "d_b": 10.0,
+    "d_head": null,
+    "h_head": null,
+    "n_seg": 32
+   }
+  },
+  "WB_FASSADE": {
+   "description": "The facade module: WB 2.0 (DP-SERIES) without offsets, e_x = e_y = 0, flat; the design of WB_fa\u00e7ade.ipynb and 08_JP_Fassade.",
+   "module": {
+    "a": 120,
+    "b": 330,
+    "c": 80,
+    "e_x": 0,
+    "e_y": 0,
+    "gamma": 0.524,
+    "h": 15,
+    "s_width": 12.7,
+    "s_depth": 12.7,
+    "layers": [
+     7.5
+    ],
+    "l_x": 12.7,
+    "l_y": 12.7,
+    "c_reinf": 1.0,
+    "margin": 1.0,
+    "bolt_config": null,
+    "e_b": 36,
+    "d_min": null,
+    "d1": 31,
+    "d2": 14,
+    "d_b": 10.0,
+    "d_head": null,
+    "h_head": null,
+    "n_seg": 32
+   }
+  },
+  "DP-UNIT": {
+   "description": "The assembly unit: cast, tested and exported to ATENA (deeper c and steeper gamma than the series); the design of the manufacturing-quantities notebook.",
+   "module": {
+    "a": 120,
+    "b": 330,
+    "c": 150,
+    "e_x": 40,
+    "e_y": 20,
+    "gamma": 0.6,
+    "h": 15,
+    "s_width": 12.7,
+    "s_depth": 12.7,
+    "layers": [
+     7.5
+    ],
+    "l_x": 12.7,
+    "l_y": 12.7,
+    "c_reinf": 1.0,
+    "margin": 1.0,
+    "bolt_config": null,
+    "e_b": 36,
+    "d_min": null,
+    "d1": 31,
+    "d2": 14,
+    "d_b": 10.0,
+    "d_head": null,
+    "h_head": null,
+    "n_seg": 32
+   }
+  }
+ },
+ "assembly": {
+  "kind": "TMSEB",
+  "unit": [
+   [
+    0,
+    1,
+    1,
+    "Q_ur"
+   ],
+   [
+    0,
+    2,
+    2,
+    "Q_ul"
+   ],
+   [
+    0,
+    3,
+    3,
+    "Q_ll"
+   ],
+   [
+    0,
+    4,
+    4,
+    "Q_lr"
+   ]
+  ],
+  "demonstrator_2x3": [
+   [
+    0,
+    1,
+    1,
+    "E"
+   ],
+   [
+    0,
+    2,
+    2,
+    "E"
+   ],
+   [
+    0,
+    3,
+    3,
+    "E"
+   ],
+   [
+    0,
+    4,
+    4,
+    "E"
+   ],
+   [
+    1,
+    5,
+    2,
+    "E"
+   ],
+   [
+    5,
+    6,
+    1,
+    "E"
+   ],
+   [
+    5,
+    7,
+    2,
+    "E"
+   ],
+   [
+    6,
+    8,
+    1,
+    "Q_ll"
+   ],
+   [
+    7,
+    9,
+    2,
+    "Q_lr"
+   ],
+   [
+    3,
+    10,
+    3,
+    "Q_ur"
+   ],
+   [
+    4,
+    11,
+    4,
+    "Q_ul"
+   ],
+   [
+    3,
+    12,
+    4,
+    "H_u"
+   ],
+   [
+    6,
+    13,
+    2,
+    "H_l"
+   ],
+   [
+    2,
+    14,
+    2,
+    "V_r"
+   ],
+   [
+    2,
+    15,
+    3,
+    "V_r"
+   ],
+   [
+    1,
+    16,
+    1,
+    "V_l"
+   ],
+   [
+    1,
+    17,
+    4,
+    "V_l"
+   ]
+  ]
+ },
+ "material": {
+  "rho_concrete_kg_per_m3": 2400.0
+ }
+}

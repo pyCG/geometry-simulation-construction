@@ -1,0 +1,18 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  design-stages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install stage 01 and test dependencies
+        run: |
+          pip install -e "1_geometry/01_differentiable_geometry[viz,dev]"
+          pip install scipy shapely trimesh pandas plotly fastapi uvicorn ipywidgets anywidget
+      - name: 01 Differentiable geometry
+        run: cd 1_geometry/01_differentiable_geometry && pytest -q
+      - name: 02 Assembly design
+        run: cd 1_geometry/02_assembly_design && pytest -q

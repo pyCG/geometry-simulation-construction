@@ -1,0 +1,132 @@
+{
+ "source": "WB1.0.stp (Rhino 8, 2026-10-24), lower facets = design surface, frame of the package, ur quarter",
+ "a": 250.0,
+ "b": 403.75,
+ "c": 161.25,
+ "e_x": 71.5,
+ "e_y": 0.0,
+ "gamma": 0.583,
+ "gamma_deg": 33.4,
+ "ridge_fold_angle_deg": 38.96,
+ "h": 15.0,
+ "thickness": "normal to the facets",
+ "t_pad": 8.0,
+ "pads": "on the four lateral quads, top side",
+ "web": {
+  "length": 309.8,
+  "thickness": 15.0,
+  "z": [
+   15.9,
+   150.5
+  ]
+ },
+ "nodes": {
+  "C_i": [
+   71.5,
+   -0.0,
+   0.01
+  ],
+  "V": [
+   160.27,
+   -0.0,
+   134.63
+  ],
+  "M": [
+   481.77,
+   -0.0,
+   134.63
+  ],
+  "U": [
+   321.5,
+   380.65,
+   134.61
+  ],
+  "H": [
+   0.0,
+   380.65,
+   134.61
+  ]
+ },
+ "y_folded": 380.65,
+ "z_folded": 134.61,
+ "z_folded_rule": 134.6,
+ "theta": 0.0,
+ "L": {
+  "x": 963.5,
+  "y_design": 761.3,
+  "y_bbox": 771.3,
+  "z": 149.6
+ },
+ "holes_ur": [
+  {
+   "facet": "top trapezoid",
+   "centre": [
+    102.35,
+    108.8,
+    38.49
+   ],
+   "diameter": 12.28,
+   "to_central_crease": 115.4,
+   "to_diagonal_fold": 34.5,
+   "to_outer_edge": 288.3
+  },
+  {
+   "facet": "top trapezoid",
+   "centre": [
+    180.96,
+    333.51,
+    117.95
+   ],
+   "diameter": 12.28,
+   "to_central_crease": 353.7,
+   "to_diagonal_fold": 93.2,
+   "to_outer_edge": 50.0
+  },
+  {
+   "facet": "lateral quad",
+   "centre": [
+    353.17,
+    108.78,
+    96.15
+   ],
+   "diameter": 12.28,
+   "to_ridge": 115.4,
+   "to_diagonal_fold": 103.3,
+   "to_outer_edge": 288.4,
+   "to_module_end": 128.6
+  },
+  {
+   "facet": "lateral quad",
+   "centre": [
+    431.77,
+    333.51,
+    16.67
+   ],
+   "diameter": 12.28,
+   "to_ridge": 353.7,
+   "to_diagonal_fold": 44.6,
+   "to_outer_edge": 50.0,
+   "to_module_end": 50.0
+  }
+ ],
+ "neighbour": {
+  "rotation": "180 deg about z",
+  "s": [
+   534.12,
+   449.97,
+   -0.13
+  ],
+  "s_from_pairs": [
+   [
+    534.13,
+    449.96,
+    -0.12
+   ],
+   [
+    534.12,
+    449.98,
+    -0.14
+   ]
+  ]
+ }
+}
