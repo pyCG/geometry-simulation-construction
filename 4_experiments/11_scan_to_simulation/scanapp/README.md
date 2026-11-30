@@ -1,114 +1,69 @@
 # Scan app
 
-Page for the scan campaigns: the STL files of a folder against the
-analytical module, calculated once and stored.
+A page for a scan campaign. It watches a folder of STL files, compares each scan with the designed module, computes the
+results once and stores them.
 
-`../notebooks/scan_app.ipynb`: run the two cells, the page opens in the
-output of the second one. `ScanPage()` opens the campaign of the last
-session, another one with `ScanPage(campaign="...")` or on the page. VS Code's webview allows no request to
-127.0.0.1, so the page talks to the kernel over the widget's comm channel
-(`widget.py`), as the module, spacer and FE pages do. The kernel answers
-in worker threads and stays free. A calculation is its own process,
-detached from the kernel: it goes on through a kernel restart or
-interrupt, and the next `ScanPage()` finds it again.
+## Run it
 
-A kernel shows one page, `scan_pipeline` is configured for one campaign
-and one module per process: a new `ScanPage()` closes the one before.
-Separate from `WB2-LC3/scan_comparison.ipynb` for the same reason, a
-change of module on the page would clear the scans that notebook has
-loaded.
+In a notebook: open `../notebooks/scan_app.ipynb` and run the two cells. The page opens in the output of the second one.
+`ScanPage()` reopens the campaign of the last session, `ScanPage(campaign="...")` opens another. VS Code's webview blocks
+requests to 127.0.0.1, so the page talks to the kernel over the widget's comm channel (`widget.py`).
 
-The same page in a browser tab, on a server of its own:
+In a browser tab, on its own server:
 
-    cd 4_experiments/11_scan_to_simulation
-    python -m scanapp.app          # http://127.0.0.1:8772/
+```bash
+cd 4_experiments/11_scan_to_simulation
+python -m scanapp.app          # http://127.0.0.1:8772/
+```
 
-## Folders
+One kernel shows one page, because `scan_pipeline` is set up for one campaign and one module per process. A new
+`ScanPage()` closes the previous one.
 
-A campaign is a folder `data/<campaign>/`:
+## Campaign folder
 
-| folder | content |
+| Folder | Content |
 |---|---|
-| `raw/` | the scanner STLs, watched by the page (new files show up within 3 s; files chosen on the page are copied here in pieces, never overwritten; in a browser tab a drop does the same, VS Code takes a dropped file for itself and opens it in a tab) |
-| `cache/` | the pipeline caches of `WB2-LC3/scripts/scan_pipeline.py`, the same files the notebook reads |
-| `scan_registry.json` | scans the code registry does not list, entered by the app from the file name |
-| `app/module.json`, `ui.json` | the module of the comparison, the choices of the page (tab, compared scans, cut, scales) |
-| `app/status.json`, `engine.log`, `progress.json` | the last calculation |
-| `app/views/<kind><tag>/<scan>/` | what the page draws: `summary.json`, `heat.json`, `mesh.bin`, `timing.json`, `sections_<x/y/z>_v1.json` |
-| `app/views/<kind><tag>/_design/` | the cuts of the analytical module |
+| `data/<campaign>/raw/` | The scanner STLs. New files show up on the page within 3 s; files added from the page are copied here, never overwritten |
+| `data/<campaign>/cache/` | Pipeline caches of `WB2-LC3/scripts/scan_pipeline.py`, the same files the notebook reads |
+| `data/<campaign>/scan_registry.json` | Scans the code registry does not list, added from their file names |
+| `data/<campaign>/app/` | The chosen module, page settings, status of the last calculation, and the views the page draws |
 
-The per-scan results (h arrays, as-built surfaces) go to
-`WB2-LC3/Output/` for WB2-LC3, as from the notebook, and to
-`data/<campaign>/output/` for any other campaign. So the 15 scans
-of WB2-LC3 the notebook computed are ready in the app without a
-calculation, and a scan calculated in the app is ready in the notebook.
+Per-scan results go to `data/<campaign>/output/`, or to `WB2-LC3/Output/` for the WB2-LC3 campaign. So the 15 WB2-LC3 scans
+the notebook computed open in the app without a new calculation, and the other way round.
 
-## Scan ids from file names
+## Scan names
 
-The registry in `scan_pipeline.py` wins. A file it does not know gets
-`<specimen>_<yyyymmdd>`: specimen = last word of letters and a number
-(`WB2-LC3-M5.stl` → M5, no project, mix, version or age and nothing of
-the campaign name), `E0x-K` → EK0x, date = last 8 digits (yyyymmdd or ddmmyyyy). `ausschalen` in the name = scanned
-at demoulding; `8Tage` = 8 days after demoulding; otherwise the
-demoulding date of an earlier scan of the same specimen. Corrections go
-into `scan_registry.json` by hand and reach the open page; an entry that
-does not read is left out with a line on the page, the file stays as it
-is until it reads again. An added scan gets its label, its age
-and the half-turn of its specimen but no group: the sets of the notebook
-stay the lines of `SCAN_REGISTRY`, a new scan enters them by one more
-line there. In another campaign those lines do not count.
+The registry in `scan_pipeline.py` wins. Any other file gets the id `<specimen>_<yyyymmdd>`: the specimen is the last word
+made of letters and a number (`WB2-LC3-M5.stl` gives M5), and the date is the last 8 digits. `ausschalen` in the name means
+scanned at demoulding, `8Tage` means 8 days after demoulding. Corrections go into `scan_registry.json` by hand.
 
 ## Module
 
-Presets of `1_geometry/01_differentiable_geometry/presets` (WB2.0, WB1.0, saved ones),
-type TMSEB / TMSE / TMS and the seven parameters (the slit follows from
-the facets, `s_width` and `s_depth` change nothing in the geometry). Every
-module has its own stored results, also its own alignment, h columns
-and as-built surfaces (`scan_pipeline.configure` cache tag; WB2.0 TMSEB =
-the untagged campaign files, which no other module touches). A parameter
-set to 0 stays 0 in Method 1 (e_y of WB1.0). A module saved as a preset
-also opens in the module page; an existing preset is replaced only after
-asking.
+Choose a preset from `1_geometry/01_differentiable_geometry/presets` (WB2.0, WB1.0 or a saved one), the type (TMSEB, TMSE,
+TMS) and the seven parameters. Each module keeps its own stored results. A parameter set to 0 stays 0 in the refit (e_y of
+WB1.0).
 
 ## Calculation
 
-`python -m scanapp.engine <campaign> <scan> ...` runs as its own
-process, scan by scan: pipeline (alignment, Methods 1–3, thickness,
-bolt holes), aligned mesh, positioning fields and full-resolution h,
-views. Each step reads its cache when there, so only missing steps
-compute; Recalculate deletes the scan's caches first, as Calculate does
-after asking for a scan marked changed (its STL differs from the stored
-results, by date or size). A file that does not read as an STL fails
-before anything stored is deleted. Earlier scans of a specimen run first. About 0h05m00s per
-new scan. The status bar follows `app/status.json` and the stage the
-pipeline writes to `app/progress.json` (`scan_pipeline._progress`).
+`python -m scanapp.engine <campaign> <scan> ...` runs as its own process, scan by scan, so it survives a kernel restart and
+the next `ScanPage()` finds it again. Each step reads its cache when it exists, so only missing steps run. Recalculate
+deletes a scan's caches first. A new scan takes about 0h05m00s. The status bar follows `app/status.json` and
+`app/progress.json`.
 
 ## Analysis
 
-Up to three scans compared at a time (red, blue, orange; design black):
+Up to three scans at a time (red, blue, orange; design in black):
 
-- Sections: cut at x, y or z = const, slider over the whole module with
-  a fixed window, sweep; thickness across the wall at the marks of
-  `scan_explorer` (design over scan), top view with Δh and the cut. Drawn
-  in true proportions (×1); ×2/×5/×10 exaggerate z and the axis says so.
-  Every cut is stored as a ladder per scan and direction (2 mm in x and
-  y, 1 mm in z, about 1 MB per scan, 3 s per direction to build; the
-  server builds them in the background and the engine after a
-  calculation), so the page moves the cut from memory at screen rate.
-  The wall measurement is `scan_explorer._wall_at` vectorised (same
-  numbers, about 40 times faster).
-- Heatmap: Δh = h_scan − h (bands, white within ±0.5 mm), h_scan, d_pos,
-  one scale for the compared scans.
-- 3D view: the aligned meshes side by side with one camera, coloured by
-  Δh or d_pos, design outline on top.
-- Results: alignment, surface rms per method, fitted parameters, h,
-  d_pos, bolt holes, computing time per scan; CSV into the results
-  folder (`scan_results_<kind><tag>.csv`).
+- **Sections** at x, y or z = const, with a slider and sweep, in true proportions or with z exaggerated (×2, ×5, ×10).
+  Cuts are stored every 2 mm in x and y and every 1 mm in z (about 1 MB per scan), so the slider moves without
+  recomputing. The wall measurement is a vectorised version of `scan_explorer._wall_at`, same numbers, about 40 times faster.
+- **Heatmap** of the thickness deviation Δh = h_scan - h (white within ±0.5 mm), the scanned thickness, or the position
+  deviation d_pos, on one scale for all compared scans.
+- **3-D view** of the aligned meshes side by side, coloured by Δh or d_pos.
+- **Results**: alignment, surface error, fitted parameters, thickness, bolt holes and computing time per scan, with a CSV
+  export.
 
-## Checks
+## Tests
 
-`tests/test_scanapp.py` runs in a temporary campaign: scan ids, the wall
-measurement against `scan_explorer`, the stored cuts, the page without a
-server, the widget's requests (pieces, base64, campaign switch) and a real
-kernel answering over the comm channel. `run_all_checks.py` runs them,
-imports `scanapp.widget` and executes the notebook.
+`tests/test_scanapp.py` runs in a temporary campaign: scan ids, the wall measurement against `scan_explorer`, the stored
+cuts, the page without a server, the widget's requests and a real kernel answering over the comm channel.

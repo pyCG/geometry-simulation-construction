@@ -1,30 +1,35 @@
 # 15 Visualization
 
-**Status: Available**, as part of the package of stage 14 (`platform/14_workflow_orchestration/wbpipe`); its tests run there.
+The web page of a pipeline run and the app around it. The code is part of `wbpipe` in
+[stage 14](../14_workflow_orchestration), and its tests run there.
 
-The web page of a run and the app around it. Built from the raw fields the solver stage keeps (`skin.npz`, `steps.npz`,
-`rovings.npz`, `cracks.npz`), so a change of the page never needs a new FE run. One self-contained `index.html` (vtk.js and
-KaTeX inlined) with one data file per design, loaded when chosen; it opens from disk or through the app.
+The page is one self-contained `index.html` (vtk.js and KaTeX inlined) plus one data file per design. It shows the 3-D
+fields on the deformed mesh for every load step, rovings, cracks, failure at a step, and force-deflection curves (full dots
+for converged steps, open dots for the rest), for up to four designs side by side. It is built from the raw fields the
+solver keeps (`skin.npz`, `steps.npz`, `rovings.npz`, `cracks.npz`), so changing the page never needs a new FE run.
 
-| Part | Where (in `platform/14_workflow_orchestration/`) |
+## What's in here
+
+All paths are in `platform/14_workflow_orchestration/`.
+
+| File | What it does |
 |---|---|
-| Page builder: one `web/designs/<id>.js` per design or solver run, rebuilt when the builder changes | `wbpipe/web.py`, `wbpipe/page.py` |
-| The page: three columns of boxes around one WebGL window, one viewport per design (up to four, one camera), compare 2×2 | `wbpipe/run_template.html` |
-| 3-D fields on the deformed mesh, load steps from w = 0, boundary conditions in groups, rovings by σ_r or ε_r, smeared cracks as plates at the integration points | `wbpipe/run_template.html` (vtk.js 38.1.0) |
-| Failure at a step: broken rovings and crushed concrete (η_c ≥ 1), grouped into flagged clusters | `wbpipe/failure.py`, `wbpipe/run_template.html` |
-| F–w curves in the solver's style: full dots for steps in equilibrium, open dots for the others, maxima from converged steps | `wbpipe/curves.py`, `wbpipe/run_template.html` |
-| The solver's finished runs beside the designs, grouped, with their tests and reference curves | `wbpipe/library.py`, `wbpipe/experiments.py` |
-| App: page server, `POST /refresh` (incremental rebuild), geometry pages, pre-processing, DoE, calibration, STL/STEP export | `wbpipe/app.py`, `wbpipe/geo_export.py`, `wbpipe/geo_presets.py` |
-| Vendored libraries | `wbpipe/vendor/` (vtk.js 38.1.0, BSD-3-Clause, 2.5 MB; KaTeX 0.16.11, MIT) |
+| `wbpipe/web.py`, `wbpipe/page.py` | Build the page and one `web/designs/<id>.js` per design |
+| `wbpipe/run_template.html` | The page itself |
+| `wbpipe/failure.py`, `wbpipe/curves.py` | Broken rovings and crushed concrete, F-w curves |
+| `wbpipe/library.py` | Adds the solver's finished runs, with their tests and reference curves |
+| `wbpipe/app.py` | Page server, with `POST /refresh` for an incremental rebuild |
+| `wbpipe/vendor/` | vtk.js 38.1.0 (BSD-3-Clause) and KaTeX 0.16.11 (MIT) |
+
+## Run it
+
+From the repository root:
 
 ```bash
-python -m wbpipe run config/smoke.yaml                                   # from the repository root: writes the page too
+python -m wbpipe run config/smoke.yaml                                   # writes the page too
 python -m wbpipe view platform/14_workflow_orchestration/runs/smoke      # the page in the browser
 python -m wbpipe serve platform/14_workflow_orchestration/runs/smoke     # the app, http://127.0.0.1:8790/
 ```
 
-Tests (in stage 14): `tests/test_web.py` builds the page of a run, checks that it is self-contained with one data file per
-design starting at w = 0, and, where Chrome is installed, renders it headless in one view and in 2×2 and checks the 3-D view
-is not blank.
-
-**Takes from:** 14 (the stage outputs of a run), 05 (the solver's finished runs, its pages). **Hands on to:** the reader.
+`tests/test_web.py` in stage 14 checks that the page is self-contained, with one data file per design starting at w = 0.
+Where Chrome is installed, it also renders the page headless and checks that the 3-D view is not blank.

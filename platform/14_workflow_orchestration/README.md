@@ -1,32 +1,27 @@
 # 14 Workflow orchestration
 
-**Status: Available**, the package `wbpipe` (the WB-Workflow of the thesis) and its tests.
+`wbpipe` runs the whole chain (geometry, solver, design optimization, web page and report) from one configuration file
+with one command. Each stage is cached, so an unchanged stage is skipped and a changed one reruns with every stage after
+it. A single FE result is only recomputed when its design, its solver settings or the solver code change.
 
-**Geometry → Solver → MDO → web page → report.** One configuration file declares a run; one command runs it. Each stage is
-cached by a stamp, the hash of its section of the configuration, its own source, the source of the package it calls
-(waterbomb, fesolver) and the stamp of the stage before: an unchanged stage is skipped, a changed one reruns with every stage
-after it, and a single FE result is keyed by design, solver settings and the fesolver hash, so a new design or a changed
-solver reruns only what is affected.
+## What's in here
 
-| Part | Where |
+| File | What it does |
 |---|---|
-| Stage runner: stamps, cache, `--recalculate`, `--until`, run manifest (git commit, package versions, timings) | `wbpipe/pipeline.py` |
-| Configuration, validated (unknown keys and wrong bounds refused) | `wbpipe/config.py`, `config/*.yaml`, `../../config/smoke.yaml` |
-| Geometry stage: scrambled Sobol designs in (a, b, γ), WB2.0 first; the FE case as a rule on the module's corner points | `wbpipe/design.py`, `wbpipe/geometry.py`, `wbpipe/bcs.py` |
-| Solver stage: one process per design, linear (F_cr) or nonlinear M7/Cementitious2 (F_max), the fields of every step recorded from the solver's step hook | `wbpipe/solver.py`, `wbpipe/record_nl.py` |
-| MDO stage: Gaussian process on log M_R, k-fold cross-validation, split-conformal interval, NSGA-II on capacity, GWP and cost | `wbpipe/mdo.py` |
-| Failure mode at the peak (roving rupture, concrete crushing, none) | `wbpipe/failure.py` |
-| Web stage and report (LaTeX, latexmk) | `wbpipe/page.py`, `wbpipe/web.py`, `wbpipe/report.py` (viewer: stage 15) |
-| Slurm executor: the designs not on disk as one array job, one task per design; `submit`, `collect`, `task`; fake mode runs the array here | `wbpipe/slurm.py` |
-| Container: Docker image and the same environment for Apptainer on a cluster | `Dockerfile`, `apptainer/wbpipe.def`, `apptainer/build.sh` |
-| Cluster jobs: FE DoE of the surrogate, CHOLMOD vs cuDSS check, MDO rounds (partitions, hosts and trees are placeholders) | `cluster/*.sh` |
-| App: the tabs Geometry, DoE, Experiment, MDO, Modeling, Surrogate, 3D Scans over one FastAPI server | `wbpipe/app.py` |
-| Surrogate API (FastAPI: `/predict`, `/front`) | `wbpipe/api.py` |
-| Module surrogates on the FE DoE: F–w curve GP, Bayesian optimisation, M–κ features | `wbpipe/doe*.py`, `wbpipe/curve_gp.py`, `wbpipe/fw_surrogate.py`, `wbpipe/cr_surrogate.py`, `wbpipe/mk_*.py`, `wbpipe/surrogate_opt.py` |
+| `wbpipe/pipeline.py` | Runs the stages, handles the cache, `--recalculate` and `--until`, writes a run manifest (git commit, package versions, timings) |
+| `wbpipe/config.py`, `config/*.yaml` | Validated configuration; unknown keys and wrong bounds are refused |
+| `wbpipe/geometry.py`, `wbpipe/design.py` | Geometry stage: Sobol designs and the FE case of each |
+| `wbpipe/solver.py` | Solver stage: one process per design, linear (first cracking) or nonlinear (M7 or Cementitious2) |
+| `wbpipe/mdo.py` | Optimization stage: Gaussian process with cross-validation, NSGA-II on capacity, GWP and cost |
+| `wbpipe/slurm.py` | Sends the missing designs to a Slurm cluster as one array job |
+| `wbpipe/app.py` | The app: tabs for Geometry, DoE, Experiment, MDO, Modeling, Surrogate and 3D Scans on one FastAPI server |
+| `Dockerfile`, `apptainer/` | The same environment as a Docker or Apptainer image |
+
+The web page itself is described in [stage 15](../15_visualization).
 
 ## Run it
 
-From the repository root, with stages 01 and 05 importable (`wbpipe/paths.py` puts them on the path from this tree):
+From the repository root (`wbpipe/paths.py` finds stages 01 and 05 in this tree):
 
 ```bash
 pip install -e "1_geometry/01_differentiable_geometry" -e "platform/14_workflow_orchestration[serve,dev]"
@@ -34,25 +29,20 @@ python -m wbpipe run config/smoke.yaml               # the whole chain, linear s
 python -m wbpipe run config/smoke.yaml --recalculate mdo   # force a stage (and the ones after it)
 python -m wbpipe serve platform/14_workflow_orchestration/runs/smoke   # the app, http://127.0.0.1:8790/
 python -m wbpipe submit config/smoke.yaml --fake     # the solver stage as a Slurm array, its tasks run here, then collect
-cd platform/14_workflow_orchestration && pytest      # the tests (about 10 min; slow golden runs: pytest -m slow)
+cd platform/14_workflow_orchestration && pytest      # the tests (slow golden runs: pytest -m slow)
 ```
 
-A run writes `platform/14_workflow_orchestration/runs/<name>/` (not tracked): `geometry/designs.csv`, `solver/results/` (one
-JSON per design and solver version) and `solver/fields/`, `mdo/` (dataset, cross-validation, surrogate, front), `web/index.html`
-with one data file per design, `report/report.pdf`, `manifest.json`.
+A run writes to `platform/14_workflow_orchestration/runs/<name>/` (not tracked), including `web/index.html` and
+`report/report.pdf`.
 
-Smoke run (`config/smoke.yaml`, Apple M1 Pro, 3 processes, cold start, measured 29 Nov 2026): 0h00m37s on a quiet machine
-(solver 0h00m28s) and 0h01m00s under a load average of 40 (geometry 0h00m02s, solver 0h00m49s, MDO 0h00m01s, web 0h00m03s,
-report 0h00m02s); a second run finds every stamp up to date and computes nothing (0h00m02s). 6 of 6 designs solved, F_cr
-0.310–0.458 kN, the same values to the last digit as in the thesis tree.
+## Notes
 
-Tests (`pytest` in this folder, 0h04m16s): `49 passed, 3 skipped, 2 deselected`. Skipped: the GWP/cost coefficients against
-the MDO scripts of the thesis (not in this repository yet) and the two headless-Chrome renders of the page (no Chrome on the
-machine); deselected: the two slow golden runs (`pytest -m slow`).
-
-**Not in this repository:** the runs of the thesis (`runs/`, 27 GB) and the solver's finished simulations, so the page of a run
-shows its own designs only; the MDO scripts of the thesis (12_MDO, coming with stage 08): the MDO tab and the MDO-to-FE cases of
-the app need them, and the GWP/cost coefficient test is skipped without them; the notebooks of the pipeline.
-
-**Takes from:** 01 (geometry), 02 (assembly finder and façade pages), 05 (FE solver), 08 (MDO, optional), 11 (scan app,
-optional). **Hands on to:** 15 (the page of every run), 07 and 08 (the FE results of the designs).
+- The smoke run on an Apple M1 Pro (3 processes, cold start) takes 0h00m37s on a quiet machine, of which the solver takes
+  0h00m28s. A second run finds every stage up to date and finishes in 0h00m02s. All 6 designs solve, with F_cr from
+  0.310 to 0.458 kN, the same values to the last digit as in the thesis tree.
+- The tests take 0h04m16s: `49 passed, 3 skipped, 2 deselected`. One skipped test compares the GWP and cost coefficients
+  with an MDO script of the thesis that is not in this repository. The other two render the page in headless Chrome and
+  skip without it. The two deselected tests are the slow golden runs.
+- The runs of the thesis (27 GB) and the solver's finished simulations are not published, so the page of a run only shows
+  its own designs.
+- The scripts in `cluster/` use placeholder partitions, hosts and paths.
