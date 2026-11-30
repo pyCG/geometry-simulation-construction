@@ -65,7 +65,7 @@ red = matplotlib.colors.ListedColormap(matplotlib.colormaps["coolwarm"](np.linsp
 p = plotter()
 a = p.add_mesh(surf, color=(0.875, 0.89, 0.91), ambient=0.45, diffuse=0.6, specular=0.0)
 a.mapper.SetResolveCoincidentTopologyToPolygonOffset()
-p.add_mesh(lines(skin["mesh_edges"]), color=(0.1, 0.1, 0.1), opacity=0.25, line_width=1.2)
+p.add_mesh(lines(skin["mesh_edges"]), color=(0.08, 0.08, 0.10), line_width=3.0)   # as strong as the creases and cuts (user, 29 Nov 2026)
 p.add_mesh(lines(skin["edges"]), color=(0.08, 0.08, 0.10), line_width=3.0)
 p.add_mesh(plates, scalars="w", cmap=red, clim=(wmin, wmax), above_color=red(1.0), ambient=0.5, diffuse=0.6, specular=0.0,
            show_scalar_bar=True,
