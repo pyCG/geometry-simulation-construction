@@ -1,4 +1,5 @@
-"""High-quality renders of a stored FE run (pyvista/VTK, off screen): the crack pattern alone, and the hexahedral mesh."""
+"""High-quality renders of a stored FE run (pyvista/VTK, off screen): the crack opening (black traces on the concrete, no colour
+map) and the hexahedral mesh."""
 import sys
 import numpy as np
 import pyvista as pv
@@ -8,10 +9,8 @@ sim, out, step = sys.argv[1], sys.argv[2], int(sys.argv[3])
 elev, azim = np.radians(30.0), np.radians(-55.0)
 skin = np.load(f"{sim}_nl_skin.npz")
 X, T = skin["nodes"], skin["tris"]
-w = np.load(f"{sim}_nl_steps.npz")["w_cr"][step].astype(float)
 
 surf = pv.PolyData(X, np.hstack([np.full((len(T), 1), 3), T]).ravel())
-surf.point_data["w"] = w
 
 def lines(E):
     return pv.PolyData(X, lines=np.hstack([np.full((len(E), 1), 2), E]).ravel())
@@ -39,17 +38,41 @@ def save(p, path):
     m = 40
     img.crop((max(box[0] - m, 0), max(box[1] - m, 0), min(box[2] + m, img.width), min(box[3] + m, img.height))).save(path, optimize=True)
 
-# 1) cracks only: grey concrete, crack openings from 0.02 mm coloured (log scale), creases drawn thin
+# 1) crack opening as the cracks look on the module (no colour map): plain grey concrete, each open crack drawn as its trace
+#     on the surface (the line where the crack plane cuts the surface, as the ATENA post-processor draws it), wider when it opens more
+C = np.load(f"{sim}_rec_cracks.npz")
+wc = C["w"][step].astype(float)
+from scipy.spatial import cKDTree
+fn = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]])
+vn = np.zeros_like(X, dtype=float)
+for k in range(3):
+    np.add.at(vn, T[:, k], fn)
+vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+_, jn = cKDTree(X).query(C["x0"])
+sn = vn[jn]
+t = np.cross(C["normal"], sn)
+L = np.linalg.norm(t, axis=1, keepdims=True)
+keep = (L[:, 0] > 0.2)                                   # a crack plane parallel to the surface leaves no trace on it
+t = t / np.maximum(L, 1e-12)
+p0 = X[jn] + 1.0 * sn                                    # on the surface, lifted a little out of it
 p = plotter()
-a = p.add_mesh(surf, scalars="w", cmap="YlOrRd", clim=(0.05, 1.0), log_scale=True, below_color=(0.84, 0.84, 0.82),
-               above_color=(0.40, 0.0, 0.05), smooth_shading=False, ambient=0.55, diffuse=0.5, specular=0.0,
-               show_scalar_bar=True,
-               scalar_bar_args=dict(title="crack opening [mm]\n", vertical=True, position_x=0.87, position_y=0.22, height=0.55,
-                                    width=0.03, title_font_size=40, label_font_size=34, fmt="%.2f", color="black", n_labels=4))
-a.mapper.SetResolveCoincidentTopologyToPolygonOffset()
-p.add_mesh(lines(skin["edges"]), color=(0.25, 0.25, 0.27), line_width=2.5)
+a = p.add_mesh(surf, color=(0.90, 0.90, 0.88), ambient=0.80, diffuse=0.25, specular=0.0)   # nearly flat light concrete: every face as light
+a.mapper.SetResolveCoincidentTopologyToPolygonOffset()                                         # as the next, so no crack is lost in a shadow
+p.add_mesh(lines(skin["edges"]), color=(0.50, 0.50, 0.52), line_width=2.0)
+ps = np.unique(X[jn[keep & (wc >= 0.1)]].astype(float), axis=0)
+d, _ = cKDTree(ps).query(ps, k=2)
+hl = 0.6 * np.median(d[:, 1])                            # half a trace: a little over half the spacing of the cracked points on the surface
+for lo, hi, lw in [(0.1, 0.3, 2.5), (0.3, 1.0, 4.5), (1.0, np.inf, 7.0)]:
+    j = np.where(keep & (wc >= lo) & (wc < hi))[0]
+    if not len(j):
+        continue
+    h = hl * t[j]
+    P = np.vstack([p0[j] - h, p0[j] + h])
+    E = np.column_stack([np.arange(len(j)), len(j) + np.arange(len(j))])
+    p.add_mesh(pv.PolyData(P, lines=np.hstack([np.full((len(E), 1), 2), E]).ravel()), color="black", line_width=lw)
 camera(p)
-save(p, f"{out}/crack_pattern_wb10.png")
+save(p, f"{out}/crack_opening_wb10.png")
+print("cracks drawn", int((keep & (wc >= 0.1)).sum()), "of", int((wc >= 0.1).sum()), "open >= 0.1 mm; trace", round(2 * hl, 1), "mm")
 
 # 2) mesh: light shaded surface, element edges, creases bold
 p = plotter()
@@ -59,4 +82,4 @@ p.add_mesh(lines(skin["mesh_edges"]), color=(0.35, 0.37, 0.42), line_width=1.2)
 p.add_mesh(lines(skin["edges"]), color=(0.08, 0.08, 0.10), line_width=3.5)
 camera(p)
 save(p, f"{out}/hex_mesh_wb10.png")
-print("step", step, "max w_cr", round(w.max(), 3))
+print("step", step, "max crack opening", round(wc.max(), 3), "mm")
