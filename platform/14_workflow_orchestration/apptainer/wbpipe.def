@@ -1,0 +1,54 @@
+# Apptainer image of the pipeline: the environment of 14_Production/Dockerfile (same base, same system packages, same pip
+# installs, same files), for RWTH CLAIX-2023, where Docker is not allowed. Build from PhD/ (the %files paths are relative to it):
+#
+#   cd $HPCWORK/Parametrization/PhD && zsh 14_Production/apptainer/build.sh     # on the cluster (see build.sh for the three ways)
+#
+# Run (what the Slurm job of `python -m wbpipe submit` does with executor.slurm.image set):
+#   apptainer run --nv --bind $HPCWORK/Parametrization/PhD:/phd --pwd /phd/14_Production wbpipe_0.1.0.sif task runs/<run>/slurm/<batch>/tasks.json
+# With the tree bound over /phd (bind_tree: true) the image gives Python and the libraries, the synced tree the code: the editable
+# installs point at /phd. Without the bind the code is the copy below, frozen at build time.
+Bootstrap: docker
+From: python:3.12-slim
+
+%labels
+    org.opencontainers.image.title wbpipe
+    org.opencontainers.image.version 0.1.0
+    org.opencontainers.image.description Production pipeline of the PhD (Geometry, Solver, MDO, ParaView, Reports)
+
+%files
+    01_Symmetric_Waterbomb/pyproject.toml /phd/01_Symmetric_Waterbomb/pyproject.toml
+    01_Symmetric_Waterbomb/waterbomb /phd/01_Symmetric_Waterbomb/waterbomb
+    10_Modeling/fesolver /phd/10_Modeling/fesolver
+    10_Modeling/outputs/module_calibration.py /phd/10_Modeling/outputs/module_calibration.py
+    10_Modeling/outputs/material_equivalence.json /phd/10_Modeling/outputs/material_equivalence.json
+    10_Modeling/outputs/module_calibration_m7.json /phd/10_Modeling/outputs/module_calibration_m7.json
+    10_Modeling/outputs/point_identification.json /phd/10_Modeling/outputs/point_identification.json
+    12_MDO/scripts/0000_MAIN_CONTROL.py /phd/12_MDO/scripts/0000_MAIN_CONTROL.py
+    14_Production/pyproject.toml /phd/14_Production/pyproject.toml
+    14_Production/wbpipe /phd/14_Production/wbpipe
+    14_Production/config /phd/14_Production/config
+    14_Production/tests /phd/14_Production/tests
+
+%post
+    # gmsh needs the X and GL client libraries even without a display; latexmk builds the report (as the Dockerfile)
+    apt-get update && apt-get install -y --no-install-recommends \
+        libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1 libxi6 \
+        latexmk texlive-latex-recommended texlive-latex-extra git \
+    && rm -rf /var/lib/apt/lists/*
+    pip install --no-cache-dir -e /phd/01_Symmetric_Waterbomb
+    pip install --no-cache-dir -e "/phd/14_Production[serve,dev]"
+    find /phd -name __pycache__ -prune -exec rm -rf {} +
+    mkdir -p /numba_cache                       # bind point of the shared Numba cache of the jobs
+
+%environment
+    export MPLBACKEND=Agg
+    export PYTHONDONTWRITEBYTECODE=1
+    export NUMBA_CACHE_DIR="${NUMBA_CACHE_DIR:-/tmp/numba_cache}"
+
+%runscript
+    # as the Docker ENTRYPOINT: python -m wbpipe <command> ...
+    exec python -m wbpipe "$@"
+
+%test
+    cd /phd/14_Production && python -m wbpipe check config/smoke.yaml
+    python -c "import sys; sys.path[:0] = ['/phd/10_Modeling', '/phd/10_Modeling/outputs']; import fesolver, waterbomb, wbpipe, gmsh, numba; print('wbpipe image ok')"

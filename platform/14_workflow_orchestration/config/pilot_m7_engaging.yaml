@@ -1,0 +1,48 @@
+# The pilot (config/pilot_m7.yaml) with the solver stage on MIT ORCD Engaging, the cluster used now (CLAIX later:
+# config/pilot_m7_claix.yaml). Same run folder runs/pilot_m7, so the designs solved here or on CLAIX are not sent again
+# (the executor is not part of any stamp).
+#   python -m wbpipe submit config/pilot_m7_engaging.yaml     # writes runs/pilot_m7/slurm/<batch>/ and prints sbatch + rsync lines
+#   sh runs/pilot_m7/slurm/<batch>/transfer.sh                # or its lines one by one: up, sbatch, back, collect
+# Before the first batch: the image wbpipe_0.1.0.sif copied to ~/orcd/pool/wbpipe/ (built as for CLAIX by apptainer/build.sh),
+# and one login at https://orcd-ood.mit.edu or `ssh engaging` with Duo (the rsync lines need the connection).
+name: pilot_m7
+description: Pilot of the production pipeline. WB2.0 and 11 Sobol designs around it, microplane M7 with the embedded rovings of the LC3 coupon calibration, the test of the WB2.0 module (support lines at the end ridges, imposed deflection of the central strip).
+design:
+  a: {lo: 100.0, hi: 160.0}
+  b: {lo: 280.0, hi: 380.0}
+  gamma: {lo: 0.48, hi: 0.60}
+  n_designs: 5
+  seed: 1
+solver:
+  law: m7
+  mesh_size: 22.5
+  n_steps: 60
+  w_imposed: 36.0
+  max_iter: 80
+  stop_drop: 0.8
+  processes: 5
+mdo:
+  folds: 6
+  pop_size: 60
+  n_gen: 60
+executor:
+  kind: slurm
+  slurm:
+    # CPU partition: fesolver still solves on the CPU cores (plan G1-G3 open), so a GPU would sit idle. mit_normal has nodes of
+    # 64+ cores and jobs of up to 12 h. When the GPU path exists: partition mit_normal_gpu, gpus 1, gpu_type b200 (the fastest at
+    # MIT; the same image and code run on the CLAIX H100), time at most 06:00:00 (the limit of mit_normal_gpu).
+    partition: mit_normal
+    account: ""                     # no account needed on the public partitions
+    time: "02:00:00"                # per design: an M7 pilot design takes 0h20m-0h40m on 10 cores of the Mac
+    cpus_per_task: 16
+    gpus: 0
+    gpu_type: ""
+    mem: 64G                        # an M7 case takes 3.5-5 GB on the Mac (largest > 6.5 GB); 64 GB leaves room for 16 threads
+    max_parallel: 4
+    root: $HOME/orcd/pool/Parametrization/PhD      # pool: 1 TB, not backed up (home has 200 GB)
+    image: $HOME/orcd/pool/wbpipe/wbpipe_0.1.0.sif
+    bind_tree: true                 # the image gives Python and the libraries, the synced tree the code (fesolver changes daily)
+    modules: []                     # apptainer is on the PATH of Engaging (/usr/bin/apptainer)
+    shell: /bin/bash                # Engaging has bash; CLAIX's jobs use zsh
+    ssh_host: engaging              # ~/.ssh/config alias (orcd-login.mit.edu)
+    copy_host: engaging             # no separate transfer node: rsync over the login node

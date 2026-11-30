@@ -1,0 +1,20 @@
+# Smoke run on the tailored mesh (fesolver/tailored_mesh.py, 28 Nov 2026): the chain of smoke.yaml with mesh_profile tailored.
+name: tailored_smoke
+description: Smoke run of the pipeline on the tailored mesh (Hex27, wedge tips, textile node planes, l_e = k x roving spacing). Linear elastic solver scaled to first cracking; checks the chain, not the physics of the capacity.
+design:
+  a: {lo: 100.0, hi: 160.0}
+  b: {lo: 280.0, hi: 380.0}
+  gamma: {lo: 0.48, hi: 0.60}
+  n_designs: 6
+  seed: 1
+solver:
+  law: linear
+  mesh_size: 35.0
+  mesh_profile: tailored
+  processes: 3
+mdo:
+  folds: 5
+  pop_size: 24
+  n_gen: 20
+report:
+  build_pdf: true

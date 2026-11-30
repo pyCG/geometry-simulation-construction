@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WB Scan Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8; --panel:#fff; --line:#e3e8ef; --line2:#cfd7e2; --text:#16202c; --muted:#5d6979; --faint:#8b96a5;
+  --brand:#0b57d0; --brand2:#0842a0; --brandw:#e9f1ff; --ok:#15803d; --okw:#e8f6ed; --warn:#b45309; --warnw:#fdf4e3;
+  --bad:#c0262d; --badw:#fdeced; --side:#0e1a2b; --side2:#16263d; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --s1:#cc071e; --s2:#00549f; --s3:#d55e00;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+aside{background:var(--side);color:#c9d4e3;display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;gap:10px;align-items:center;padding:18px 18px 16px;border-bottom:1px solid #1d2f49}
+.brand b{color:#fff;font-size:15px;letter-spacing:.2px;display:block}
+.brand small{color:#8fa1ba;font-size:11.5px}
+.logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#e2453a,#cc071e);display:grid;place-items:center;flex:none}
+aside nav{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+aside nav .sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;color:#6f84a1;padding:12px 10px 6px}
+aside nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#c9d4e3;padding:8px 10px;border-radius:7px;cursor:pointer;font-weight:500}
+aside nav button:hover{background:var(--side2);color:#fff}
+aside nav button.active{background:#1c3355;color:#fff}
+aside nav button .cnt{margin-left:auto;font-size:11px;color:#8fa1ba;font-variant-numeric:tabular-nums}
+aside nav button.busy .cnt{color:#7fb0ff}
+.side-foot{margin-top:auto;padding:14px 18px;border-top:1px solid #1d2f49;font-size:11.5px;color:#7f93ae;line-height:1.5}
+.side-foot code{font-family:var(--mono);font-size:10.5px;color:#a9b8cc;word-break:break-all}
+main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.topbar h1{font-size:16px;margin:0;font-weight:600;min-width:120px}
+.topbar .sep{width:1px;height:22px;background:var(--line)}
+.grow{flex:1}
+.content{overflow:auto;flex:1;min-height:0}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 20px 30px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h h2{font-size:14px;margin:0;font-weight:600;white-space:nowrap}
+.card-h .sub{color:var(--muted);font-size:12.5px}
+.card-b{padding:14px 16px}
+.card-b.tight{padding:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:#f7f9fc;border-color:#b9c3d0}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand2)}
+.btn.danger{color:var(--bad);border-color:#efc2c4}
+.btn.danger:hover{background:var(--badw)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn.icon{padding:5px 7px}
+.btn:disabled{opacity:.45;cursor:default}
+select.sel{border:1px solid var(--line2);border-radius:7px;padding:5px 28px 5px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235d6979' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;appearance:none;font-weight:500;max-width:220px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:5px 12px;cursor:pointer;font-weight:500;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brandw);color:var(--brand)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:#eef2f7;color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--okw);color:var(--ok)} .pill.warn{background:var(--warnw);color:var(--warn)} .pill.bad{background:var(--badw);color:var(--bad)} .pill.run{background:var(--brandw);color:var(--brand)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.run .dot,.chip.run .dot{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:1px 7px;font-size:11.5px;background:#eef2f7;color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--okw);color:var(--ok)} .chip.warn{background:var(--warnw);color:var(--warn)} .chip.bad{background:var(--badw);color:var(--bad)} .chip.run{background:var(--brandw);color:var(--brand)}
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:11.5px;color:var(--faint);font-weight:600;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fff;position:sticky;top:0;z-index:1}
+table.t th.grp{text-align:center;border-bottom:1px solid var(--line);color:var(--muted)}
+table.t td{padding:6px 9px;border-bottom:1px solid #eef1f5;vertical-align:middle;white-space:nowrap}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f7f9fc}
+table.t tr.sel td{background:#f2f7ff}
+table.t tr.cmp td:first-child{box-shadow:inset 3px 0 0 var(--c)}
+table.t small{color:var(--faint);font-size:11px}
+.fname{font-size:11.5px;color:var(--muted);display:inline-block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+input[type=checkbox].cb{width:15px;height:15px;accent-color:var(--brand);cursor:pointer;vertical-align:middle}
+.folder{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:#f3f5f8;border-radius:5px;padding:4px 9px;max-width:620px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl}
+.drop{border:1.5px dashed var(--line2);border-radius:9px;padding:14px;text-align:center;color:var(--muted);transition:.15s}
+.drop.over{border-color:var(--brand);background:var(--brandw);color:var(--brand)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px 14px}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-bottom:5px}
+.ig{display:flex;border:1px solid var(--line2);border-radius:7px;background:#fff;overflow:hidden}
+.ig:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandw)}
+.ig input{flex:1;min-width:0;border:0;padding:6px 9px;outline:none;font-variant-numeric:tabular-nums;width:60px}
+.ig span{padding:6px 9px;background:#f6f8fb;color:var(--muted);border-left:1px solid var(--line);font-size:12px}
+.ig.changed{border-color:var(--warn)}
+.derived{display:flex;flex-wrap:wrap;gap:6px 22px;padding:11px 14px;margin-top:14px;background:#f7f9fc;border-radius:8px;font-size:12.5px;color:var(--muted)}
+.derived b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.text-in{border:1px solid var(--line2);border-radius:7px;padding:5px 9px;width:150px}
+.text-in:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brandw)}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px}
+.toolbar .lab{font-size:12px;color:var(--muted);font-weight:500}
+.tg{display:inline-flex;align-items:center;gap:8px}
+input[type=range]{accent-color:var(--brand)}
+.stgroup{display:flex;align-items:center;gap:10px;flex:1;min-width:380px}
+#st-slider{flex:1;min-width:120px}
+.stv{font-variant-numeric:tabular-nums;font-weight:600;min-width:96px}
+.cmpbox{display:flex;gap:6px;align-items:center}
+.cmpbox select{border-left:4px solid var(--c)!important;max-width:170px}
+.secgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:900px){.secgrid{grid-template-columns:1fr}}
+svg.sec{width:100%;display:block;max-height:calc(100vh - 300px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);padding:2px 16px 12px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.legend i.d{border-top-style:dashed}
+canvas.top{display:block;width:100%;cursor:crosshair}
+.cbar{display:flex;height:11px;border:1px solid #999;margin:4px 8px 0}
+.cbar div{flex:1}
+.cbar div+div{border-left:1px solid rgba(0,0,0,.18)}
+.cbar.grad{background:linear-gradient(to right,var(--g))}
+.cticks{position:relative;height:16px;margin:0 8px 2px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cticks span{position:absolute;top:2px;transform:translateX(-50%)}
+.cticks span::before{content:"";position:absolute;left:50%;top:-4px;height:3px;border-left:1px solid #999}
+.ccap{font-size:11.5px;color:var(--muted);margin:2px 8px 4px}
+.hgrid{display:grid;gap:14px}
+.hpanel{position:relative}
+.hpanel h3{margin:0 0 4px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.hstats{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.hstats b{color:var(--text);font-weight:600}
+.tip{position:fixed;pointer-events:none;background:rgba(14,26,43,.94);color:#fff;font-size:11.5px;border-radius:6px;padding:6px 9px;line-height:1.5;white-space:nowrap;z-index:70;display:none;font-variant-numeric:tabular-nums}
+.v3d{position:relative;height:calc(100vh - 205px);min-height:420px;border-top:1px solid var(--line);overflow:hidden;background:linear-gradient(#fbfcfe,#eef2f7);cursor:grab;border-radius:0 0 10px 10px}
+.v3d:active{cursor:grabbing}
+.v3d canvas{display:block}
+.vlab{position:absolute;top:10px;font-weight:600;font-size:12.5px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:3px 9px;display:flex;align-items:center;gap:6px}
+.vleg{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:7px;padding:6px 10px 2px;width:350px}
+.vsplit{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2)}
+.stage{display:grid;grid-template-columns:22px minmax(140px,1fr) minmax(160px,1.4fr) 160px 96px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f5}
+.stage:last-child{border-bottom:0}
+.stage .meta{color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.stage .what{color:var(--muted);font-size:12.5px}
+.bar{height:6px;border-radius:99px;background:#e8edf3;overflow:hidden}
+.bar div{height:100%;background:var(--brand);border-radius:99px;transition:width .5s}
+.bar.big{height:10px}
+.ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.ic.done{background:var(--ok);color:#fff} .ic.wait{border:1.5px solid var(--line2)} .ic.fail{background:var(--bad);color:#fff} .ic.cached{background:#8b96a5;color:#fff}
+.spin{width:18px;height:18px;border:2.5px solid var(--brandw);border-top-color:var(--brand);border-radius:50%;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.console{background:#0e1a2b;color:#c9d4e3;font-family:var(--mono);font-size:11.5px;line-height:1.55;border-radius:0 0 10px 10px;padding:12px 14px;height:300px;overflow:auto;white-space:pre-wrap;margin:0}
+.kpis{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}
+.kpi .k{font-size:11.5px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.statusbar{display:flex;align-items:center;gap:14px;height:30px;padding:0 14px;background:#0e1a2b;color:#c9d4e3;font-size:12px;flex:none;white-space:nowrap;overflow:hidden}
+.statusbar .sbar{width:180px;height:6px;border-radius:99px;background:#24364f;overflow:hidden;flex:none}
+.statusbar .sbar div{height:100%;background:#4c8dff;border-radius:99px;transition:width .5s}
+.statusbar .msg{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.statusbar .r{color:#8fa1ba;font-variant-numeric:tabular-nums}
+.statusbar .dot{width:8px;height:8px}
+.st-idle{color:#8fa1ba} .st-run{color:#4c8dff} .st-ok{color:#3fbf6f} .st-bad{color:#ff6b6b} .st-warn{color:#f0a742}
+.modal-bg{position:fixed;inset:0;background:rgba(14,26,43,.45);display:grid;place-items:center;z-index:50}
+.modal{background:#fff;border-radius:12px;width:min(440px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.toast{position:fixed;top:54px;right:18px;background:#0e1a2b;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:500;z-index:60;opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none;max-width:520px}
+.toast.show{opacity:1;transform:none}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+/* the column of a notebook: the side bar shrinks to its icons */
+@media (max-width:1240px){
+  .app{grid-template-columns:54px 1fr}
+  .brand{padding:12px 10px;justify-content:center} .brand>div:last-child,aside nav .sec,aside nav button .cnt,.side-foot{display:none}
+  aside nav{padding:8px 6px} aside nav button{font-size:0;gap:0;justify-content:center;padding:9px 0}
+  .wrap{padding:12px} .topbar{padding:8px 12px;gap:8px} .topbar h1{min-width:0}
+}
+.marks td.n b{font-weight:600}
+</style>
+<script src="/vendor/three.min.js"></script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 16l4-7 5 6 4-9 5 10"/><path d="M3 20h18" opacity=".6" stroke-dasharray="2 2"/></svg></div>
+    <div><b>WB Scan Analysis</b><small>as built against design</small></div>
+  </div>
+  <nav id="nav">
+    <div class="sec">Data</div>
+    <button data-tab="scans" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Scans<span class="cnt" id="n-scans"></span></button>
+    <button data-tab="module"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>Module<span class="cnt" id="n-module"></span></button>
+    <button data-tab="calc" id="nav-calc"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Calculation<span class="cnt" id="n-calc"></span></button>
+    <div class="sec">Analysis</div>
+    <button data-tab="sections"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15l4-6 5 5 4-8 5 9"/><path d="M12 3v18" stroke-dasharray="2 2"/></svg>Sections</button>
+    <button data-tab="heat"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" opacity=".6"/></svg>Heatmap</button>
+    <button data-tab="three"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg>3D view</button>
+    <button data-tab="results"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 12h18M3 19h18M9 5v14"/></svg>Results</button>
+  </nav>
+  <div class="side-foot">Scan folder<br><code id="side-raw">–</code></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <h1 id="title">Scans</h1>
+    <div class="sep"></div>
+    <span class="muted">Campaign</span>
+    <select class="sel" id="campaign"></select>
+    <button class="btn sm icon" id="newcamp" title="New campaign"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+    <span class="pill" id="modpill" title="Module of the comparison" style="cursor:pointer"></span>
+    <div class="grow"></div>
+    <div class="cmpbox hidden" id="cmpbox"><span class="muted">Compare</span></div>
+    <span class="pill" id="runpill"><span class="dot"></span><span>Idle</span></span>
+  </div>
+
+  <div class="content" id="content">
+  <div class="wrap">
+
+  <!-- ===================== scans ===================== -->
+  <section id="tab-scans">
+    <div class="card">
+      <div class="card-h"><h2>Scan folder</h2><span class="folder" id="rawpath" title=""></span><div class="grow"></div>
+        <button class="btn sm" id="openraw"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open folder</button></div>
+      <div class="card-b"><div class="drop" id="drop" style="cursor:pointer">Drop .stl files here, or click to choose them</div><input type="file" id="filepick" multiple accept=".stl" class="hidden"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Scans</h2><span class="sub" id="scans-sub"></span><div class="grow"></div>
+        <span class="seg" id="gfilter"></span>
+        <button class="btn sm" id="selnew" title="Select every scan not computed for this module">Select new</button>
+        <label class="tg" title="Delete the stored results of the selected scans and compute them again"><input type="checkbox" class="cb" id="recalc">Recalculate</label>
+        <button class="btn primary" id="calc"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Calculate</span></button></div>
+      <div class="card-b tight" style="overflow:auto"><table class="t" id="scans-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ===================== module ===================== -->
+  <section id="tab-module" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>Module</h2><div class="grow"></div>
+          <span class="muted">Preset</span><select class="sel" id="preset"></select></div>
+        <div class="card-b">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><span class="lab muted">Type</span><span class="seg" id="kind"></span></div>
+          <div class="fields" id="mfields"></div>
+          <div class="derived" id="mderived"></div>
+          <div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap">
+            <button class="btn primary" id="mapply" disabled>Apply</button>
+            <button class="btn" id="mreset" disabled>Discard</button>
+            <div class="grow"></div>
+            <input class="text-in" id="pname" placeholder="preset name"><button class="btn" id="psave">Save as preset</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Top view</h2><span class="sub" id="mplan-sub"></span></div>
+        <div class="card-b"><svg id="mplan" viewBox="0 0 600 640" style="width:100%;max-height:560px;display:block"></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== calculation ===================== -->
+  <section id="tab-calc" class="hidden">
+    <div class="card">
+      <div class="card-h"><h2>Calculation</h2><span class="sub" id="calc-sub"></span><div class="grow"></div>
+        <button class="btn danger sm hidden" id="cancel">Cancel</button></div>
+      <div class="card-b">
+        <div class="kpis" id="calc-kpis"></div>
+        <div class="bar big"><div id="calc-bar" style="width:0"></div></div>
+        <div id="calc-scans" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Log</h2><span class="sub">engine.log</span></div><pre class="console" id="log"></pre></div>
+  </section>
+
+  <!-- ===================== sections ===================== -->
+  <section id="tab-sections" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <span class="lab">Cut</span><span class="seg" id="axis"><button data-a="x">x = const</button><button data-a="y">y = const</button><button data-a="z">z = const</button></span>
+        <span class="lab">z scale</span><select class="sel" id="zex" title="Vertical scale of the section; ×1 draws it in its true proportions"><option value="1">×1 true</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option></select>
+        <span class="stgroup">
+        <button class="btn icon sm" id="st-prev" title="Previous station">◀</button>
+        <input type="range" id="st-slider" step="1">
+        <button class="btn icon sm" id="st-next" title="Next station">▶</button>
+        <span class="stv" id="st-val"></span>
+        </span>
+        <select class="sel" id="st-step" title="Step of ◀ ▶"><option value="2">2 mm</option><option value="10" selected>10 mm</option><option value="20">20 mm</option><option value="50">50 mm</option></select>
+        <button class="btn sm" id="st-play" title="Sweep the cut along the module"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Sweep</button>
+      </div>
+    </div>
+    <div class="secgrid">
+      <div class="card"><div class="card-h"><h2 id="sec-title">Section</h2><span class="sub" id="sec-sub"></span></div>
+        <div class="card-b" style="padding:6px 8px 0"><svg class="sec" id="sec" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="legend" id="sec-legend"></div></div>
+      <div>
+        <div class="card"><div class="card-h"><h2>Top view</h2><span class="sub" id="plan-sub"></span></div>
+          <div class="card-b" style="padding:8px"><canvas class="top" id="plan" height="420"></canvas><div id="plan-scale"></div></div></div>
+        <div class="card"><div class="card-h"><h2>Thickness across the wall</h2><span class="sub">mm</span></div>
+          <div class="card-b tight"><table class="t marks" id="marks"></table></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== heatmap ===================== -->
+  <section id="tab-heat" class="hidden">
+    <div class="card">
+      <div class="toolbar"><span class="lab">Field</span>
+        <span class="seg" id="heatq"><button data-q="dh" title="h_scan − h, the thickness along z against the design">Δh</button><button data-q="h" title="h_scan, the scanned thickness along z">h<sub>scan</sub></button><button data-q="dpos" title="d_pos, the positioning field with the thickness removed">d<sub>pos</sub></button></span></div>
+    </div>
+    <div class="card"><div class="card-b"><div class="hgrid" id="heat-grid"></div><div id="heat-scale" style="max-width:720px;margin:10px auto 0"></div></div></div>
+  </section>
+
+  <!-- ===================== 3d ===================== -->
+  <section id="tab-three" class="hidden">
+    <div class="card">
+      <div class="toolbar"><span class="lab">Colour</span>
+        <span class="seg" id="d3q"><button data-q="dh">Δh</button><button data-q="dpos">d<sub>pos</sub></button><button data-q="plain">none</button></span>
+        <label class="tg"><input type="checkbox" class="cb" id="d3nom" checked>Design</label>
+        <label class="tg"><input type="checkbox" class="cb" id="d3scan" checked>Scan</label>
+        <button class="btn sm" id="d3home">Reset view</button>
+        <div class="seg" id="d3cam"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div>
+        <span class="muted" id="d3info" style="margin-left:auto;font-size:12px"></span>
+      </div>
+      <div class="v3d" id="v3d"><div class="vleg" id="d3leg"></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== results ===================== -->
+  <section id="tab-results" class="hidden">
+    <div class="card">
+      <div class="card-h"><h2>Results</h2><span class="sub" id="res-sub"></span><div class="grow"></div>
+        <label class="tg"><input type="checkbox" class="cb" id="res-cmp">Compared scans only</label>
+        <button class="btn sm" id="res-csv" title="Write the table as a CSV into the results folder">CSV</button></div>
+      <div class="card-b tight" style="overflow:auto"><table class="t" id="res-table"></table></div>
+    </div>
+  </section>
+
+  </div>
+  </div>
+
+  <footer class="statusbar" id="statusbar">
+    <span class="dot st-idle" id="sb-dot"></span>
+    <span class="msg" id="sb-msg">Starting…</span>
+    <span class="sbar hidden" id="sb-barw"><div id="sb-bar" style="width:0"></div></span>
+    <span class="r" id="sb-time"></span>
+    <span class="grow"></span>
+    <span class="r" id="sb-counts"></span>
+    <span class="r" id="sb-upd"></span>
+  </footer>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const COL = ["#cc071e", "#00549f", "#d55e00"];
+const fmt = (v, d = 2) => v == null || !isFinite(v) ? "–" : (+v).toFixed(d);
+const sgn = (v, d = 2) => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const hms = s => { if (s == null || !isFinite(s)) return "–"; s = Math.round(s); return `${Math.floor(s / 3600)}h${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m${String(s % 60).padStart(2, "0")}s`; };
+// Every request of the page: over HTTP in a browser tab, through the kernel in a notebook (its webview allows no request
+// to 127.0.0.1, scanapp/widget.py). opt: method, json (a body), bin (an ArrayBuffer as the body), timeout in ms.
+// The answer: the parsed JSON, or an ArrayBuffer for binary data.
+function bridge() { try { return window.frameElement && window.frameElement.__scan_comm || null; } catch (e) { return null; } }
+function b64enc(buf) { const u = new Uint8Array(buf), C = 0x8000; let t = ""; for (let i = 0; i < u.length; i += C) t += String.fromCharCode.apply(null, u.subarray(i, i + C)); return btoa(t); }
+function b64dec(t) { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+const NO_KERNEL = "the kernel does not answer: run the cell of the page again";
+function inTime(promise, ms) {
+  let timer;
+  const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(NO_KERNEL)), ms); });
+  return Promise.race([promise.catch(() => { throw new Error(NO_KERNEL); }), late]).finally(() => clearTimeout(timer));
+}
+async function api(url, opt = {}) {
+  const method = opt.method || (opt.json !== undefined || opt.bin ? "POST" : "GET"), b = bridge();
+  let status, reason, type, text, bin;
+  if (b) {
+    const req = {method, path: url};
+    if (opt.json !== undefined) req.json = opt.json;
+    if (opt.bin) req.b64 = b64enc(opt.bin);
+    const r = await inTime(b(req), opt.timeout || 600000);
+    status = r.status; reason = r.statusText; type = r.type || ""; text = r.text;
+    if (r.b64 !== undefined) bin = b64dec(r.b64);
+  } else {
+    const init = {method};
+    if (opt.json !== undefined) { init.headers = {"Content-Type": "application/json"}; init.body = JSON.stringify(opt.json); }
+    if (opt.bin) init.body = opt.bin;
+    const r = await fetch(url, init);
+    status = r.status; reason = r.statusText; type = r.headers.get("content-type") || "";
+    if (type.startsWith("application/octet-stream")) bin = await r.arrayBuffer(); else text = await r.text();
+  }
+  const data = bin !== undefined ? bin : type.includes("json") ? JSON.parse(text) : text;
+  if (status >= 400) throw new Error(data && data.error || reason);
+  return data;
+}
+function once(map, key, request) { if (!map.has(key)) map.set(key, request().catch(e => { map.delete(key); throw e; })); return map.get(key); }
+// a question on the page (a notebook's webview shows no confirm or prompt): true or the text typed, null when cancelled
+function ask(title, opt = {}) {
+  return new Promise(res => {
+    const bg = document.createElement("div"); bg.className = "modal-bg";
+    bg.innerHTML = `<div class="modal" role="dialog"><div class="card-h"><h2>${esc(title)}</h2></div>`
+      + (opt.text ? `<div class="card-b">${esc(opt.text)}</div>` : "")
+      + (opt.input ? `<div class="card-b"><input class="text-in" style="width:100%" placeholder="${esc(opt.input)}"></div>` : "")
+      + `<div class="foot"><button class="btn" data-a="no">Cancel</button><button class="btn ${opt.danger ? "danger" : "primary"}" data-a="yes">${esc(opt.ok || "OK")}</button></div></div>`;
+    document.body.appendChild(bg);
+    const inp = bg.querySelector("input");
+    const key = e => { if (e.key === "Escape") done(null); else if (e.key === "Enter" && e.target.tagName !== "BUTTON") yes(); };
+    const done = v => { bg.remove(); document.removeEventListener("keydown", key); res(v); };
+    const yes = () => done(inp ? (inp.value.trim() || null) : true);
+    document.addEventListener("keydown", key);
+    bg.querySelector('[data-a="no"]').onclick = () => done(null);
+    bg.querySelector('[data-a="yes"]').onclick = yes;
+    (inp || bg.querySelector('[data-a="yes"]')).focus();
+  });
+}
+let toastT;
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), Math.max(3800, 70 * String(m).length)); }
+
+const S = {tab: "scans", state: null, scans: [], sig: null, status: null, sel: new Set(), filter: "all",
+  stamps: new Map(), cmp: [null, null, null], axis: "y", station: {x: 0, y: 0, z: 40}, zex: 1,
+  heatq: "dh", d3q: "dh", nominal: null, heat: new Map(), meta: new Map(), mod: null, prevRun: null};
+const TITLES = {scans: "Scans", module: "Module", calc: "Calculation", sections: "Sections", heat: "Heatmap", three: "3D view", results: "Results"};
+const ANALYSIS = new Set(["sections", "heat", "three", "results"]);
+// the choices of the page are kept with the campaign, so they come back in the next session of the notebook or the browser
+function saveUI() { clearTimeout(saveUI.t); saveUI.t = setTimeout(() => api("/api/ui", {method: "PUT", json: {tab: S.tab, cmp: S.cmp, axis: S.axis, zex: S.zex, heatq: S.heatq, d3q: S.d3q}}).catch(() => {}), 400); }
+function showInUrl() { if (bridge()) return; try { history.replaceState(null, "", "#" + S.tab + (cmpIds().length ? "/" + cmpIds().join(",") : "")); } catch (e) {} }
+
+/* ---------------------------------------------------------------- colours */
+function cw(t) { const L = S.state.coolwarm; t = Math.min(1, Math.max(0, isFinite(t) ? t : 0.5)); return L[Math.round(t * (L.length - 1))]; }
+function range(arrs) { let lo = Infinity, hi = -Infinity; for (const a of arrs) for (const v of a) if (v != null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; }
+// bands of the thickness deviation, as scan_explorer._dev_bands: white |dh| <= 0.5, the outer edges the data extremes rounded out to 5 mm
+function devBands(lo, hi) {
+  const LV = S.state.levels;
+  const a = -5 * Math.ceil(Math.max(-lo, 0.5) / 5), b = 5 * Math.ceil(Math.max(hi, 0.5) / 5);
+  const pos = LV.filter(v => v < b).concat([b]), neg = LV.filter(v => v < -a).concat([-a]);
+  const edges = neg.slice().reverse().map(v => -v).concat(pos);
+  const n = Math.max(pos.length, neg.length) - 1, colors = [];
+  for (let k = neg.length - 1; k >= 1; k--) colors.push(cw(0.5 - k / (2 * n)));
+  colors.push("#ffffff");
+  for (let k = 1; k < pos.length; k++) colors.push(cw(0.5 + k / (2 * n)));
+  return {type: "bands", edges, colors};
+}
+// a scale for the values: bands (Δh), the rounded range (h_scan, as topview_h), min..0..max (d_pos, as topview_positioning)
+function scaleFor(q, lo, hi) {
+  if (!isFinite(lo)) { lo = -1; hi = 1; }
+  if (q === "dh") return devBands(lo, hi);
+  if (q === "h") { const a = 5 * Math.floor(lo / 5), b = 5 * Math.ceil(hi / 5); return {type: "seq", lo: a, hi: b === a ? a + 5 : b}; }
+  return {type: "div", lo: Math.min(lo, -1e-6), hi: Math.max(hi, 1e-6)};
+}
+function colorOf(sc, v) {
+  if (v == null || !isFinite(v)) return null;
+  if (sc.type === "bands") { const E = sc.edges; let i = 0; while (i < E.length - 2 && v >= E[i + 1]) i++; return sc.colors[i]; }
+  if (sc.type === "seq") return cw((v - sc.lo) / (sc.hi - sc.lo));
+  return cw(v < 0 ? 0.5 * (1 - v / sc.lo) : 0.5 + 0.5 * v / sc.hi);
+}
+const niceStep = span => { const r = Math.pow(10, Math.floor(Math.log10(span / 5))); return [1, 2, 2.5, 5, 10].map(f => f * r).find(v => span / v <= 8) || r * 10; };
+const tickFmt = (v, signed) => { const s = Math.abs(v) < 1e-9 ? "0" : String(+Math.abs(v).toFixed(2)); return signed && v > 1e-9 ? "+" + s : v < -1e-9 ? "−" + s : s; };
+function scaleHTML(sc, caption) {
+  if (sc.type === "bands") {
+    const nb = sc.colors.length;
+    return `<div class="cbar">${sc.colors.map(c => `<div style="background:${c}"></div>`).join("")}</div><div class="cticks">`
+      + sc.edges.map((v, i) => `<span style="left:${(100 * i / nb).toFixed(2)}%">${tickFmt(v, true)}</span>`).join("") + `</div><div class="ccap">${caption}</div>`;
+  }
+  const L = S.state.coolwarm, g = [], N = 24;
+  let t0 = 0, t1 = 1, lo = sc.lo, hi = sc.hi;
+  for (let i = 0; i <= N; i++) { const v = lo + (hi - lo) * i / N; g.push(`${colorOf(sc, v)} ${(100 * i / N).toFixed(1)}%`); }
+  const st = niceStep(hi - lo), ticks = [];
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) ticks.push(v);
+  if (sc.type === "div") { if (!ticks.some(v => Math.abs(v - lo) < st * 0.35)) ticks.unshift(lo); if (!ticks.some(v => Math.abs(v - hi) < st * 0.35)) ticks.push(hi); }
+  return `<div class="cbar grad" style="--g:${g.join(",")}"></div><div class="cticks">`
+    + ticks.map(v => `<span style="left:${(100 * (v - lo) / (hi - lo)).toFixed(2)}%">${sc.type === "div" ? tickFmt(+v.toFixed(2), true) : tickFmt(v)}</span>`).join("") + `</div><div class="ccap">${caption}</div>`;
+}
+const CAPTION = {dh: "Δh = h<sub>scan</sub> − h [mm], white within ±0.5 mm", h: "h<sub>scan</sub> [mm], thickness along z", dpos: "d<sub>pos</sub> [mm], positioning with the thickness removed"};
+
+/* ---------------------------------------------------------------- navigation */
+function setTab(t) {
+  S.tab = t;
+  document.querySelectorAll("#nav button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  for (const k of Object.keys(TITLES)) $("tab-" + k).classList.toggle("hidden", k !== t);
+  $("title").textContent = TITLES[t];
+  $("cmpbox").classList.toggle("hidden", !ANALYSIS.has(t));
+  showInUrl(); saveUI();
+  refreshTab();
+}
+document.querySelectorAll("#nav button[data-tab]").forEach(b => { b.onclick = () => { S.clicked = true; setTab(b.dataset.tab); }; b.title = TITLES[b.dataset.tab]; });
+function refreshTab() {
+  if (!S.nominal) return;                            // still starting
+  if (S.tab === "scans") renderScans();
+  else if (S.tab === "module") renderModule();
+  else if (S.tab === "calc") renderCalc();
+  else if (S.tab === "sections") sectionsShow();
+  else if (S.tab === "heat") heatShow();
+  else if (S.tab === "three") threeShow();
+  else if (S.tab === "results") renderResults();
+}
+
+/* ---------------------------------------------------------------- state, scans, polling */
+async function loadState() {
+  S.state = await api("/api/state");
+  $("side-raw").textContent = S.state.raw; $("rawpath").textContent = S.state.raw; $("rawpath").title = S.state.raw;
+  $("campaign").innerHTML = S.state.campaigns.map(c => `<option ${c === S.state.campaign ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const m = S.state.module;
+  $("modpill").innerHTML = `<span class="dot"></span>${esc(m.preset || "custom")} · ${m.kind}`;
+  $("n-module").textContent = m.kind;
+}
+async function loadNominal() { S.nominal = await api("/api/nominal"); }
+async function loadScans() {
+  const r = await api("/api/scans");
+  S.scans = r.scans; S.problems = r.problems || [];
+  const again = S.scans.filter(s => S.stamps.has(s.id) && S.stamps.get(s.id) !== s.stamp).map(s => s.id);
+  S.stamps = new Map(S.scans.map(s => [s.id, s.stamp]));
+  const hit = again.some(id => S.cmp.includes(id));
+  if (again.length) forget(again, hit);
+  const ids = new Set(S.scans.filter(s => s.summary).map(s => s.id)), before = S.cmp.join();
+  S.cmp = [...new Set(S.cmp.filter(c => c && ids.has(c)))].concat([null, null, null]).slice(0, 3);
+  if (!S.cmp[0]) { const f = S.scans.find(s => s.summary); if (f) S.cmp[0] = f.id; }
+  for (const id of [...S.sel]) if (!S.scans.some(s => s.id === id)) S.sel.delete(id);
+  renderCmp(); counts();
+  if (S.tab === "scans") renderScans();
+  if (S.tab === "results") renderResults();
+  if ((hit || S.cmp.join() !== before) && ["sections", "heat", "three"].includes(S.tab)) refreshTab();
+}
+// a scan calculated again: what the page holds of it is out of date
+function forget(ids, shown) {
+  for (const id of ids) {
+    S.heat.delete(id); V3.meshes.delete(id);
+    for (const a of "xyz") LAD.delete(`${S.state.set}|${id}|${a}`);
+    for (const k of [...S.meta.keys()]) if (k.split(",").includes(id)) S.meta.delete(k);
+  }
+  if (shown) { SEC.key = null; SG.key = null; PB.key = null; }
+}
+function counts() {
+  const n = S.scans.length, c = S.scans.filter(s => s.state === "computed").length;
+  $("n-scans").textContent = `${c}/${n}`;
+  $("sb-counts").textContent = `${n} scans · ${c} computed for ${S.state.module.preset || "this module"} · ${S.state.module.kind}`;
+}
+async function pollSig() {
+  try {
+    const r = await api("/api/scans/signature", {timeout: 30000});
+    if (r.signature !== S.sig) { await loadScans(); S.sig = r.signature; }
+    $("sb-upd").textContent = "updated " + new Date().toLocaleTimeString();
+  } catch (e) { $("sb-upd").textContent = bridge() ? "the kernel does not answer" : "server not reachable"; }
+}
+async function pollStatus() {
+  let running = false;
+  try {
+    const st = await api("/api/status", {timeout: 30000}), was = S.status?.state;
+    S.status = st; renderStatus();
+    running = ["running", "starting"].includes(st.state);
+    if (S.tab === "calc") renderCalc();
+    // a scan finished: its row and the analysis lists change
+    const fin = Object.values(st.scans || {}).filter(v => ["done", "cached", "failed"].includes(v.state)).length;
+    const changed = S.prevRun != null && fin !== S.prevRun, ended = was && ["running", "starting"].includes(was) && !running;
+    S.prevRun = fin;
+    if (ended) toast(st.state === "done" ? "Calculation finished" : `Calculation ${st.state}`);
+    if (changed || ended) await loadScans();
+  } catch (e) {}
+  setTimeout(pollStatus, running ? 1000 : 3000);
+}
+
+/* ---------------------------------------------------------------- status bar */
+function runInfo(st) {
+  const sc = Object.entries(st.scans || {}), n = sc.length;
+  const fin = sc.filter(([, v]) => ["done", "cached", "failed"].includes(v.state)).length;
+  const cur = sc.find(([, v]) => v.state === "running");
+  const live = ["running", "starting"].includes(st.state);
+  const el = st.started ? ((st.finished || (live ? st.now : st.updated || st.now)) - st.started) : null;
+  const eta = st.progress > 0.03 && el != null && ["running"].includes(st.state) ? el * (1 - st.progress) / st.progress : null;
+  return {n, fin, cur, el, eta};
+}
+function renderStatus() {
+  const st = S.status || {state: "idle", scans: {}}, I = runInfo(st), pill = $("runpill"), dot = $("sb-dot");
+  const running = ["running", "starting"].includes(st.state);
+  let msg, cls, pc;
+  if (running) {
+    const [sid, v] = I.cur || [];
+    const sub = st.substage?.stage;
+    msg = `Calculating ${Math.min(I.fin + 1, I.n)} / ${I.n}` + (sid ? ` · ${sid} · ${v.step || "starting"}${sub ? " › " + sub : ""}` : " · starting");
+    cls = "st-run"; pc = "run";
+  } else if (st.state === "done") { msg = `Calculation finished · ${I.n} scan${I.n === 1 ? "" : "s"} in ${hms(I.el)}` + (st.error ? ` · ${st.error}` : ""); cls = st.error ? "st-warn" : "st-ok"; pc = st.error ? "warn" : "ok"; }
+  else if (st.state === "failed") { msg = `Calculation failed · ${st.error || ""}`; cls = "st-bad"; pc = "bad"; }
+  else if (["interrupted", "cancelled"].includes(st.state)) { msg = `Calculation ${st.state} · ${I.fin} of ${I.n} scans done`; cls = "st-warn"; pc = "warn"; }
+  else { msg = "Ready"; cls = "st-idle"; pc = ""; }
+  if (S.upload) { msg = S.upload; cls = "st-run"; pc = "run"; }
+  $("sb-msg").textContent = msg; dot.className = "dot " + cls;
+  $("sb-barw").classList.toggle("hidden", !running && S.uploadP == null);
+  $("sb-bar").style.width = (100 * (S.uploadP != null ? S.uploadP : st.progress || 0)).toFixed(1) + "%";
+  $("sb-time").textContent = running ? `${hms(I.el)} elapsed` + (I.eta != null ? ` · about ${hms(I.eta)} left` : "") : "";
+  pill.className = "pill " + pc;
+  pill.innerHTML = `<span class="dot"></span><span>${S.upload ? `Copying ${Math.round(100 * (S.uploadP || 0))} %` : running ? `Calculating ${Math.round(100 * (st.progress || 0))} %` : st.state === "idle" ? "Idle" : st.state[0].toUpperCase() + st.state.slice(1)}</span>`;
+  $("nav-calc").classList.toggle("busy", running);
+  $("n-calc").textContent = running ? Math.round(100 * (st.progress || 0)) + " %" : "";
+}
+
+/* ---------------------------------------------------------------- scans tab */
+const STATE_CHIP = {
+  computed: s => `<span class="chip ok"><span class="dot"></span>computed</span>`,
+  new: s => `<span class="chip">new</span>`,
+  partial: s => `<span class="chip warn" title="${s.cached} of 6 stored results there">partial ${s.cached}/6</span>`,
+  stale: s => `<span class="chip warn" title="the STL has changed since its results were stored: Calculate computes them again">changed</span>`,
+  queued: s => `<span class="chip run">queued</span>`,
+  running: s => `<span class="chip run"><span class="dot"></span>${esc(s.step || "running")}</span>`,
+  failed: s => `<span class="chip bad" title="${esc(s.error || "")}">failed</span>`,
+};
+function groups() { return [...new Set(S.scans.map(s => s.group || "new"))]; }
+function renderScans() {
+  const gs = groups();
+  $("gfilter").innerHTML = ["all", ...gs].map(g => `<button data-g="${esc(g)}" class="${S.filter === g ? "on" : ""}">${g === "all" ? "All" : esc(g)}</button>`).join("");
+  $("gfilter").querySelectorAll("button").forEach(b => b.onclick = () => { S.filter = b.dataset.g; renderScans(); });
+  const rows = S.scans.filter(s => S.filter === "all" || (s.group || "new") === S.filter);
+  const nc = S.scans.filter(s => s.state === "computed").length;
+  $("scans-sub").textContent = `${S.scans.length} in the folder · ${nc} computed · ${S.sel.size} selected` + (S.problems.length ? ` · ${S.problems.join(" · ").replace("UNREADABLE ", "does not read: ")}` : "");
+  const allSel = rows.length && rows.every(s => S.sel.has(s.id));
+  const ci = id => S.cmp.indexOf(id);
+  $("scans-table").innerHTML = `<thead><tr><th><input type="checkbox" class="cb" id="selall" ${allSel ? "checked" : ""}></th><th>Scan</th><th>File</th><th>Group</th><th>Scanned</th><th class="n">Size [MB]</th><th>State</th>
+    <th class="n">ICP rms [mm]</th><th class="n">rms M2 [mm]</th><th class="n">h<sub>scan</sub> mean [mm]</th><th class="n">Δh mean [mm]</th><th class="n">Time</th><th></th></tr></thead><tbody>`
+    + (rows.map(s => { const m = s.summary, k = ci(s.id);
+      return `<tr data-id="${esc(s.id)}" class="${S.sel.has(s.id) ? "sel" : ""} ${k >= 0 ? "cmp" : ""}" style="${k >= 0 ? "--c:" + COL[k] : ""}">
+      <td><input type="checkbox" class="cb rowcb" ${S.sel.has(s.id) ? "checked" : ""}></td>
+      <td><b>${esc(s.label)}</b>${s.label !== s.id ? ` <small>${esc(s.id)}</small>` : ""}</td>
+      <td><span class="fname" title="${esc(s.file)}">${esc(s.file)}</span></td><td>${esc(s.group || "–")}</td>
+      <td>${s.date ? esc(s.date) + (s.age != null ? ` <small>d${s.age}</small>` : "") : "–"}</td><td class="n">${fmt(s.size_mb, 0)}</td>
+      <td>${(STATE_CHIP[s.state] || STATE_CHIP.new)(s)}</td>
+      <td class="n">${m ? fmt(m.icp_rms, 3) : "–"}</td><td class="n">${m ? fmt(m.rms.m2, 3) : "–"}</td>
+      <td class="n">${m ? fmt(m.h.scan_mean, 2) : "–"}</td><td class="n">${m ? sgn(m.h.dh_mean, 2) : "–"}</td>
+      <td class="n" title="${m ? esc(Object.entries(m.steps || {}).map(([a, b]) => a + " " + hms(b)).join(" · ")) : ""}">${m ? hms(m.t_total) : "–"}</td>
+      <td>${m ? `<button class="btn sm cmpbtn" title="${k >= 0 ? "Remove from the comparison" : "Compare (up to three)"}">${k >= 0 ? `<span class="dot" style="color:${COL[k]}"></span>` : ""}${k >= 0 ? "compared" : "compare"}</button>` : ""}</td></tr>`; }).join("")
+      || `<tr><td colspan="13"><div class="empty"><b>No STL files in the scan folder</b>${esc(S.state.raw)}</div></td></tr>`) + "</tbody>";
+  $("selall").onchange = e => { rows.forEach(s => e.target.checked ? S.sel.add(s.id) : S.sel.delete(s.id)); renderScans(); };
+  $("scans-table").querySelectorAll("tr[data-id]").forEach(tr => {
+    const id = tr.dataset.id;
+    tr.querySelector(".rowcb").onchange = e => { e.target.checked ? S.sel.add(id) : S.sel.delete(id); renderScans(); };
+    const cb = tr.querySelector(".cmpbtn");
+    if (cb) cb.onclick = () => toggleCmp(id);
+    tr.ondblclick = () => { if (S.scans.find(s => s.id === id)?.summary) { if (S.cmp.indexOf(id) < 0) toggleCmp(id); setTab("sections"); } };
+  });
+  const n = S.sel.size, running = ["running", "starting"].includes(S.status?.state);
+  $("calc").disabled = !n || running;
+  $("calc").querySelector("span").textContent = running ? "Calculating…" : `${$("recalc").checked ? "Recalculate" : "Calculate"}${n ? " " + n : ""}`;
+}
+function toggleCmp(id) {
+  const k = S.cmp.indexOf(id);
+  if (k >= 0) S.cmp[k] = null;
+  else { const f = S.cmp.indexOf(null); S.cmp[f >= 0 ? f : 2] = id; }
+  // keep the slots filled from the first one
+  S.cmp = S.cmp.filter(Boolean).concat([null, null, null]).slice(0, 3);
+  cmpChanged();
+}
+$("recalc").onchange = renderScans;
+$("selnew").onclick = () => { S.scans.filter(s => !["computed", "running", "queued"].includes(s.state)).forEach(s => S.sel.add(s.id)); renderScans(); };
+$("calc").onclick = async () => {
+  const ids = [...S.sel], rc = $("recalc").checked;
+  if (rc && !await ask(`Recalculate ${ids.length} scan${ids.length === 1 ? "" : "s"}`, {text: `Deletes the stored results and computes again, about ${hms(320 * ids.length)}.`, ok: "Recalculate", danger: true})) return;
+  const changed = S.scans.filter(s => S.sel.has(s.id) && s.state === "stale").map(s => s.label);
+  if (!rc && changed.length && !await ask(`${changed.length} changed scan${changed.length === 1 ? "" : "s"}`, {text: `The STL of ${changed.slice(0, 6).join(", ")}${changed.length > 6 ? " …" : ""} differs from its stored results. They are deleted and computed again, about ${hms(320 * changed.length)}.`, ok: "Compute again", danger: true})) return;
+  $("calc").disabled = true;
+  try { await api("/api/run", {json: {scans: ids, recalculate: rc}}); }
+  catch (e) { toast(e.message); renderScans(); return; }
+  S.sel.clear(); $("recalc").checked = false; S.prevRun = 0;
+  toast(`Calculation of ${ids.length} scan${ids.length === 1 ? "" : "s"} started`);
+  setTimeout(loadScans, 800);
+};
+$("openraw").onclick = () => api("/api/open?what=raw", {method: "POST"}).catch(e => toast(e.message));
+
+// drop STL files onto the page: copied into the scan folder, the list picks them up
+const drop = $("drop");
+["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { if (S.tab === "scans") { e.preventDefault(); drop.classList.add("over"); } }));
+["dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { if (ev === "dragleave" && e.relatedTarget) return; drop.classList.remove("over"); }));
+document.addEventListener("drop", e => {
+  if (S.tab !== "scans") return;
+  e.preventDefault(); drop.classList.remove("over");
+  const files = [...e.dataTransfer.files].filter(f => /\.stl$/i.test(f.name));
+  if (!files.length) { toast("Only .stl files"); return; }
+  uploadFiles(files);
+});
+async function uploadFiles(files) {
+  const PIECE = 4 * 1024 * 1024, failed = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], url = `/api/scans/upload?filename=${encodeURIComponent(f.name)}&total=${f.size}`;
+    try {
+      if (!f.size) throw new Error(`${f.name} is empty`);
+      for (let o = 0; o < f.size; o += PIECE) {
+        S.uploadP = o / f.size; S.upload = `Copying ${f.name} (${i + 1}/${files.length}) · ${Math.round(100 * S.uploadP)} %`; renderStatus();
+        await api(`${url}&offset=${o}`, {bin: await f.slice(o, o + PIECE).arrayBuffer()});
+      }
+    } catch (e) { failed.push(e.message); }
+  }
+  S.upload = null; S.uploadP = null; renderStatus(); pollSig();
+  const ok = files.length - failed.length;
+  toast(failed.length ? failed.join(" · ") : `${ok} file${ok === 1 ? "" : "s"} copied into the scan folder`);
+}
+drop.onclick = () => $("filepick").click();
+$("filepick").onchange = () => { const files = [...$("filepick").files].filter(f => /\.stl$/i.test(f.name)); $("filepick").value = ""; if (files.length) uploadFiles(files); };
+
+/* ---------------------------------------------------------------- campaign */
+$("campaign").onchange = () => switchCampaign($("campaign").value, false);
+$("newcamp").onclick = async () => {
+  const name = await ask("New campaign", {text: "A folder in data/ with raw/ for the STL files.", input: "name", ok: "Create"});
+  if (name) switchCampaign(name, true);
+};
+async function switchCampaign(name, create) {
+  if (S.upload) { toast("A file is being copied into this campaign"); $("campaign").value = S.state.campaign; return; }
+  try {
+    const r = await api("/api/campaign", {json: {name, create}});
+    if (r.switched) { window.frameElement.__scan_reload(); return; }      // the notebook's kernel has opened it
+    if (r.restarting) {
+      $("sb-msg").textContent = `Opening ${r.campaign}…`;
+      for (let i = 0; i < 60; i++) { await new Promise(res => setTimeout(res, 500)); try { const st = await api("/api/state"); if (st.campaign === r.campaign) { history.replaceState(null, "", location.pathname); location.reload(); return; } } catch (e) {} }
+    }
+    $("campaign").value = S.state.campaign;
+  } catch (e) { toast(e.message); $("campaign").value = S.state.campaign; }
+}
+$("modpill").onclick = () => setTab("module");
+
+/* ---------------------------------------------------------------- module tab */
+const PLAB = {a: "a", b: "b", c: "c", gamma: "γ", e_x: "e<sub>x</sub>", e_y: "e<sub>y</sub>", h: "h"};
+function renderModule() {
+  const st = S.state;
+  if (!S.mod) S.mod = {...st.module};
+  const pre = $("preset");
+  pre.innerHTML = `<option value="">custom</option>` + Object.keys(st.presets).map(k => `<option ${k === S.mod.preset ? "selected" : ""}>${esc(k)}</option>`).join("");
+  $("kind").innerHTML = st.kinds.map(k => `<button data-k="${k}" class="${S.mod.kind === k ? "on" : ""}">${k}</button>`).join("");
+  $("kind").querySelectorAll("button").forEach(b => b.onclick = () => { S.mod.kind = b.dataset.k; S.mod.preset = ""; renderModule(); });
+  const field = ([k, u]) => `<div class="field"><label>${PLAB[k]}</label><div class="ig ${Math.abs(S.mod[k] - st.module[k]) > 1e-9 ? "changed" : ""}"><input data-k="${k}" type="number" step="any" value="${S.mod[k]}"><span>${u}</span></div></div>`;
+  $("mfields").innerHTML = st.params.map(field).join("");
+  document.querySelectorAll("#mfields input").forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (isFinite(v)) { S.mod[inp.dataset.k] = v; S.mod.preset = ""; } else inp.value = S.mod[inp.dataset.k]; moduleMarks(); });
+  moduleMarks();
+  drawModulePlan();
+}
+function moduleMarks() {
+  const st = S.state;
+  document.querySelectorAll("#mfields input").forEach(inp => inp.closest(".ig").classList.toggle("changed", Math.abs(S.mod[inp.dataset.k] - st.module[inp.dataset.k]) > 1e-9));
+  $("preset").value = S.mod.preset || "";
+  const dirty = st.params.some(([k]) => Math.abs(S.mod[k] - st.module[k]) > 1e-9) || S.mod.kind !== st.module.kind;
+  $("mapply").disabled = !dirty; $("mreset").disabled = !dirty;
+  const nc = S.scans.filter(s => s.state === "computed").length;
+  $("mderived").innerHTML = `<span>γ <b>${fmt(S.mod.gamma * 180 / Math.PI, 2)}°</b></span><span>results stored <b>${esc(st.set)}</b></span>`
+    + `<span>computed for this module <b>${nc} of ${S.scans.length}</b></span>` + (dirty ? `<span style="color:var(--warn)">not applied</span>` : "")
+    + (st.bad_presets.length ? `<span style="color:var(--warn)">presets not read: ${esc(st.bad_presets.join(", "))}</span>` : "");
+}
+$("preset").onchange = () => { const p = S.state.presets[$("preset").value]; if (p) S.mod = {...p}; else S.mod.preset = ""; renderModule(); };
+$("mreset").onclick = () => { S.mod = {...S.state.module}; renderModule(); };
+$("mapply").onclick = async () => {
+  try {
+    S.state = await api("/api/module", {method: "PUT", json: S.mod});
+    S.mod = {...S.state.module}; S.heat.clear(); S.meta.clear(); LAD.clear(); SEC.key = null; SG.key = null; PB.key = null; V3.meshes.clear(); V3.homed = null;
+    await loadState(); await loadNominal(); await loadScans(); renderModule();
+    toast(`Module ${S.state.module.preset || "custom"} · ${S.state.module.kind} applied`);
+  } catch (e) { toast(e.message); }
+};
+$("psave").onclick = async () => {
+  const name = $("pname").value.trim();
+  if (!name) { toast("Give the preset a name"); return; }
+  if (!$("mapply").disabled) { toast("Apply the module first"); return; }
+  const exists = name in S.state.presets;
+  if (exists && !await ask(`Replace the preset ${name}`, {text: "The module page opens the same presets.", ok: "Replace", danger: true})) return;
+  try { S.state = await api("/api/presets", {json: {name, overwrite: exists}}); }
+  catch (e) { toast(e.message); return; }
+  S.mod = {...S.state.module}; $("pname").value = ""; await loadState(); renderModule(); toast(`Preset ${name} saved`);
+};
+function drawModulePlan() {
+  const N = S.nominal; if (!N) return;
+  const svg = $("mplan"), B = N.bounds, x0 = B[0][0], x1 = B[1][0], y0 = B[0][1], y1 = B[1][1];
+  const W = 600, H = 640, pad = 46, s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
+  const X = v => W / 2 + s * (v - (x0 + x1) / 2), Y = v => H / 2 - s * (v - (y0 + y1) / 2);
+  let o = N.plan.map(e => `<line x1="${X(e[0]).toFixed(1)}" y1="${Y(e[1]).toFixed(1)}" x2="${X(e[2]).toFixed(1)}" y2="${Y(e[3]).toFixed(1)}" stroke="#52606f" stroke-width="0.8"/>`).join("");
+  const dim = (ax, ay, bx, by, t, vert) => `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#8b96a5" stroke-width="0.8"/>`
+    + `<text x="${(ax + bx) / 2 + (vert ? -8 : 0)}" y="${(ay + by) / 2 + (vert ? 0 : -6)}" font-size="12" fill="#5d6979" text-anchor="middle" ${vert ? `transform="rotate(-90 ${(ax + bx) / 2 - 8} ${(ay + by) / 2})"` : ""}>${t}</text>`;
+  o += dim(X(x0), Y(y1) - 18, X(x1), Y(y1) - 18, `L<tspan baseline-shift="sub" font-size="9">x</tspan> = ${fmt(x1 - x0, 1)} mm`);
+  o += dim(X(x0) - 18, Y(y0), X(x0) - 18, Y(y1), `L<tspan baseline-shift="sub" font-size="9">y</tspan> = ${fmt(y1 - y0, 1)} mm`, true);
+  svg.innerHTML = o;
+  $("mplan-sub").textContent = `${N.kind} · depth L_z = ${fmt(B[1][2] - B[0][2], 1)} mm (applied module)`;
+}
+
+/* ---------------------------------------------------------------- calculation tab */
+function renderCalc() {
+  const st = S.status; if (!st) return;
+  const I = runInfo(st), running = ["running", "starting"].includes(st.state);
+  $("cancel").classList.toggle("hidden", !running);
+  $("calc-sub").textContent = st.state === "idle" ? "no calculation yet" : `${st.state} · ${st.module ? (st.module.preset || "custom") + " · " + st.module.kind : ""}${st.recalculate ? " · recalculate" : ""}`;
+  $("calc-kpis").innerHTML = st.state === "idle" ? "" : [["Scans", `${I.fin} / ${I.n}`], ["Progress", Math.round(100 * (st.progress || 0)) + " %"], ["Elapsed", hms(I.el)], ["Left", I.eta != null ? "about " + hms(I.eta) : "–"],
+    ["Started", st.started ? new Date(st.started * 1000).toLocaleTimeString() : "–"]].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("calc-bar").style.width = (100 * (st.progress || 0)).toFixed(1) + "%";
+  $("calc-scans").innerHTML = Object.entries(st.scans || {}).map(([sid, v]) => {
+    const ic = {done: '<div class="ic done">✓</div>', cached: '<div class="ic cached" title="read from the stored results">✓</div>', failed: '<div class="ic fail">!</div>', running: '<div class="spin"></div>', queued: '<div class="ic wait"></div>', cancelled: '<div class="ic wait"></div>'}[v.state === "running" && !running ? "queued" : v.state] || "";
+    const f = ["done", "cached"].includes(v.state) ? 1 : (v.frac || 0);
+    const what = v.state === "running" && !running ? "stopped here" : v.state === "running" ? `${esc(v.step || "")}${st.substage?.stage ? " › " + esc(st.substage.stage) : ""}` : v.state === "failed" ? `<span style="color:var(--bad)">${esc(v.error || "failed")}</span>` : v.state === "cached" ? "stored results" : v.state;
+    const t = v.dt_s != null ? hms(v.dt_s) : v.state === "running" && v.t0 && running ? hms(st.now - v.t0) : "";
+    return `<div class="stage">${ic}<b>${esc(sid)}</b><span class="what">${what}</span><div class="bar"><div style="width:${(100 * f).toFixed(0)}%"></div></div><span class="meta">${t}</span></div>`;
+  }).join("") || `<div class="empty"><b>No calculation yet</b>Select scans in Scans and press Calculate</div>`;
+  const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.textContent = (st.log || []).join("\n");
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+$("cancel").onclick = async () => { if (!await ask("Cancel the calculation", {text: "The scan in progress stops, finished ones stay stored.", ok: "Cancel the calculation", danger: true})) return; try { await api("/api/cancel", {method: "POST"}); toast("Calculation cancelled"); } catch (e) { toast(e.message); } };
+
+/* ---------------------------------------------------------------- compare slots */
+function renderCmp() {
+  const box = $("cmpbox"), comp = S.scans.filter(s => s.summary);
+  box.innerHTML = `<span class="muted">Compare</span>` + [0, 1, 2].map(i => `<select class="sel" data-i="${i}" style="--c:${COL[i]}">${i ? '<option value="">—</option>' : ""}`
+    + comp.map(s => `<option value="${esc(s.id)}" ${S.cmp[i] === s.id ? "selected" : ""}>${esc(s.label)}</option>`).join("") + `</select>`).join("");
+  if (!comp.length) box.innerHTML = `<span class="muted">no computed scan</span>`;
+  box.querySelectorAll("select").forEach(sel => sel.onchange = () => { S.cmp[+sel.dataset.i] = sel.value || null; S.cmp = [...new Set(S.cmp.filter(Boolean))].concat([null, null, null]).slice(0, 3); cmpChanged(); });
+}
+function cmpIds() { return [...new Set(S.cmp.filter(Boolean))]; }
+function cmpChanged() {
+  showInUrl(); saveUI();
+  renderCmp(); refreshTab();
+  if (S.tab === "scans") renderScans();
+}
+const label = id => S.scans.find(s => s.id === id)?.label || id;
+const swatch = i => `<span class="dot" style="color:${COL[i]}"></span>`;
+function needScans(el) {
+  if (cmpIds().length) return false;
+  el.innerHTML = `<div class="empty"><b>No scan to analyse</b>Calculate a scan in Scans, then pick it under Compare</div>`;
+  return true;
+}
+function heatOf(id) { return once(S.heat, id, () => api(`/api/view/${encodeURIComponent(id)}/heat`)); }
+
+/* ---------------------------------------------------------------- top views on a canvas */
+function topFrame(cv, B, pad, Wcss) {
+  const r = window.devicePixelRatio || 1, W = Wcss || cv.clientWidth;
+  const H = Math.round(W * (B[3] - B[2] + 2 * pad) / (B[1] - B[0] + 2 * pad));
+  cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.style.height = H + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H);
+  const s = W / (B[1] - B[0] + 2 * pad);
+  return {ctx, s, W, H, X: v => (v - B[0] + pad) * s, Y: v => (B[3] + pad - v) * s, iX: px => px / s + B[0] - pad, iY: py => B[3] + pad - py / s};
+}
+function drawPlanEdges(T, col) {
+  const c = T.ctx; c.strokeStyle = col || "#a7b0bc"; c.lineWidth = 0.6; c.beginPath();
+  for (const e of S.nominal.plan) { c.moveTo(T.X(e[0]), T.Y(e[1])); c.lineTo(T.X(e[2]), T.Y(e[3])); }
+  c.stroke();
+}
+// the field as points, as the notebook's top views: each column a dot with a thin grey rim
+function drawField(T, xs, ys, vs, sc, rmm, rim) {
+  const c = T.ctx, r = Math.max(1.1, rmm * T.s);
+  c.lineWidth = 0.35; c.strokeStyle = "#737373";
+  for (let i = 0; i < vs.length; i++) {
+    const col = colorOf(sc, vs[i]); if (!col) continue;
+    c.fillStyle = col; c.beginPath(); c.arc(T.X(xs[i]), T.Y(ys[i]), r, 0, 6.2832); c.fill(); if (rim) c.stroke();
+  }
+}
+function fieldOf(H, q) {
+  if (q === "dpos") return {x: H.dpos.x, y: H.dpos.y, v: H.dpos.d, r: 2.2, rim: false};
+  const v = q === "h" ? H.hz.h : H.hz.h.map((h, i) => H.hz.ha[i] == null ? null : h - H.hz.ha[i]);
+  return {x: H.hz.x, y: H.hz.y, v, r: 6, rim: true};
+}
+function stats(v) {
+  const a = v.filter(x => x != null && isFinite(x)).sort((p, q) => p - q), n = a.length;
+  if (!n) return null;
+  const m = a.reduce((s, x) => s + x, 0) / n, rms = Math.sqrt(a.reduce((s, x) => s + x * x, 0) / n);
+  return {n, mean: m, rms, min: a[0], max: a[n - 1], p95: a[Math.min(n - 1, Math.floor(0.95 * n))]};
+}
+function planBounds() { const B = S.nominal.bounds; return [B[0][0], B[1][0], B[0][1], B[1][1]]; }
+
+/* ---------------------------------------------------------------- heatmap tab */
+let heatHover = [], genHeat = 0;
+async function heatShow() {
+  const run = ++genHeat, grid = $("heat-grid");
+  document.querySelectorAll("#heatq button").forEach(b => b.classList.toggle("on", b.dataset.q === S.heatq));
+  if (needScans(grid)) { $("heat-scale").innerHTML = ""; return; }
+  const ids = cmpIds();
+  let Hs;
+  try { Hs = await Promise.all(ids.map(heatOf)); } catch (e) { if (run === genHeat) grid.innerHTML = `<div class="empty"><b>${esc(e.message)}</b></div>`; return; }
+  if (run !== genHeat || S.tab !== "heat") return;
+  const q = S.heatq, F = Hs.map(H => fieldOf(H, q));
+  const [lo, hi] = range(F.map(f => f.v)), sc = scaleFor(q, lo, hi);
+  grid.style.gridTemplateColumns = `repeat(${ids.length}, minmax(0, 1fr))`;
+  grid.style.maxWidth = (ids.length * 440) + "px"; grid.style.margin = "0 auto";
+  grid.innerHTML = ids.map((id, i) => `<div class="hpanel"><h3>${swatch(S.cmp.indexOf(id))}${esc(label(id))}</h3><canvas class="top" data-i="${i}"></canvas><div class="hstats" id="hs-${i}"></div></div>`).join("");
+  const B = planBounds();
+  heatHover = [];
+  grid.querySelectorAll("canvas").forEach((cv, i) => {
+    const T = topFrame(cv, B, 12), f = F[i];
+    drawPlanEdges(T); drawField(T, f.x, f.y, f.v, sc, f.r, f.rim);
+    const s = stats(f.v);
+    $("hs-" + i).innerHTML = s ? `<span>mean <b>${sgn(s.mean)}</b></span><span>rms <b>${fmt(s.rms)}</b></span><span>min <b>${sgn(s.min)}</b></span><span>P95 <b>${sgn(s.p95)}</b></span><span>max <b>${sgn(s.max)}</b></span><span>n <b>${s.n}</b></span>` : "";
+    if (q === "h") $("hs-" + i).innerHTML = $("hs-" + i).innerHTML.replace(/[+−](?=\d)/g, "");
+    heatHover[i] = {T, f};
+    cv.onmousemove = e => {
+      const rc = cv.getBoundingClientRect(), x = T.iX(e.clientX - rc.left), y = T.iY(e.clientY - rc.top);
+      let best = -1, bd = Infinity;
+      for (let k = 0; k < f.v.length; k++) { if (f.v[k] == null) continue; const d = (f.x[k] - x) ** 2 + (f.y[k] - y) ** 2; if (d < bd) { bd = d; best = k; } }
+      const tip = $("tip");
+      if (best < 0 || bd > 400) { tip.style.display = "none"; return; }
+      tip.innerHTML = `${esc(label(ids[i]))}<br>x ${fmt(f.x[best], 0)} · y ${fmt(f.y[best], 0)} mm<br>${{dh: "Δh", h: "h<sub>scan</sub>", dpos: "d<sub>pos</sub>"}[q]} <b>${q === "h" ? fmt(f.v[best]) : sgn(f.v[best])} mm</b>`;
+      tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 12) + "px";
+    };
+    cv.onmouseleave = () => $("tip").style.display = "none";
+  });
+  $("heat-scale").innerHTML = scaleHTML(sc, CAPTION[q] + (ids.length > 1 ? ", one scale for the compared scans" : ""));
+}
+$("heatq").querySelectorAll("button").forEach(b => b.onclick = () => { S.heatq = b.dataset.q; saveUI(); heatShow(); });
+
+/* ---------------------------------------------------------------- sections tab */
+// Every cut of every compared scan along the direction comes in once (the ladders the server stores, 2 mm apart,
+// 1 mm in z), so the slider redraws from memory at screen rate; until they are there one cut is asked for at a time.
+const LAD = new Map();
+function ladderOf(id, axis) {
+  const k = `${S.state.set}|${id || "_design"}|${axis}`;
+  return once(LAD, k, () => api(`/api/sections/ladder?axis=${axis}&scan=${encodeURIComponent(id || "")}`));
+}
+function cutOf(L, st) {
+  const k = Math.round(st / L.step) - L.k0;
+  return k >= 0 && k < L.stations.length ? {lines: L.lines[k], wall: L.wall[k]} : {lines: [], wall: []};
+}
+const SEC = {key: null, lad: null, M: null, ids: [], raf: 0};
+function metaOf(ids) { const k = ids.join(","); return once(S.meta, k, () => api(`/api/sections/meta?scans=${encodeURIComponent(k)}`)); }
+const snap = (v, M) => Math.min(Math.max(Math.round(v / M.step) * M.step, M.lo), M.hi);
+let genSec = 0;
+async function sectionsShow() {
+  const run = ++genSec;
+  document.querySelectorAll("#axis button").forEach(b => b.classList.toggle("on", b.dataset.a === S.axis));
+  $("zex").value = S.zex; $("zex").disabled = S.axis === "z";
+  const ids = cmpIds();
+  if (!ids.length) {
+    Object.assign(SEC, {key: null, lad: null, M: null, ids: [], failed: null}); SG.key = null; PB.key = null; PB.off = null; stopSweep();
+    const c = $("plan"); c.getContext("2d").clearRect(0, 0, c.width, c.height); $("plan-sub").innerHTML = ""; $("plan-scale").innerHTML = "";
+    $("sec").innerHTML = ""; $("sec-legend").innerHTML = ""; $("marks").innerHTML = ""; $("sec-title").textContent = "Section"; $("sec-sub").innerHTML = "no computed scan: calculate one in Scans"; return;
+  }
+  let M;
+  try { M = (await metaOf(ids))[S.axis]; } catch (e) { toast(e.message); return; }
+  if (run !== genSec) return;
+  const sl = $("st-slider");
+  sl.min = M.lo; sl.max = M.hi; sl.step = M.step;
+  S.station[S.axis] = snap(S.station[S.axis], M);
+  sl.value = S.station[S.axis];
+  const key = `${S.state.set}|${S.axis}|${ids.join(",")}`;
+  if (SEC.key === key && SEC.lad) { planBase(ids); redraw(); return; }
+  Object.assign(SEC, {key, lad: null, M, ids, failed: null});
+  planBase(ids);
+  wantSection();
+  try {
+    const Ls = await Promise.all([ladderOf(null, S.axis), ...ids.map(id => ladderOf(id, S.axis))]);
+    if (SEC.key !== key) return;
+    SEC.lad = {design: Ls[0], scans: Object.fromEntries(ids.map((id, i) => [id, Ls[i + 1]]))};
+    redraw();
+  } catch (e) { if (SEC.key === key) { SEC.failed = e.message; $("sec-sub").textContent = e.message; stopSweep(); } toast(e.message); }
+}
+function redraw() {                                  // at most once per screen frame
+  if (SEC.raf) return;
+  SEC.raf = requestAnimationFrame(() => { SEC.raf = 0; drawNow(); });
+}
+function drawNow() {
+  const st = S.station[S.axis];
+  $("st-val").textContent = `${S.axis} = ${st} mm`;
+  if (!SEC.lad) { wantSection(); return; }
+  const D = {nominal: cutOf(SEC.lad.design, st), scans: {}};
+  for (const id of SEC.ids) D.scans[id] = cutOf(SEC.lad.scans[id], st);
+  drawSection(D, SEC.M, SEC.ids);
+  planCut();
+}
+// one cut from the server while the ladders load
+let secBusy = false, secPending = false;
+function wantSection() {
+  if (secBusy) { secPending = true; return; }
+  secBusy = true;
+  loadSection().catch(e => toast(e.message)).finally(() => { secBusy = false; if (secPending) { secPending = false; wantSection(); } });
+}
+async function loadSection() {
+  const ids = SEC.ids; if (!ids.length || SEC.lad) return;
+  const st = S.station[S.axis];
+  $("st-val").textContent = `${S.axis} = ${st} mm`;
+  const D = await api(`/api/section?axis=${S.axis}&station=${st}&scans=${encodeURIComponent(ids.join(","))}`);
+  if (S.station[S.axis] !== st || SEC.lad || SEC.ids !== ids) return;
+  drawSection(D, SEC.M, ids);
+  planCut();
+}
+function frame(W, H, x0, x1, y0, y1, pad, zex) {
+  const dx = Math.max(x1 - x0, 1e-9), dy = Math.max(y1 - y0, 1e-9), aw = W - pad.l - pad.r, ah = H - pad.t - pad.b;
+  const s = Math.min(aw / dx, ah / dy), sz = Math.min(s * (zex || 1), ah / dy);
+  const ox = pad.l + (aw - s * dx) / 2 - s * x0, oy = pad.t + (ah + sz * dy) / 2 + sz * y0;
+  return {s, sz, x0, x1, y0, y1, X: v => ox + s * v, Y: v => oy - sz * v};
+}
+function arrow(T, x1, z1, x2, z2, col, op) {
+  const ax = T.X(x1), ay = T.Y(z1), bx = T.X(x2), by = T.Y(z2);
+  const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux;
+  const hl = Math.min(5.5, L * 0.42), hw = 2.1;
+  const head = (tx, ty, sx, sy) => `<path d="M${tx.toFixed(1)},${ty.toFixed(1)} L${(tx - sx * hl + px * hw).toFixed(1)},${(ty - sy * hl + py * hw).toFixed(1)} L${(tx - sx * hl - px * hw).toFixed(1)},${(ty - sy * hl - py * hw).toFixed(1)} Z" fill="${col}" opacity="${op || 1}"/>`;
+  return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${col}" stroke-width="0.9" opacity="${op || 1}"/>` + head(bx, by, ux, uy) + head(ax, ay, -ux, -uy);
+}
+const poly = (L, T, col, dash, w) => `<polyline points="${L.map((v, i) => (i % 2 ? T.Y(v) : T.X(v)).toFixed(1)).reduce((a, v, i) => a + (i % 2 ? "," : " ") + v, "").trim()}" fill="none" stroke="${col}" stroke-width="${w || 1.3}"${dash ? ' stroke-dasharray="5,3"' : ""} stroke-linejoin="round"/>`;
+const SG = {key: null};                              // the grid, axes and legend: unchanged while the cut moves
+function drawSection(D, M, ids) {
+  const svg = $("sec"), a = S.axis, lim = M.lim, plan = a === "z";
+  const nrow = plan ? 0 : 1 + ids.length;
+  const pad = {l: 58, r: 18, t: plan ? 24 : 22 + 13 * nrow, b: 44};
+  // true proportions: the plot is as high as the section is at the width of the page, times the chosen z scale
+  // (a plan cut keeps its height and takes the width of the module's plan)
+  let W = Math.max(640, Math.round(svg.getBoundingClientRect().width) || 1000), H;
+  if (plan) { H = 640; W = Math.max(460, Math.round(pad.l + pad.r + (H - pad.t - pad.b) * (lim[1] - lim[0]) / (lim[3] - lim[2]))); }
+  else H = Math.round(Math.min(900, pad.t + pad.b + (W - pad.l - pad.r) * S.zex * (lim[3] - lim[2]) / (lim[1] - lim[0])));
+  const T = frame(W, H, lim[0], lim[1], lim[2], lim[3], pad, plan ? 1 : S.zex);
+  const gkey = [a, S.zex, lim.join(","), nrow, W, H, ids.join(",")].join("|");
+  if (SG.key !== gkey) {
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let g = "";
+    // grid lines at round values, at least 40 px apart across and 18 px apart upwards
+    let gx = niceStep(T.x1 - T.x0), gz = niceStep(T.y1 - T.y0);
+    while (gx * T.s < 40) gx *= 2;
+    while (gz * T.sz < 18) gz *= 2;
+    const yb = T.Y(T.y0) + 4;
+    for (let v = Math.ceil(T.x0 / gx) * gx; v <= T.x1; v += gx) {
+      g += `<line x1="${T.X(v)}" y1="${T.Y(T.y0)}" x2="${T.X(v)}" y2="${T.Y(T.y1)}" stroke="#eef0f3" stroke-width="0.8"/>`;
+      g += `<text x="${T.X(v)}" y="${yb + 12}" font-size="10.5" fill="#8b96a5" text-anchor="middle">${+v.toFixed(1)}</text>`;
+    }
+    for (let v = Math.ceil(T.y0 / gz) * gz; v <= T.y1; v += gz) {
+      g += `<line x1="${T.X(T.x0)}" y1="${T.Y(v)}" x2="${T.X(T.x1)}" y2="${T.Y(v)}" stroke="#f2f3f5" stroke-width="0.8"/>`;
+      g += `<text x="${T.X(T.x0) - 6}" y="${T.Y(v) + 3.5}" font-size="10.5" fill="#8b96a5" text-anchor="end">${+v.toFixed(1)}</text>`;
+    }
+    if (!plan) g += `<line x1="${T.X(T.x0)}" y1="${T.Y(0)}" x2="${T.X(T.x1)}" y2="${T.Y(0)}" stroke="#ccd2da" stroke-width="0.9"/>`;
+    const hl = plan ? "x" : a === "x" ? "y" : "x", vl = plan ? "y" : "z", zx = T.sz / T.s;
+    g += `<text x="${T.X((T.x0 + T.x1) / 2)}" y="${yb + 30}" font-size="12" fill="#5d6979" text-anchor="middle">${hl} [mm]</text>`;
+    g += `<text x="12" y="${pad.t - (plan ? 8 : 10 + 13 * nrow) + 2}" font-size="12" fill="#5d6979">${vl} [mm]${plan ? "" : zx > 1.01 ? `, vertical ×${zx.toFixed(2)}` : ", true proportions"}</text>`;
+    Object.assign(SG, {key: gkey, g});
+    $("sec-legend").innerHTML = `<span><i style="border-color:#000"></i>design (analytical)</span>` + ids.map(id => `<span><i class="d" style="border-color:${COL[S.cmp.indexOf(id)]}"></i>${esc(label(id))}</span>`).join("");
+    SG.sub = plan ? "plan contour at this height" : zx > 1.01 ? `z exaggerated ×${zx.toFixed(2)}` : "true proportions, window fixed along the sweep";
+  }
+  let s = SG.g;
+  s += D.nominal.lines.map(L => poly(L, T, "#000", false, 1.3)).join("");
+  ids.forEach(id => { const k = S.cmp.indexOf(id); s += (D.scans[id]?.lines || []).map(L => poly(L, T, COL[k], true, 1.3)).join(""); });
+  // the thickness across the wall at each mark: the design value in black, each scan's in its colour, the arrows along the wall normal
+  const MK = M.marks || [], yTop = T.Y(T.y1), rows = [];
+  if (!plan) for (let j = 0; j < MK.length; j++) {
+    const X = T.X(MK[j]), dn = D.nominal.wall[j], ws = ids.map(id => D.scans[id]?.wall[j]);
+    rows.push([MK[j], dn ? dn[0] : null, ...ws.map(w => w ? w[0] : null)]);
+    if (!dn && !ws.some(Boolean)) continue;
+    s += `<line x1="${X.toFixed(1)}" y1="${T.Y(T.y0)}" x2="${X.toFixed(1)}" y2="${(yTop - 3).toFixed(1)}" stroke="#00549f" stroke-width="0.6" stroke-dasharray="2,3" opacity="0.4"/>`;
+    ws.forEach((w, i) => { if (w) s += arrow(T, w[1], w[2], w[3], w[4], COL[S.cmp.indexOf(ids[i])]); });
+    if (dn) s += arrow(T, dn[1], dn[2], dn[3], dn[4], "#000", 0.35);
+    s += `<text x="${X.toFixed(1)}" y="${(yTop - 8 - 13 * ids.length).toFixed(1)}" font-size="10.5" text-anchor="middle" fill="#000">${dn ? dn[0].toFixed(1) : "–"}</text>`;
+    ws.forEach((w, i) => s += `<text x="${X.toFixed(1)}" y="${(yTop - 8 - 13 * (ids.length - 1 - i)).toFixed(1)}" font-size="10.5" text-anchor="middle" fill="${COL[S.cmp.indexOf(ids[i])]}" font-weight="600">${w ? w[0].toFixed(1) : "–"}</text>`);
+  }
+  svg.innerHTML = s;
+  $("sec-title").textContent = `Section ${a} = ${S.station[a]} mm`;
+  $("sec-sub").textContent = SEC.failed || (SEC.lad ? SG.sub : "loading the cuts…");
+  // the numbers of the marks as a table, with the deviation of each scan from the design
+  const mk = $("marks"), hl = a === "x" ? "y" : "x";
+  if (plan || !rows.length) { mk.innerHTML = `<tbody><tr><td class="muted" style="padding:12px">${plan ? "no wall marks on a plan cut" : "no marks"}</td></tr></tbody>`; return; }
+  mk.innerHTML = `<thead><tr><th class="n">${hl} [mm]</th><th class="n">design</th>${ids.map(id => `<th class="n" style="color:${COL[S.cmp.indexOf(id)]}">${esc(label(id))}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map(r => `<tr><td class="n">${fmt(r[0], 0)}</td><td class="n">${fmt(r[1], 1)}</td>${r.slice(2).map((v, i) => `<td class="n"><b style="color:${COL[S.cmp.indexOf(ids[i])]}">${fmt(v, 1)}</b>${v != null && r[1] != null ? ` <small>${sgn(v - r[1], 1)}</small>` : ""}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+// the top view next to the section: the Δh field of the first scan drawn once, the cut line on top of it per frame
+const PB = {key: null, off: null, T: null};
+async function planBase(ids) {
+  const cv = $("plan"), W = cv.clientWidth || 310, key = `${S.state.set}|${ids[0]}|${W}`;
+  if (PB.key === key) { planCut(); return; }
+  PB.key = key;
+  let H = null;
+  try { H = await heatOf(ids[0]); } catch (e) { H = null; }
+  if (PB.key !== key) return;
+  const off = document.createElement("canvas"), T = topFrame(off, planBounds(), 10, W);
+  drawPlanEdges(T, "#8b96a5");
+  let sc = null;
+  if (H) { const f = fieldOf(H, "dh"), [lo, hi] = range([f.v]); sc = scaleFor("dh", lo, hi); drawField(T, f.x, f.y, f.v, sc, 6, true); }
+  Object.assign(PB, {off, T});
+  $("plan-sub").innerHTML = H ? `Δh of ${esc(label(ids[0]))}` : "";
+  $("plan-scale").innerHTML = sc ? scaleHTML(sc, CAPTION.dh) : "";
+  planCut();
+}
+function planCut() {
+  if (!PB.off) return;
+  const cv = $("plan"), T = PB.T, B = planBounds(), r = window.devicePixelRatio || 1;
+  if (cv.width !== PB.off.width || cv.height !== PB.off.height) { cv.width = PB.off.width; cv.height = PB.off.height; cv.style.height = T.H + "px"; }
+  const c = cv.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(PB.off, 0, 0); c.setTransform(r, 0, 0, r, 0, 0);
+  const st = S.station[S.axis];
+  if (S.axis === "z") return;
+  const p = S.axis === "x" ? [[T.X(st), T.Y(B[2] - 8)], [T.X(st), T.Y(B[3] + 8)]] : [[T.X(B[0] - 8), T.Y(st)], [T.X(B[1] + 8), T.Y(st)]];
+  c.lineWidth = 2.6; c.strokeStyle = "#111"; c.beginPath(); c.moveTo(...p[0]); c.lineTo(...p[1]); c.stroke();
+  c.lineWidth = 1; c.strokeStyle = "#fff"; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(...p[0]); c.lineTo(...p[1]); c.stroke(); c.setLineDash([]);
+}
+function setStation(v) {
+  if (!SEC.M) return;
+  S.station[S.axis] = snap(v, SEC.M); $("st-slider").value = S.station[S.axis];
+  if (SEC.lad) redraw(); else wantSection();
+}
+$("plan").onclick = e => {
+  if (S.axis === "z" || !PB.T) return;
+  const rc = $("plan").getBoundingClientRect();
+  setStation(S.axis === "x" ? PB.T.iX(e.clientX - rc.left) : PB.T.iY(e.clientY - rc.top));
+};
+document.querySelectorAll("#axis button").forEach(b => b.onclick = () => { S.axis = b.dataset.a; saveUI(); stopSweep(); sectionsShow(); });
+$("zex").onchange = () => { S.zex = +$("zex").value; saveUI(); SG.key = null; if (SEC.lad) redraw(); else wantSection(); };
+$("st-slider").oninput = () => { stopSweep(); setStation(+$("st-slider").value); };
+$("st-prev").onclick = () => setStation(S.station[S.axis] - +$("st-step").value);
+$("st-next").onclick = () => setStation(S.station[S.axis] + +$("st-step").value);
+// the sweep moves the cut by one ladder step per screen frame (about 60 mm/s along x and y)
+let sweeping = false;
+function stopSweep() { sweeping = false; $("st-play").innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Sweep`; }
+function sweepFrame(ts) {
+  if (!sweeping) return;
+  if (SEC.lad && SEC.M && ts - (sweepFrame.last || 0) >= 30) {
+    sweepFrame.last = ts;
+    if (S.station[S.axis] >= SEC.M.hi) { stopSweep(); return; }
+    S.station[S.axis] = snap(S.station[S.axis] + SEC.M.step, SEC.M); $("st-slider").value = S.station[S.axis];
+    drawNow();
+  }
+  requestAnimationFrame(sweepFrame);
+}
+$("st-play").onclick = () => {
+  if (sweeping) { stopSweep(); return; }
+  if (SEC.M && S.station[S.axis] >= SEC.M.hi) setStation(SEC.M.lo);
+  sweeping = true;
+  $("st-play").innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>Stop`;
+  requestAnimationFrame(sweepFrame);
+};
+
+/* ---------------------------------------------------------------- 3d tab */
+const V3 = {meshes: new Map(), views: [], orb: {th: -1.15, ph: 1.0, r: 1500, tg: null}};
+function v3Init() {
+  if (V3.renderer) return;
+  const el = $("v3d");
+  V3.renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); V3.renderer.setPixelRatio(window.devicePixelRatio || 1);
+  V3.renderer.setScissorTest(true);
+  el.insertBefore(V3.renderer.domElement, el.firstChild);
+  V3.camera = new THREE.PerspectiveCamera(28, 1, 1, 30000); V3.camera.up.set(0, 0, 1);
+  V3.orb.tg = new THREE.Vector3(0, 0, 40);
+  let drag = null;
+  el.addEventListener("mousedown", e => { drag = {x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2}; e.preventDefault(); });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+  window.addEventListener("mouseup", () => drag = null);
+  window.addEventListener("mousemove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) { const s = V3.orb.r / 800, cam = V3.camera, right = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 1); V3.orb.tg.addScaledVector(right, -dx * s).addScaledVector(up, dy * s); }
+    else { V3.orb.th -= dx * 0.008; V3.orb.ph = Math.min(Math.PI - 0.02, Math.max(0.02, V3.orb.ph - dy * 0.008)); }
+    v3Render();
+  });
+  el.addEventListener("wheel", e => { e.preventDefault(); V3.orb.r *= Math.exp(e.deltaY * 0.0012); v3Render(); }, {passive: false});
+  new ResizeObserver(() => v3Render()).observe(el);
+}
+function v3Camera(v) {
+  const N = S.nominal, B = N.bounds, L = Math.hypot(B[1][0] - B[0][0], B[1][1] - B[0][1], B[1][2] - B[0][2]);
+  V3.orb.tg = new THREE.Vector3((B[0][0] + B[1][0]) / 2, (B[0][1] + B[1][1]) / 2, (B[0][2] + B[1][2]) / 2);
+  // the whole module in each view, whatever the width of the view
+  const el = $("v3d"), n = Math.max(V3.views.length, 1), asp = el.clientWidth / n / Math.max(el.clientHeight, 1);
+  V3.orb.r = 1.0 * L / (2 * Math.tan(V3.camera.fov * Math.PI / 360) * Math.min(1, asp));
+  Object.assign(V3.orb, {iso: {th: -1.15, ph: 1.0}, top: {th: -Math.PI / 2, ph: 0.02}, front: {th: -Math.PI / 2, ph: Math.PI / 2}, side: {th: 0, ph: Math.PI / 2}}[v || "iso"]);
+  v3Render();
+}
+function meshOf(id) {
+  return once(V3.meshes, id, () => api(`/api/view/${encodeURIComponent(id)}/mesh`).then(buf => {
+    const dv = new DataView(buf), nv = dv.getUint32(0, true), nf = dv.getUint32(4, true);
+    let o = 8; const pos = new Float32Array(buf, o, nv * 3); o += nv * 12;
+    const idx = new Uint32Array(buf, o, nf * 3); o += nf * 12;
+    const dh = new Float32Array(buf, o, nv); o += nv * 4; const dp = new Float32Array(buf, o, nv);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+    return {g, dh, dp, nv, nf};
+  }));
+}
+function nominalObjects() {
+  const N = S.nominal, g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N.vertices), 3)); g.setIndex(N.faces); g.computeVertexNormals();
+  const solid = new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: 0x9aa4b2, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide}));
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), new THREE.LineBasicMaterial({color: 0x16202c, transparent: true, opacity: 0.55}));
+  return [solid, edges];
+}
+let genThree = 0;
+async function threeShow() {
+  const run = ++genThree;
+  document.querySelectorAll("#d3q button").forEach(b => b.classList.toggle("on", b.dataset.q === S.d3q));
+  const el = $("v3d");
+  el.querySelectorAll(".vlab,.vsplit,.empty").forEach(x => x.remove());
+  const ids = cmpIds();
+  v3Init();
+  if (!ids.length) { V3.views = []; v3Render(); el.insertAdjacentHTML("beforeend", `<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center"><div><b>No scan to show</b>Calculate a scan in Scans, then pick it under Compare</div></div>`); $("d3leg").innerHTML = ""; return; }
+  $("d3info").textContent = "loading…";
+  let Ms;
+  try { Ms = await Promise.all(ids.map(meshOf)); } catch (e) { if (run === genThree) { toast(e.message); $("d3info").textContent = ""; } return; }
+  if (run !== genThree || S.tab !== "three") return;
+  V3.views = ids.map((id, i) => {
+    const sc = new THREE.Scene();
+    // physical light units (three r155+): x pi gives the plain intensities, a lit face shows its colour as mapped
+    sc.add(new THREE.AmbientLight(0xffffff, 0.72 * Math.PI));
+    const d1 = new THREE.DirectionalLight(0xffffff, 0.36 * Math.PI); d1.position.set(0.3, -0.7, 1); sc.add(d1);
+    const d2 = new THREE.DirectionalLight(0xffffff, 0.14 * Math.PI); d2.position.set(-0.5, 0.6, -0.5); sc.add(d2);
+    const mesh = new THREE.Mesh(Ms[i].g, new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide}));
+    const nom = nominalObjects(); nom.forEach(o => sc.add(o)); sc.add(mesh);
+    return {id, scene: sc, mesh, nom, M: Ms[i]};
+  });
+  ids.forEach((id, i) => {
+    const k = S.cmp.indexOf(id), w = 100 / ids.length;
+    el.insertAdjacentHTML("beforeend", `<div class="vlab" style="left:calc(${i * w}% + 10px)">${swatch(k)}${esc(label(id))}</div>` + (i ? `<div class="vsplit" style="left:${i * w}%"></div>` : ""));
+  });
+  v3Color();
+  if (V3.homed !== ids.length && $("v3d").clientHeight) { v3Camera("iso"); V3.homed = ids.length; } else v3Render();
+  $("d3info").textContent = Ms.map((m, i) => `${label(ids[i])}: ${(m.nf / 1000).toFixed(0)}k triangles`).join(" · ") + " · drag to turn, shift-drag to pan, wheel to zoom";
+}
+function v3Color() {
+  const q = S.d3q;
+  let sc = null;
+  if (q !== "plain") { const [lo, hi] = range(V3.views.map(v => q === "dh" ? v.M.dh : v.M.dp)); sc = scaleFor(q, lo, hi); }
+  // the colours are sRGB, the vertex colours linear: THREE.Color converts
+  const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, memo = new Map();
+  const rgb = h => { if (!memo.has(h)) memo.set(h, lin(h)); return memo.get(h); };
+  const grey = lin("#cfd4da"), miss = lin("#9da3aa");
+  for (const v of V3.views) {
+    const col = v.M.g.attributes.color.array, vals = q === "dh" ? v.M.dh : v.M.dp;
+    for (let i = 0; i < v.M.nv; i++) {
+      let c = grey;
+      if (sc) { const h = colorOf(sc, vals[i]); c = h ? rgb(h) : miss; }
+      col[3 * i] = c[0]; col[3 * i + 1] = c[1]; col[3 * i + 2] = c[2];
+    }
+    v.M.g.attributes.color.needsUpdate = true;
+    v.mesh.visible = $("d3scan").checked; v.nom.forEach(o => o.visible = $("d3nom").checked);
+  }
+  $("d3leg").innerHTML = sc ? scaleHTML(sc, CAPTION[q] + (V3.views.length > 1 ? ", one scale" : "") + ", grey: no value") : `<div class="ccap">scan grey, design dark outline</div>`;
+  v3Render();
+}
+function v3Render() {
+  if (!V3.renderer) return;
+  const el = $("v3d"), W = el.clientWidth, H = el.clientHeight, n = V3.views.length;
+  V3.renderer.setSize(W, H);
+  const o = V3.orb, cam = V3.camera;
+  cam.position.set(o.tg.x + o.r * Math.sin(o.ph) * Math.cos(o.th), o.tg.y + o.r * Math.sin(o.ph) * Math.sin(o.th), o.tg.z + o.r * Math.cos(o.ph));
+  cam.lookAt(o.tg);
+  V3.renderer.setScissor(0, 0, W, H); V3.renderer.setViewport(0, 0, W, H); V3.renderer.clear();
+  if (!n) return;
+  const w = W / n;
+  cam.aspect = w / H; cam.updateProjectionMatrix();
+  V3.views.forEach((v, i) => { V3.renderer.setViewport(i * w, 0, w, H); V3.renderer.setScissor(i * w, 0, w, H); V3.renderer.render(v.scene, cam); });
+}
+$("d3q").querySelectorAll("button").forEach(b => b.onclick = () => { S.d3q = b.dataset.q; saveUI(); document.querySelectorAll("#d3q button").forEach(x => x.classList.toggle("on", x.dataset.q === S.d3q)); v3Color(); });
+$("d3nom").onchange = v3Color; $("d3scan").onchange = v3Color;
+$("d3home").onclick = () => v3Camera("iso");
+$("d3cam").querySelectorAll("button").forEach(b => b.onclick = () => v3Camera(b.dataset.v));
+
+/* ---------------------------------------------------------------- results tab */
+const PARS = [["a", 1], ["b", 1], ["c", 1], ["e_x", 1], ["e_y", 1], ["gamma", 3], ["h", 2]];
+function renderResults() {
+  const only = $("res-cmp").checked, ids = cmpIds();
+  const rows = S.scans.filter(s => s.summary && (!only || ids.includes(s.id)));
+  $("res-sub").textContent = `${rows.length} computed scan${rows.length === 1 ? "" : "s"} · ${S.state.module.preset || "custom"} · ${S.state.module.kind}`;
+  const d0 = rows[0]?.summary.fit;
+  const pl = {a: "a", b: "b", c: "c", e_x: "e<sub>x</sub>", e_y: "e<sub>y</sub>", gamma: "γ", h: "h"};
+  $("res-table").innerHTML = `<thead><tr><th rowspan="2">Scan</th><th class="grp" colspan="2">Alignment</th><th class="grp" colspan="4">Surface rms [mm]</th><th class="grp" colspan="7">Method 1: fitted parameters (design)</th><th class="grp" colspan="4">Thickness along z [mm]</th><th class="grp" colspan="2">Positioning</th><th rowspan="2" class="n">Bolt holes</th><th rowspan="2" class="n">Time</th></tr>
+    <tr><th class="n">ICP rms [mm]</th><th class="n">scale</th><th class="n">rigid</th><th class="n">M1</th><th class="n">M2</th><th class="n">Poisson–M2</th>`
+    + PARS.map(([p]) => `<th class="n">${pl[p]}${d0 && d0[p] ? ` <small>(${fmt(d0[p].nominal, p === "gamma" ? 3 : 1)})</small>` : ""}</th>`).join("")
+    + `<th class="n">h<sub>scan</sub> mean</th><th class="n">Δh mean</th><th class="n">Δh P95</th><th class="n">Δh max</th><th class="n">d<sub>pos</sub> rms [mm]</th><th class="n">facet offset rms [mm]</th></tr></thead><tbody>`
+    + (rows.map(s => { const m = s.summary, k = S.cmp.indexOf(s.id);
+      return `<tr class="${k >= 0 ? "cmp" : ""}" style="${k >= 0 ? "--c:" + COL[k] : ""}"><td><b>${esc(s.label)}</b>${s.state === "stale" ? ' <span class="chip warn" title="the STL has changed since these results were stored">changed</span>' : ""}</td><td class="n">${fmt(m.icp_rms, 3)}</td><td class="n">${fmt(m.scale, 4)}</td>
+        <td class="n">${fmt(m.rms.rigid, 3)}</td><td class="n">${fmt(m.rms.m1, 3)}</td><td class="n">${fmt(m.rms.m2, 3)}</td><td class="n">${fmt(m.rms.poisson, 3)}</td>`
+        + PARS.map(([p, d]) => { const f = m.fit[p]; return `<td class="n" title="± ${f ? fmt(f.std, d + 1) : ""}">${f ? fmt(f.value, d) : "–"}${f ? ` <small>${sgn(f.value - f.nominal, d)}</small>` : ""}${m.at_bound.includes(p) ? ' <span class="chip warn">bound</span>' : ""}</td>`; }).join("")
+        + `<td class="n">${fmt(m.h.scan_mean)}</td><td class="n">${sgn(m.h.dh_mean)}</td><td class="n">${sgn(m.h.dh_p95)}</td><td class="n">${sgn(m.h.dh_max)}</td>
+        <td class="n">${fmt(m.dpos.rms)}</td><td class="n">${fmt(m.placement.offset_rms)}</td><td class="n">${m.bolts.candidates ? m.bolts.matched + " / " + m.bolts.candidates : "–"}</td>
+        <td class="n" title="${esc(Object.entries(m.steps || {}).map(([a, b]) => a + " " + hms(b)).join(" · "))}">${hms(m.t_total)}</td></tr>`; }).join("")
+      || `<tr><td colspan="24"><div class="empty"><b>No computed scan</b>Calculate scans in Scans</div></td></tr>`) + "</tbody>";
+}
+$("res-cmp").onchange = renderResults;
+$("res-csv").onclick = async () => { try { const r = await api("/api/results/export", {method: "POST"}); toast(`${r.n} scans written to ${r.file}`); } catch (e) { toast(e.message); } };
+
+/* ---------------------------------------------------------------- start */
+window.addEventListener("resize", () => { if (S.tab === "heat") heatShow(); else if (S.tab === "sections" && cmpIds().length) { SG.key = null; planBase(cmpIds()); redraw(); } });
+(async function start() {
+  let ui = {};
+  try { ui = await api("/api/ui"); } catch (e) {}
+  if (Array.isArray(ui.cmp)) S.cmp = ui.cmp.concat([null, null, null]).slice(0, 3);
+  if (["x", "y", "z"].includes(ui.axis)) S.axis = ui.axis;
+  if ([1, 2, 5, 10].includes(ui.zex)) S.zex = ui.zex;
+  if (["dh", "h", "dpos"].includes(ui.heatq)) S.heatq = ui.heatq;
+  if (["dh", "dpos", "plain"].includes(ui.d3q)) S.d3q = ui.d3q;
+  let [t, h] = location.hash.slice(1).split("/");
+  if (!t) t = ui.tab;
+  if (h) S.cmp = h.split(",").filter(Boolean).concat([null, null, null]).slice(0, 3);
+  const q = new URLSearchParams(location.search);
+  if (["x", "y", "z"].includes(q.get("axis"))) S.axis = q.get("axis");
+  if (q.get("station") != null && isFinite(+q.get("station"))) S.station[S.axis] = +q.get("station");
+  if (bridge()) $("drop").textContent = "Click to choose .stl files";      // VS Code takes a dropped file for itself
+  try { await loadState(); await loadNominal(); await loadScans(); S.sig = (await api("/api/scans/signature")).signature; }
+  catch (e) { $("sb-msg").textContent = (bridge() ? "the kernel does not answer: " : "server not reachable: ") + e.message; return; }
+  setTab(S.clicked ? S.tab : TITLES[t] ? t : "scans");
+  pollStatus();
+  setInterval(pollSig, 3000);
+})();
+</script>
+</body>
+</html>

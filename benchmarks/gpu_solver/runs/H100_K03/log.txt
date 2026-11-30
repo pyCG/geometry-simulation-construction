@@ -1,0 +1,74 @@
+[0h00m00s]   1.0 % building the geometry
+[0h00m03s]   3.0 % meshing 2 modules with the swept Hex20 mesher, l_e = 20 mm, 2 layers
+[0h00m04s]   6.0 % fitting the constants of M7 at the bands of this mesh (3.7 to 15.1 mm)
+[0h00m04s]   8.0 % constraints: supports and 8 bonded interfaces
+[0h00m05s]   9.0 % embedding the rovings
+[0h00m09s] rovings in Hex20 hosts, cut at the faces of the mesh: 39957 pieces in 21309 chords (mean 7.0 mm), both ends of every piece in one element; 1016 chords under 0.50 mm left out (0.03 % of the roving length); 162 piece ends outside the solid tied at the nearest face, up to 10.6 mm away
+[0h00m10s]  10.0 % solving: 6616 Hex20R (2x2x2), 39957 roving pieces, 110686 retained dofs of 111339
+[0h00m10s] solver: full Newton-Raphson on the secant matrix, Crisfield line search, crack history implicit, relative residual 0.05, 40 iterations, 0 bisections; 30 equal steps; Numba kernels, crack frames NumPy eigh, linear solves direct Cholesky on the GPU (cuDSS), mesh swept Hex20R (2x2x2), 2 layers, web conforming
+  device path (FE_DEVICE=gpu): cuda:0, 6616 elements x 8 points, 865795 blocks, 7622998 reduced entries, setup 0.2 s
+  device path, study switches: solver pcg/factor/mf/fp64, placement {'law': 'gpu', 'rovings': 'cpu'}, profile off
+  step  1/30  lam=0.033  disp=0.400 mm  reaction=6933  iters=10  rel.res=5.0e-02  broken=0
+[0h00m37s]  12.9 % step 1 of 30: w 0.40 mm, F 6.93 kN, residual 5.0 %, 0 roving pieces broken
+  step  2/30  lam=0.067  disp=0.800 mm  reaction=8575  iters=27  rel.res=4.9e-02  broken=0
+[0h00m45s]  15.9 % step 2 of 30: w 0.80 mm, F 8.57 kN, residual 4.9 %, 0 roving pieces broken
+  step  3/30  lam=0.100  disp=1.200 mm  reaction=9878  iters=17  rel.res=5.0e-02  broken=0
+[0h00m51s]  18.8 % step 3 of 30: w 1.20 mm, F 9.88 kN, residual 5.0 %, 0 roving pieces broken
+  step  4/30  lam=0.133  disp=1.600 mm  reaction=1.101e+04  iters=27  rel.res=8.3e-02  broken=0
+[0h01m00s]  21.7 % step 4 of 30: w 1.60 mm, F 11.01 kN, residual 8.3 %, 0 roving pieces broken
+  step  5/30  lam=0.167  disp=2.000 mm  reaction=1.176e+04  iters=40  rel.res=6.7e-02  broken=0
+[0h01m13s]  24.7 % step 5 of 30: w 2.00 mm, F 11.76 kN, residual 6.7 %, 0 roving pieces broken
+  step  6/30  lam=0.200  disp=2.400 mm  reaction=1.274e+04  iters=22  rel.res=5.9e-02  broken=0
+[0h01m20s]  27.6 % step 6 of 30: w 2.40 mm, F 12.74 kN, residual 5.9 %, 0 roving pieces broken
+  step  7/30  lam=0.233  disp=2.800 mm  reaction=1.372e+04  iters=13  rel.res=4.3e-02  broken=0
+[0h01m24s]  30.5 % step 7 of 30: w 2.80 mm, F 13.72 kN, residual 4.3 %, 0 roving pieces broken
+  step  8/30  lam=0.267  disp=3.200 mm  reaction=1.474e+04  iters=10  rel.res=4.9e-02  broken=0
+[0h01m28s]  33.5 % step 8 of 30: w 3.20 mm, F 14.74 kN, residual 4.9 %, 0 roving pieces broken
+  step  9/30  lam=0.300  disp=3.600 mm  reaction=1.572e+04  iters=12  rel.res=4.9e-02  broken=0
+[0h01m32s]  36.4 % step 9 of 30: w 3.60 mm, F 15.72 kN, residual 4.9 %, 0 roving pieces broken
+  step 10/30  lam=0.333  disp=4.000 mm  reaction=1.671e+04  iters=20  rel.res=5.4e-02  broken=0
+[0h01m39s]  39.3 % step 10 of 30: w 4.00 mm, F 16.71 kN, residual 5.4 %, 0 roving pieces broken
+  step 11/30  lam=0.367  disp=4.400 mm  reaction=1.763e+04  iters=21  rel.res=4.9e-02  broken=0
+[0h01m45s]  42.3 % step 11 of 30: w 4.40 mm, F 17.63 kN, residual 4.9 %, 0 roving pieces broken
+  step 12/30  lam=0.400  disp=4.800 mm  reaction=1.86e+04  iters=18  rel.res=4.6e-02  broken=0
+[0h01m52s]  45.2 % step 12 of 30: w 4.80 mm, F 18.60 kN, residual 4.6 %, 0 roving pieces broken
+  step 13/30  lam=0.433  disp=5.200 mm  reaction=1.961e+04  iters=7  rel.res=4.4e-02  broken=0
+[0h01m54s]  48.1 % step 13 of 30: w 5.20 mm, F 19.61 kN, residual 4.4 %, 0 roving pieces broken
+  step 14/30  lam=0.467  disp=5.600 mm  reaction=2.059e+04  iters=8  rel.res=4.6e-02  broken=0
+[0h01m57s]  51.1 % step 14 of 30: w 5.60 mm, F 20.59 kN, residual 4.6 %, 0 roving pieces broken
+  step 15/30  lam=0.500  disp=6.000 mm  reaction=2.156e+04  iters=10  rel.res=4.4e-02  broken=0
+[0h02m01s]  54.0 % step 15 of 30: w 6.00 mm, F 21.56 kN, residual 4.4 %, 0 roving pieces broken
+  step 16/30  lam=0.533  disp=6.400 mm  reaction=2.256e+04  iters=7  rel.res=4.7e-02  broken=0
+[0h02m03s]  56.9 % step 16 of 30: w 6.40 mm, F 22.56 kN, residual 4.7 %, 0 roving pieces broken
+  step 17/30  lam=0.567  disp=6.800 mm  reaction=2.355e+04  iters=7  rel.res=4.6e-02  broken=0
+[0h02m06s]  59.9 % step 17 of 30: w 6.80 mm, F 23.55 kN, residual 4.6 %, 0 roving pieces broken
+  step 18/30  lam=0.600  disp=7.200 mm  reaction=2.456e+04  iters=6  rel.res=4.7e-02  broken=0
+[0h02m09s]  62.8 % step 18 of 30: w 7.20 mm, F 24.56 kN, residual 4.7 %, 0 roving pieces broken
+  step 19/30  lam=0.633  disp=7.600 mm  reaction=2.553e+04  iters=7  rel.res=4.4e-02  broken=0
+[0h02m11s]  65.7 % step 19 of 30: w 7.60 mm, F 25.53 kN, residual 4.4 %, 0 roving pieces broken
+  step 20/30  lam=0.667  disp=8.000 mm  reaction=2.656e+04  iters=5  rel.res=4.6e-02  broken=0
+[0h02m13s]  68.7 % step 20 of 30: w 8.00 mm, F 26.56 kN, residual 4.6 %, 0 roving pieces broken
+  step 21/30  lam=0.700  disp=8.400 mm  reaction=2.757e+04  iters=5  rel.res=4.7e-02  broken=0
+[0h02m16s]  71.6 % step 21 of 30: w 8.40 mm, F 27.57 kN, residual 4.7 %, 0 roving pieces broken
+  step 22/30  lam=0.733  disp=8.800 mm  reaction=2.856e+04  iters=5  rel.res=4.8e-02  broken=0
+[0h02m17s]  74.5 % step 22 of 30: w 8.80 mm, F 28.56 kN, residual 4.8 %, 0 roving pieces broken
+  step 23/30  lam=0.767  disp=9.200 mm  reaction=2.981e+04  iters=12  rel.res=2.1e-01  broken=4
+[0h02m27s]  77.5 % step 23 of 30: w 9.20 mm, F 29.81 kN, residual 20.6 %, 4 roving pieces broken
+  step 24/30  lam=0.800  disp=9.600 mm  reaction=3.078e+04  iters=13  rel.res=3.8e-01  broken=12
+[0h02m38s]  80.4 % step 24 of 30: w 9.60 mm, F 30.78 kN, residual 38.0 %, 12 roving pieces broken
+  step 25/30  lam=0.833  disp=10.000 mm  reaction=3.244e+04  iters=12  rel.res=5.4e-01  broken=16
+[0h02m49s]  83.3 % step 25 of 30: w 10.00 mm, F 32.44 kN, residual 53.8 %, 16 roving pieces broken
+  step 26/30  lam=0.867  disp=10.400 mm  reaction=3.407e+04  iters=12  rel.res=5.5e-01  broken=16
+[0h03m00s]  86.3 % step 26 of 30: w 10.40 mm, F 34.07 kN, residual 54.6 %, 16 roving pieces broken
+  step 27/30  lam=0.900  disp=10.800 mm  reaction=3.569e+04  iters=12  rel.res=5.8e-01  broken=24
+[0h03m11s]  89.2 % step 27 of 30: w 10.80 mm, F 35.69 kN, residual 57.6 %, 24 roving pieces broken
+  step 28/30  lam=0.933  disp=11.200 mm  reaction=3.731e+04  iters=12  rel.res=6.3e-01  broken=44
+[0h03m23s]  92.1 % step 28 of 30: w 11.20 mm, F 37.31 kN, residual 63.4 %, 44 roving pieces broken
+  step 29/30  lam=0.967  disp=11.600 mm  reaction=3.89e+04  iters=12  rel.res=7.2e-01  broken=84
+[0h03m34s]  95.1 % step 29 of 30: w 11.60 mm, F 38.90 kN, residual 72.3 %, 84 roving pieces broken
+  step 30/30  lam=1.000  disp=12.000 mm  reaction=4.048e+04  iters=12  rel.res=7.9e-01  broken=160
+[0h03m45s]  98.0 % step 30 of 30: w 12.00 mm, F 40.48 kN, residual 78.6 %, 160 roving pieces broken
+  cudss: mode cudss, prec fp64, factors 0, solves 0, refactors_stale 0, new_patterns 0, refine_failed 0, fp64_fallbacks 0, t_fallback 0.0, t_analysis 0.0, t_factor 0.0, t_solve 0.0, t_upload 0.0, refine_steps [], refine_mean 0.0
+  device: device cuda:0, setup 0.216, compile 0.009, strains 0.644, strains_max 0.002, law 68.727, assemble 2.712, tangent 0.516, reduce 0.51, factor 0.0, solve 0.0, matvec 0.035, factor_first 0.0, factor_first_host 0.0, tangent_copy 0.0, tangent_members 0.0, tangent_fix 0.0, tangent_max 0.0, law_device 14.899, calls_law_device 888, calls_tangent_host 0, calls_strains 888, calls_assemble 907, calls_tangent 372, factors 372, solves 0, wall 200.732, other 127.587, solver {'solver': 'pcg', 'prec': 'factor', 'op': 'mf', 'precision': 'fp64', 'solves': 402, 'iterations': 14128, 'its_max': 81, 'reductions': 42384, 'builds': 98, 't_build': 52.517, 't_solve': 91.377, 'tangents': 372, 'failures': 0, 'refine_steps': 0, 'statuses': {'ok': 402}}
+[0h03m50s] 100.0 % done
+recorded: WB1.0_module_Hex20R_M7_fast_H100_K03

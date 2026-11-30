@@ -1,0 +1,800 @@
+{
+ "reference": "<cluster-runs>/combos_v10_H100/D1",
+ "reference_solve": 150.20792381628416,
+ "regimes": {
+  "pre": [
+   0,
+   13
+  ],
+  "cracked": [
+   13,
+   30
+  ],
+  "post": [
+   30,
+   30
+  ]
+ },
+ "rows": [
+  {
+   "id": "D1",
+   "label": "direct, assembled, fp64",
+   "solver": "direct",
+   "prec": "none",
+   "op": "assembled",
+   "precision": "fp64",
+   "solver_stats": null,
+   "device": "device: device cuda:0, setup 0.2, compile 0.009, strains 0.626, strains_max 0.001, law 69.183, assemble 4.439, tangent 0.859, reduce 0.094, factor 14.348, solve 1.206, matvec 0.013, factor_first 3.142, factor_first_host 0.006, tangent_copy 0.377, tangent_members 0.44, tangent_fix 0.042, tangent_max 0.303, law_device 17.206, calls_law_device 886, calls_tangent_host 0, calls_strains 886, calls_assemble 905, calls_tangent 372, factors 372, solves 402, wall 128.688, other 37.92",
+   "status": "ok",
+   "seconds": 150.20792381628416,
+   "time": "0h02m30s",
+   "steps": 30,
+   "steps_eq": 18,
+   "newton": 401,
+   "F_peak_kN": 28.563796803481385,
+   "max_dF_rel": 0.0,
+   "per_regime_newton": {
+    "pre": 244,
+    "cracked": 157,
+    "post": 0
+   }
+  },
+  {
+   "id": "D2",
+   "label": "direct, assembled, mixed",
+   "solver": "direct",
+   "prec": "none",
+   "op": "assembled",
+   "precision": "mixed",
+   "solver_stats": {
+    "solver": "direct",
+    "prec": "none",
+    "op": "assembled",
+    "precision": "mixed",
+    "solves": 402,
+    "iterations": 1956,
+    "its_max": 14,
+    "reductions": 2358,
+    "builds": 372,
+    "t_build": 205.416,
+    "t_solve": 210.074,
+    "tangents": 372,
+    "failures": 0,
+    "refine_steps": 0,
+    "statuses": {
+     "ok": 402
+    }
+   },
+   "device": "device: device cuda:0, setup 0.195, compile 0.009, strains 0.974, strains_max 0.22, law 65.679, assemble 4.59, tangent 0.552, reduce 0.094, factor 0.0, solve 0.0, matvec 0.013, factor_first 0.0, factor_first_host 0.0, tangent_copy 0.072, tangent_members 0.438, tangent_fix 0.042, tangent_max 0.002, law_device 14.676, calls_law_device 889, calls_tangent_host 0, calls_strains 889, calls_assemble 908, calls_tangent 372, factors 372, solves 0, wall 320.944, other 249.041, solver {'solver': 'direct', 'prec': 'none', 'op': 'assembled', 'precision': 'mixed', 'solves': 402, 'iterations': 1956, 'its_max': 14, 'reductions': 2358, 'builds': 372, 't_build': 205.416, 't_solve': 210.074, 'tangents': 372, 'failures': 0, 'refine_steps': 0, 'statuses': {'ok': 402}}",
+   "status": "ok",
+   "seconds": 326.22910327720456,
+   "time": "0h05m26s",
+   "steps": 30,
+   "steps_eq": 18,
+   "newton": 401,
+   "F_peak_kN": 28.56379756499821,
+   "max_dF_rel": 1.2862100461500757e-06,
+   "per_regime_newton": {
+    "pre": 244,
+    "cracked": 157,
+    "post": 0
+   }
+  },
+  {
+   "id": "D3",
+   "label": "direct, mf, fp64",
+   "solver": "direct",
+   "prec": "none",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not applicable: a direct solve factorises the assembled matrix; there is no matrix-free factorisation"
+  },
+  {
+   "id": "D4",
+   "label": "direct, mf, mixed",
+   "solver": "direct",
+   "prec": "none",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not applicable: a direct solve factorises the assembled matrix; there is no matrix-free factorisation"
+  },
+  {
+   "id": "K01",
+   "label": "pcg + factor, assembled, fp64",
+   "solver": "pcg",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "fp64",
+   "solver_stats": {
+    "solver": "pcg",
+    "prec": "factor",
+    "op": "assembled",
+    "precision": "fp64",
+    "solves": 402,
+    "iterations": 14139,
+    "its_max": 81,
+    "reductions": 42417,
+    "builds": 98,
+    "t_build": 53.798,
+    "t_solve": 85.338,
+    "tangents": 372,
+    "failures": 0,
+    "refine_steps": 0,
+    "statuses": {
+     "ok": 402
+    }
+   },
+   "device": "device: device cuda:0, setup 0.198, compile 0.009, strains 0.981, strains_max 0.325, law 65.64, assemble 4.708, tangent 0.554, reduce 0.094, factor 0.0, solve 0.0, matvec 0.013, factor_first 0.0, factor_first_host 0.0, tangent_copy 0.073, tangent_members 0.439, tangent_fix 0.042, tangent_max 0.002, law_device 14.704, calls_law_device 888, calls_tangent_host 0, calls_strains 888, calls_assemble 907, calls_tangent 372, factors 372, solves 0, wall 195.298, other 123.309, solver {'solver': 'pcg', 'prec': 'factor', 'op': 'assembled', 'precision': 'fp64', 'solves': 402, 'iterations': 14139, 'its_max': 81, 'reductions': 42417, 'builds': 98, 't_build': 53.798, 't_solve': 85.338, 'tangents': 372, 'failures': 0, 'refine_steps': 0, 'statuses': {'ok': 402}}",
+   "status": "ok",
+   "seconds": 217.15927448496222,
+   "time": "0h03m37s",
+   "steps": 30,
+   "steps_eq": 18,
+   "newton": 401,
+   "F_peak_kN": 28.563796991838295,
+   "max_dF_rel": 6.064556521299636e-08,
+   "per_regime_newton": {
+    "pre": 244,
+    "cracked": 157,
+    "post": 0
+   }
+  },
+  {
+   "id": "K02",
+   "label": "pcg + factor, assembled, mixed",
+   "solver": "pcg",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K03",
+   "label": "pcg + factor, mf, fp64",
+   "solver": "pcg",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "fp64",
+   "solver_stats": {
+    "solver": "pcg",
+    "prec": "factor",
+    "op": "mf",
+    "precision": "fp64",
+    "solves": 402,
+    "iterations": 14128,
+    "its_max": 81,
+    "reductions": 42384,
+    "builds": 98,
+    "t_build": 52.517,
+    "t_solve": 91.377,
+    "tangents": 372,
+    "failures": 0,
+    "refine_steps": 0,
+    "statuses": {
+     "ok": 402
+    }
+   },
+   "device": "device: device cuda:0, setup 0.216, compile 0.009, strains 0.644, strains_max 0.002, law 68.727, assemble 2.712, tangent 0.516, reduce 0.51, factor 0.0, solve 0.0, matvec 0.035, factor_first 0.0, factor_first_host 0.0, tangent_copy 0.0, tangent_members 0.0, tangent_fix 0.0, tangent_max 0.0, law_device 14.899, calls_law_device 888, calls_tangent_host 0, calls_strains 888, calls_assemble 907, calls_tangent 372, factors 372, solves 0, wall 200.732, other 127.587, solver {'solver': 'pcg', 'prec': 'factor', 'op': 'mf', 'precision': 'fp64', 'solves': 402, 'iterations': 14128, 'its_max': 81, 'reductions': 42384, 'builds': 98, 't_build': 52.517, 't_solve': 91.377, 'tangents': 372, 'failures': 0, 'refine_steps': 0, 'statuses': {'ok': 402}}",
+   "status": "ok",
+   "seconds": 220.90887219528668,
+   "time": "0h03m41s",
+   "steps": 30,
+   "steps_eq": 18,
+   "newton": 401,
+   "F_peak_kN": 28.56379699184343,
+   "max_dF_rel": 6.064534574625272e-08,
+   "per_regime_newton": {
+    "pre": 244,
+    "cracked": 157,
+    "post": 0
+   }
+  },
+  {
+   "id": "K04",
+   "label": "pcg + factor, mf, mixed",
+   "solver": "pcg",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K05",
+   "label": "pcg + amg, assembled, fp64",
+   "solver": "pcg",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "fp64",
+   "solver_stats": {
+    "solver": "pcg",
+    "prec": "amg",
+    "op": "assembled",
+    "precision": "fp64",
+    "solves": 2,
+    "iterations": 1362,
+    "its_max": 1000,
+    "reductions": 4086,
+    "builds": 2,
+    "t_build": 8.156,
+    "t_solve": 16.118,
+    "tangents": 1,
+    "failures": 1,
+    "refine_steps": 0,
+    "statuses": {
+     "ok": 1,
+     "maxiter": 1
+    }
+   },
+   "device": null,
+   "status": "failed in step 1: fesolver.gpu_solvers.LinearSolveFailed: pcg/amg/assembled/fp64: maxiter after 1000 iterations (tangent 1, solve 2, rtol 1e-08)",
+   "wall": "0h00m30s"
+  },
+  {
+   "id": "K06",
+   "label": "pcg + amg, assembled, mixed",
+   "solver": "pcg",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K07",
+   "label": "pcg + amg, mf, fp64",
+   "solver": "pcg",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K08",
+   "label": "pcg + amg, mf, mixed",
+   "solver": "pcg",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K09",
+   "label": "pcg + jacobi, assembled, fp64",
+   "solver": "pcg",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K10",
+   "label": "pcg + jacobi, assembled, mixed",
+   "solver": "pcg",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K11",
+   "label": "pcg + jacobi, mf, fp64",
+   "solver": "pcg",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K12",
+   "label": "pcg + jacobi, mf, mixed",
+   "solver": "pcg",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K13",
+   "label": "pcg + chebyshev, assembled, fp64",
+   "solver": "pcg",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K14",
+   "label": "pcg + chebyshev, assembled, mixed",
+   "solver": "pcg",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K15",
+   "label": "pcg + chebyshev, mf, fp64",
+   "solver": "pcg",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K16",
+   "label": "pcg + chebyshev, mf, mixed",
+   "solver": "pcg",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K17",
+   "label": "pipelined + factor, assembled, fp64",
+   "solver": "pipelined",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K18",
+   "label": "pipelined + factor, assembled, mixed",
+   "solver": "pipelined",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K19",
+   "label": "pipelined + factor, mf, fp64",
+   "solver": "pipelined",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K20",
+   "label": "pipelined + factor, mf, mixed",
+   "solver": "pipelined",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K21",
+   "label": "pipelined + amg, assembled, fp64",
+   "solver": "pipelined",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K22",
+   "label": "pipelined + amg, assembled, mixed",
+   "solver": "pipelined",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K23",
+   "label": "pipelined + amg, mf, fp64",
+   "solver": "pipelined",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K24",
+   "label": "pipelined + amg, mf, mixed",
+   "solver": "pipelined",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K25",
+   "label": "pipelined + jacobi, assembled, fp64",
+   "solver": "pipelined",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K26",
+   "label": "pipelined + jacobi, assembled, mixed",
+   "solver": "pipelined",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K27",
+   "label": "pipelined + jacobi, mf, fp64",
+   "solver": "pipelined",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K28",
+   "label": "pipelined + jacobi, mf, mixed",
+   "solver": "pipelined",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K29",
+   "label": "pipelined + chebyshev, assembled, fp64",
+   "solver": "pipelined",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K30",
+   "label": "pipelined + chebyshev, assembled, mixed",
+   "solver": "pipelined",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K31",
+   "label": "pipelined + chebyshev, mf, fp64",
+   "solver": "pipelined",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K32",
+   "label": "pipelined + chebyshev, mf, mixed",
+   "solver": "pipelined",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K33",
+   "label": "sstep + factor, assembled, fp64",
+   "solver": "sstep",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K34",
+   "label": "sstep + factor, assembled, mixed",
+   "solver": "sstep",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K35",
+   "label": "sstep + factor, mf, fp64",
+   "solver": "sstep",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K36",
+   "label": "sstep + factor, mf, mixed",
+   "solver": "sstep",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K37",
+   "label": "sstep + amg, assembled, fp64",
+   "solver": "sstep",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K38",
+   "label": "sstep + amg, assembled, mixed",
+   "solver": "sstep",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K39",
+   "label": "sstep + amg, mf, fp64",
+   "solver": "sstep",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K40",
+   "label": "sstep + amg, mf, mixed",
+   "solver": "sstep",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K41",
+   "label": "sstep + jacobi, assembled, fp64",
+   "solver": "sstep",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K42",
+   "label": "sstep + jacobi, assembled, mixed",
+   "solver": "sstep",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K43",
+   "label": "sstep + jacobi, mf, fp64",
+   "solver": "sstep",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K44",
+   "label": "sstep + jacobi, mf, mixed",
+   "solver": "sstep",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K45",
+   "label": "sstep + chebyshev, assembled, fp64",
+   "solver": "sstep",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K46",
+   "label": "sstep + chebyshev, assembled, mixed",
+   "solver": "sstep",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K47",
+   "label": "sstep + chebyshev, mf, fp64",
+   "solver": "sstep",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K48",
+   "label": "sstep + chebyshev, mf, mixed",
+   "solver": "sstep",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K49",
+   "label": "gmres + factor, assembled, fp64",
+   "solver": "gmres",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K50",
+   "label": "gmres + factor, assembled, mixed",
+   "solver": "gmres",
+   "prec": "factor",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K51",
+   "label": "gmres + factor, mf, fp64",
+   "solver": "gmres",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K52",
+   "label": "gmres + factor, mf, mixed",
+   "solver": "gmres",
+   "prec": "factor",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K53",
+   "label": "gmres + amg, assembled, fp64",
+   "solver": "gmres",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K54",
+   "label": "gmres + amg, assembled, mixed",
+   "solver": "gmres",
+   "prec": "amg",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K55",
+   "label": "gmres + amg, mf, fp64",
+   "solver": "gmres",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K56",
+   "label": "gmres + amg, mf, mixed",
+   "solver": "gmres",
+   "prec": "amg",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K57",
+   "label": "gmres + jacobi, assembled, fp64",
+   "solver": "gmres",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K58",
+   "label": "gmres + jacobi, assembled, mixed",
+   "solver": "gmres",
+   "prec": "jacobi",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K59",
+   "label": "gmres + jacobi, mf, fp64",
+   "solver": "gmres",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K60",
+   "label": "gmres + jacobi, mf, mixed",
+   "solver": "gmres",
+   "prec": "jacobi",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K61",
+   "label": "gmres + chebyshev, assembled, fp64",
+   "solver": "gmres",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K62",
+   "label": "gmres + chebyshev, assembled, mixed",
+   "solver": "gmres",
+   "prec": "chebyshev",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "K63",
+   "label": "gmres + chebyshev, mf, fp64",
+   "solver": "gmres",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "K64",
+   "label": "gmres + chebyshev, mf, mixed",
+   "solver": "gmres",
+   "prec": "chebyshev",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "S1",
+   "label": "dd, assembled, fp64",
+   "solver": "dd",
+   "prec": "none",
+   "op": "assembled",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "S2",
+   "label": "dd, assembled, mixed",
+   "solver": "dd",
+   "prec": "none",
+   "op": "assembled",
+   "precision": "mixed",
+   "status": "not run"
+  },
+  {
+   "id": "S3",
+   "label": "dd, mf, fp64",
+   "solver": "dd",
+   "prec": "none",
+   "op": "mf",
+   "precision": "fp64",
+   "status": "not run"
+  },
+  {
+   "id": "S4",
+   "label": "dd, mf, mixed",
+   "solver": "dd",
+   "prec": "none",
+   "op": "mf",
+   "precision": "mixed",
+   "status": "not run"
+  }
+ ]
+}

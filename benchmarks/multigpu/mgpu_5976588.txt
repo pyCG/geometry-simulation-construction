@@ -1,0 +1,52 @@
+[INFO] Module CUDA/12.9.1 loaded.
+node <node>, job 5976588, partition c23g
+0, NVIDIA H100
+1, NVIDIA H100
+2, NVIDIA H100
+3, NVIDIA H100
+	[4mGPU0	GPU1	GPU2	GPU3	NIC0	NIC1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV6	NV6	NV6	SYS	SYS	0-11	0		N/A
+GPU1	NV6	 X 	NV6	NV6	PIX	SYS	24-35	2		N/A
+GPU2	NV6	NV6	 X 	NV6	SYS	SYS	48-59	4		N/A
+GPU3	NV6	NV6	NV6	 X 	SYS	PIX	72-83	6		N/A
+NIC0	SYS	PIX	SYS	SYS	 X 	SYS				
+NIC1	SYS	SYS	SYS	PIX	SYS	 X 				
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx5_0
+  NIC1: mlx5_1
+
+tmpfs           252G  4.0K  252G   1% /dev/shm
+machine: x86_64 x86_64, 96 cores, OpenMP threads 96, load average 0.6, python 3.12.16 
+
+strong  128x128x128    6390144 p=1 pcg       its   724 t    2.757 s   3.809 ms/it eff  1.00  25.5 %/GPU halo 0.00 MB res 9.7e-09 dx 0.0e+00
+strong  128x128x128    6390144 p=2 pcg       its   724 t    1.388 s   1.918 ms/it eff  0.99  25.3 %/GPU halo 0.80 MB res 9.7e-09 dx 1.1e-13
+strong  128x128x128    6390144 p=4 pcg       its   724 t    0.753 s   1.040 ms/it eff  0.92  23.4 %/GPU halo 2.40 MB res 9.7e-09 dx 3.6e-14
+strong  128x128x128    6390144 p=1 pipelined its   724 t    3.209 s   4.432 ms/it eff  1.00  21.9 %/GPU halo 0.00 MB res 1.3e-08 dx 0.0e+00
+strong  128x128x128    6390144 p=2 pipelined its   724 t    1.597 s   2.206 ms/it eff  1.00  22.0 %/GPU halo 0.80 MB res 1.3e-08 dx 7.3e-10
+strong  128x128x128    6390144 p=4 pipelined its   724 t    0.821 s   1.134 ms/it eff  0.98  21.4 %/GPU halo 2.40 MB res 1.3e-08 dx 2.0e-10
+strong  160x160x160   12442080 p=1 pcg       its   905 t    6.559 s   7.248 ms/it eff  1.00  26.2 %/GPU halo 0.00 MB res 9.9e-09 dx 0.0e+00
+strong  160x160x160   12442080 p=2 pcg       its   905 t    3.409 s   3.767 ms/it eff  0.96  25.2 %/GPU halo 1.24 MB res 9.9e-09 dx 3.2e-14
+strong  160x160x160   12442080 p=4 pcg       its   905 t    1.714 s   1.894 ms/it eff  0.96  25.1 %/GPU halo 3.73 MB res 9.9e-09 dx 5.0e-14
+strong  160x160x160   12442080 p=1 pipelined its   905 t    7.627 s   8.427 ms/it eff  1.00  22.5 %/GPU halo 0.00 MB res 2.2e-08 dx 0.0e+00
+strong  160x160x160   12442080 p=2 pipelined its   905 t    3.962 s   4.378 ms/it eff  0.96  21.7 %/GPU halo 1.24 MB res 2.2e-08 dx 9.0e-10
+strong  160x160x160   12442080 p=4 pipelined its   905 t    1.961 s   2.167 ms/it eff  0.97  21.9 %/GPU halo 3.73 MB res 2.2e-08 dx 4.7e-10
+  weak     96x96x96    2709792 p=1 pcg       its   543 t    0.834 s   1.537 ms/it eff  1.00  26.7 %/GPU halo 0.00 MB res 1.0e-08 dx 0.0e+00
+  weak    96x96x192    5419584 p=2 pcg       its   736 t    1.162 s   1.578 ms/it eff  0.97  26.1 %/GPU halo 0.45 MB res 9.9e-09 dx 0.0e+00
+  weak    96x96x384   10839168 p=4 pcg       its   987 t    1.568 s   1.589 ms/it eff  0.97  25.9 %/GPU halo 1.35 MB res 9.9e-09 dx 0.0e+00
+  weak     96x96x96    2709792 p=1 pipelined its   543 t    0.982 s   1.808 ms/it eff  1.00  22.7 %/GPU halo 0.00 MB res 1.1e-08 dx 0.0e+00
+  weak    96x96x192    5419584 p=2 pipelined its   736 t    1.351 s   1.835 ms/it eff  0.99  22.4 %/GPU halo 0.45 MB res 2.0e-08 dx 0.0e+00
+  weak    96x96x384   10839168 p=4 pipelined its   989 t    1.817 s   1.837 ms/it eff  0.98  22.4 %/GPU halo 1.35 MB res 1.0e-07 dx 0.0e+00
+written results/m3_multigpu.csv   run time 0h13m03s
+job run time 13 min 24 s

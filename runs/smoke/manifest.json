@@ -1,0 +1,178 @@
+{
+ "run": "smoke",
+ "wbpipe": "0.1.0",
+ "started": "2026-11-29 22:07:16",
+ "git": {
+  "commit": "3c1089d38eb4b4f6ac8133e26a55dbe8ffabceb7",
+  "dirty": true
+ },
+ "python": "3.12.9",
+ "platform": "macOS-26.5.2-arm64-arm-64bit",
+ "packages": {
+  "numpy": "2.5.0",
+  "scipy": "1.18.0",
+  "scikit-learn": "1.9.0",
+  "pymoo": "0.6.2",
+  "pandas": "3.0.3",
+  "pydantic": "2.13.4",
+  "gmsh": "4.15.2",
+  "numba": "0.67.0"
+ },
+ "fesolver": "2cae9f139ea2f547",
+ "config": {
+  "name": "smoke",
+  "description": "Smoke run of the pipeline. Linear elastic solver scaled to first cracking, coarse mesh; checks the chain, not the physics of the capacity.",
+  "design": {
+   "a": {
+    "lo": 100.0,
+    "hi": 160.0
+   },
+   "b": {
+    "lo": 280.0,
+    "hi": 380.0
+   },
+   "gamma": {
+    "lo": 0.48,
+    "hi": 0.6
+   },
+   "e_x": 40.0,
+   "e_y": 20.0,
+   "h": 15.0,
+   "n_designs": 6,
+   "seed": 1,
+   "include_reference": true
+  },
+  "material": {
+   "preset": "wb20"
+  },
+  "solver": {
+   "law": "linear",
+   "mesh_size": 35.0,
+   "n_steps": 30,
+   "w_imposed": 18.0,
+   "processes": 3,
+   "fields": true,
+   "max_iter": 40,
+   "stop_drop": 0.8,
+   "w_max": 0.0,
+   "w_growth": 1.1,
+   "mesh_profile": "default",
+   "control": "displacement",
+   "band": "element",
+   "layers": [],
+   "device": "cpu",
+   "sensitivity": {
+    "method": "off",
+    "params": [
+     "a",
+     "b",
+     "e_x",
+     "gamma",
+     "h"
+    ],
+    "delta": 0.01,
+    "delta_flat": 0.005,
+    "half": true
+   },
+   "joint": "interface",
+   "interface_law": "frictionless"
+  },
+  "mdo": {
+   "alpha": 0.1,
+   "folds": 5,
+   "pop_size": 24,
+   "n_gen": 20,
+   "seed": 1,
+   "capacity_from": "lower"
+  },
+  "web": {
+   "page": true,
+   "library": true
+  },
+  "report": {
+   "build_pdf": true
+  },
+  "executor": {
+   "kind": "local",
+   "slurm": {
+    "partition": "c23g",
+    "account": "",
+    "time": "01:00:00",
+    "cpus_per_task": 24,
+    "gpus": 1,
+    "gpu_type": "",
+    "mem": "",
+    "max_parallel": 0,
+    "root": "$HPCWORK/Parametrization/PhD",
+    "image": "",
+    "bind_tree": true,
+    "python": "python",
+    "modules": [],
+    "setup": [],
+    "shell": "/usr/bin/zsh",
+    "ssh_host": "claix",
+    "copy_host": "claix-copy"
+   }
+  }
+ },
+ "stages": {
+  "geometry": {
+   "stamp": "397d90bb009e73c0",
+   "seconds": 1.7,
+   "finished": "2026-11-29 22:07:17",
+   "summary": {
+    "n": 6,
+    "valid": 6
+   }
+  },
+  "solver": {
+   "stamp": "89a4c044d1aac770",
+   "seconds": 28.1,
+   "finished": "2026-11-29 22:07:46",
+   "summary": {
+    "n": 6,
+    "ok": 6
+   }
+  },
+  "mdo": {
+   "stamp": "31b19a5b1bf5fbfd",
+   "seconds": 0.8,
+   "finished": "2026-11-29 22:07:46",
+   "summary": {
+    "n": 6,
+    "n_peak_reached": 0,
+    "n_failed": 0,
+    "r2_cv": -0.8753070398940199,
+    "rmse_cv": 0.010995625183279137,
+    "max_rel_err_cv": 0.261744862882609,
+    "alpha": 0.1,
+    "q_log": 0.3034657998758594,
+    "interval_factor": 1.3545452645336467,
+    "q_is_max_residual": true,
+    "kernel": "1.19**2 * Matern(length_scale=[20, 20, 0.203], nu=2.5) + WhiteKernel(noise_level=2.44e-07)",
+    "front_size": 24,
+    "seconds": 0.5
+   }
+  },
+  "web": {
+   "stamp": "7e30b58927ceaaba",
+   "seconds": 2.9,
+   "finished": "2026-11-29 22:07:49",
+   "summary": {
+    "designs": 6,
+    "curves": 0,
+    "page": true
+   }
+  },
+  "report": {
+   "stamp": "af0fd320c4f0b587",
+   "seconds": 2.0,
+   "finished": "2026-11-29 22:07:51",
+   "summary": {
+    "tex": "/Users/gui/Documents/VSCode_Promotion/geometry-simulation-construction/runs/smoke/report/report.tex",
+    "pdf": "/Users/gui/Documents/VSCode_Promotion/geometry-simulation-construction/runs/smoke/report/report.pdf"
+   }
+  }
+ },
+ "finished": "2026-11-29 22:07:51"
+}

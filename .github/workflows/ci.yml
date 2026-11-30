@@ -10,7 +10,7 @@ jobs:
           python-version: "3.12"
       - name: Install stage 01 and test dependencies
         run: |
-          pip install -e "1_geometry/01_differentiable_geometry[viz,dev]"
+          pip install -e "1_geometry/01_differentiable_geometry[viz,dev,scan]"
           pip install scipy shapely trimesh networkx pandas plotly fastapi uvicorn ipywidgets anywidget
       - name: 01 Differentiable geometry
         run: cd 1_geometry/01_differentiable_geometry && pytest -q

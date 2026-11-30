@@ -1,0 +1,19 @@
+# Smoke run: the whole chain in about a minute, linear solver (first cracking), coarse mesh. Run by CI on every push.
+name: smoke
+description: Smoke run of the pipeline. Linear elastic solver scaled to first cracking, coarse mesh; checks the chain, not the physics of the capacity.
+design:
+  a: {lo: 100.0, hi: 160.0}
+  b: {lo: 280.0, hi: 380.0}
+  gamma: {lo: 0.48, hi: 0.60}
+  n_designs: 6
+  seed: 1
+solver:
+  law: linear
+  mesh_size: 35.0
+  processes: 3
+mdo:
+  folds: 5
+  pop_size: 24
+  n_gen: 20
+report:
+  build_pdf: true

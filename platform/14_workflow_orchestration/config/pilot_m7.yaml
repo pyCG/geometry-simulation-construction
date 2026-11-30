@@ -1,0 +1,21 @@
+# Pilot campaign: 5 designs around WB2.0 with M7 and the embedded rovings, the mesh of the ATENA deck, loaded until the rovings break.
+name: pilot_m7
+description: Pilot of the production pipeline. WB2.0 and 11 Sobol designs around it, microplane M7 with the embedded rovings of the LC3 coupon calibration, the test of the WB2.0 module (support lines at the end ridges, imposed deflection of the central strip).
+design:
+  a: {lo: 100.0, hi: 160.0}
+  b: {lo: 280.0, hi: 380.0}
+  gamma: {lo: 0.48, hi: 0.60}
+  n_designs: 5               # WB2.0 and the first 4 of the sample (user: "just do 5")
+  seed: 1
+solver:
+  law: m7
+  mesh_size: 22.5
+  n_steps: 60               # 0.6 mm per step, as the ATENA deck
+  w_imposed: 36.0           # twice the deck: on past crushing until the rovings break
+  max_iter: 80              # more iterations per step after crushing
+  stop_drop: 0.8            # ends when rovings have broken and the force fell below 80 % of its peak
+  processes: 5
+mdo:
+  folds: 6
+  pop_size: 60
+  n_gen: 60

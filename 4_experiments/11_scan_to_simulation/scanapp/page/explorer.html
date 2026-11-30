@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan explorer</title>
+<style>
+:root{--bg:#faf9f7;--card:#fff;--line:#e6e5e1;--ink:#1c1c1c;--mute:#777;--red:#cc071e;--blue:#00549f;--green:#2a8a4a;--orange:#d55e00}
+*{box-sizing:border-box}
+body{font:13px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;padding:12px 14px;color:var(--ink);background:var(--bg)}
+h1{font-size:15px;font-weight:600;margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+#status{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#status.run{color:var(--blue);font-weight:600}
+#status.bad{color:var(--red)}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.grp{display:flex;gap:8px;align-items:center}
+.grp b{font-weight:600;font-size:12px;color:#555}
+label.r{display:flex;gap:4px;align-items:center;font-size:12px;cursor:pointer}
+input[type=range]{width:360px}
+#st{font-variant-numeric:tabular-nums;font-weight:600;min-width:110px}
+button{font:inherit;font-size:12px;border:1px solid #cfd5dd;background:#fff;border-radius:4px;padding:2px 8px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.run{color:var(--blue);border-color:#9db8d6;padding:1px 7px}
+button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:230px 1fr 310px;gap:12px;margin-top:10px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.panel h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#666;margin:0 0 8px}
+#list{max-height:690px;overflow:auto;padding-right:2px}
+.g{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin:8px 0 3px}
+.row{display:flex;align-items:center;gap:7px;padding:3px 5px;border-radius:4px;cursor:pointer}
+.row:hover{background:#f3f5f8}
+.row.sel{background:#e8eef6}
+.row .lab{flex:1;min-width:0}
+.row .lab small{display:block;color:var(--mute);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:#c5ccd5}
+.dot.computed{background:var(--green)}.dot.running,.dot.queued{background:var(--blue)}.dot.failed{background:var(--red)}
+.dot.stale,.dot.partial{background:var(--orange)}
+.step{font-size:10.5px;color:var(--blue)}
+svg{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-top:6px;align-items:center}
+.sw{display:inline-block;width:22px;height:0;border-top:2px solid #000;margin-right:5px;vertical-align:middle}
+.sw.scan{border-top:2px dashed var(--red)}
+.note{color:var(--mute);font-size:11px;margin:4px 0 6px;overflow-wrap:anywhere}
+table{border-collapse:collapse;font-size:12px;width:100%}
+td{padding:2px 4px;border-bottom:1px solid #f0efec}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block;cursor:crosshair}
+.cbar{display:flex;height:11px;margin:4px 8px 0;border:1px solid #999}
+.cbar div{flex:1}.cbar div+div{border-left:1px solid rgba(0,0,0,.18)}
+.cticks{position:relative;height:15px;margin:0 8px 3px;font-size:10px;color:#555;font-variant-numeric:tabular-nums}
+.cticks span{position:absolute;top:1px;transform:translateX(-50%)}
+#toast{position:fixed;left:50%;top:10px;transform:translateX(-50%);background:#1c1c1c;color:#fff;padding:7px 12px;border-radius:5px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%}
+#toast.show{opacity:.92}
+</style></head><body>
+<div class="top"><h1>Cross-sections of the aligned scans against the design</h1><span id="status"></span></div>
+<header>
+ <div class="grp"><b>cut</b>
+   <label class="r"><input type="radio" name="ax" value="x"> x = const</label>
+   <label class="r"><input type="radio" name="ax" value="y" checked> y = const</label></div>
+ <div class="grp"><b>z scale</b><select id="zex">
+   <option value="1">&times;1 (true shape)</option><option value="2">&times;2</option>
+   <option value="5">&times;5</option><option value="10">&times;10</option></select></div>
+ <div class="grp"><b>station</b><button id="prev">&#9664;</button><input id="sl" type="range"><button id="next">&#9654;</button><span id="st"></span></div>
+</header>
+<main>
+ <section class="panel"><h2>Scans</h2><div id="list"></div><div class="note" id="raw"></div></section>
+ <section class="panel"><h2 id="ttl">Section</h2>
+  <svg id="sec" viewBox="0 0 1000 420"></svg>
+  <div class="legend"><span><span class="sw"></span><span id="dlab">design</span></span>
+   <span><span class="sw scan"></span><span id="slab">aligned scan</span></span>
+   <span class="note">at each mark, in mm: the <b style="color:#000">design thickness</b> above, the <b style="color:#cc071e">scanned thickness</b> below, across the wall along the arrow</span></div>
+ </section>
+ <section class="panel"><h2>Top view: the cut on the &Delta;h field</h2>
+  <canvas id="plan"></canvas>
+  <div id="scale"></div>
+  <table id="info"></table>
+ </section>
+</main>
+<div id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fmt = (v, d = 2) => v == null || !isFinite(v) ? "–" : (+v).toFixed(d);
+const sgn = (v, d = 2) => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const hms = s => { if (s == null || !isFinite(s)) return "–"; s = Math.round(s); return `${Math.floor(s / 3600)}h${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m${String(s % 60).padStart(2, "0")}s`; };
+let toastT;
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), Math.max(3500, 70 * String(m).length)); }
+
+// every request: over HTTP in a browser tab, through the kernel in a notebook (scanapp/widget.py)
+function bridge() { try { return window.frameElement && window.frameElement.__scan_comm || null; } catch (e) { return null; } }
+async function api(url, opt = {}) {
+  const method = opt.method || (opt.json !== undefined ? "POST" : "GET"), b = bridge();
+  let status, reason, type, text;
+  if (b) {
+    const req = {method, path: url};
+    if (opt.json !== undefined) req.json = opt.json;
+    const r = await b(req);
+    status = r.status; reason = r.statusText; type = r.type || ""; text = r.text;
+  } else {
+    const init = {method};
+    if (opt.json !== undefined) { init.headers = {"Content-Type": "application/json"}; init.body = JSON.stringify(opt.json); }
+    const r = await fetch(url, init);
+    status = r.status; reason = r.statusText; type = r.headers.get("content-type") || ""; text = await r.text();
+  }
+  const data = type.includes("json") ? JSON.parse(text) : text;
+  if (status >= 400) throw new Error(data && data.error || reason);
+  return data;
+}
+const memo = new Map();
+function once(key, request) { if (!memo.has(key)) memo.set(key, request().catch(e => { memo.delete(key); throw e; })); return memo.get(key); }
+
+const S = {state: null, nominal: null, scans: [], sel: null, axis: "y", st: {x: 0, y: 0}, sig: null, status: null, M: null, lad: null};
+
+/* ---------------------------------------------------------------- colours: Δh in bands, white within ±0.5 mm */
+function cw(t) { const L = S.state.coolwarm; t = Math.min(1, Math.max(0, isFinite(t) ? t : 0.5)); return L[Math.round(t * (L.length - 1))]; }
+function bands(lo, hi) {
+  const LV = S.state.levels, a = -5 * Math.ceil(Math.max(-lo, 0.5) / 5), b = 5 * Math.ceil(Math.max(hi, 0.5) / 5);
+  const pos = LV.filter(v => v < b).concat([b]), neg = LV.filter(v => v < -a).concat([-a]);
+  const edges = neg.slice().reverse().map(v => -v).concat(pos), n = Math.max(pos.length, neg.length) - 1, colors = [];
+  for (let k = neg.length - 1; k >= 1; k--) colors.push(cw(0.5 - k / (2 * n)));
+  colors.push("#ffffff");
+  for (let k = 1; k < pos.length; k++) colors.push(cw(0.5 + k / (2 * n)));
+  return {edges, colors};
+}
+function bandOf(sc, v) { if (v == null || !isFinite(v)) return null; const E = sc.edges; let i = 0; while (i < E.length - 2 && v >= E[i + 1]) i++; return sc.colors[i]; }
+function scaleHTML(sc) {
+  const nb = sc.colors.length, t = v => Math.abs(v) < 1e-9 ? "0" : (v > 0 ? "+" : "−") + Math.abs(v);
+  return `<div class="cbar">${sc.colors.map(c => `<div style="background:${c}"></div>`).join("")}</div><div class="cticks">`
+    + sc.edges.map((v, i) => `<span style="left:${(100 * i / nb).toFixed(2)}%">${t(v)}</span>`).join("") + `</div>`
+    + `<div class="note">Δh = h<sub>scan</sub> − h<sub>${S.cast ? "cast" : "design"}</sub> [mm], white within ±0.5 mm</div>`;
+}
+
+/* ---------------------------------------------------------------- the list of scans */
+const GROUP = {M: "M  LC3", E: "E  WB2.0", EK: "EK  Instron batch", new: "new"};
+function runnable(s) { return ["new", "partial", "stale", "failed"].includes(s.state); }
+function renderList() {
+  const groups = [...new Set(S.scans.map(s => s.group || "new"))];
+  const busy = S.status && ["running", "starting"].includes(S.status.state);
+  $("list").innerHTML = groups.map(g => `<div class="g">${esc(GROUP[g] || g)}</div>` + S.scans.filter(s => (s.group || "new") === g).map(s => {
+    const step = (s.state === "running" || s.state === "queued") ? `<span class="step">${esc(s.state === "queued" ? "queued" : s.step || "running")}</span>` : "";
+    const btn = runnable(s) ? `<button class="run" data-run="${esc(s.id)}"${busy ? " disabled" : ""} title="${s.state === "stale" ? "the file changed: calculate again" : "calculate this scan"}">Run</button>` : "";
+    return `<div class="row${s.id === S.sel ? " sel" : ""}" data-id="${esc(s.id)}" title="${esc(s.error || s.file)}"><span class="dot ${esc(s.state)}"></span>`
+      + `<span class="lab">${esc(s.label)}<small>${esc(s.file)}</small></span>${step}${btn}</div>`;
+  }).join("")).join("");
+  document.querySelectorAll("#list .row").forEach(r => r.onclick = e => {
+    if (e.target.dataset.run) return run(e.target.dataset.run);
+    const s = S.scans.find(x => x.id === r.dataset.id);
+    if (s.state !== "computed") { toast(s.state === "running" || s.state === "queued" ? `${s.label} is being calculated` : `${s.label} is not calculated yet: Run`); return; }
+    select(s.id);
+  });
+}
+async function loadScans() {
+  const d = await api("/api/scans");
+  S.scans = d.scans;
+  $("raw").textContent = `a new STL in WB2-LC3/input_scans_stl (or raw/) shows up here within 3 s`;
+  renderList();
+  if (!S.sel || !S.scans.some(s => s.id === S.sel && s.state === "computed")) {
+    const want = decodeURIComponent((location.hash || "").slice(1));    // explorer#E04_20261027 opens that scan
+    const first = S.scans.find(s => s.id === want && s.state === "computed") || S.scans.find(s => s.state === "computed");
+    if (first) select(first.id);
+  }
+}
+async function run(id) {
+  try { await api("/api/run", {json: {scans: [id]}}); toast(`calculating ${id} (about 0h05m00s)`); pollStatus(); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------------------------------------------------------------- the calculation running */
+let wasRunning = false;
+async function pollStatus() {
+  try { S.status = await api("/api/status"); } catch (e) { return; }
+  const st = S.status, el = $("status"), running = ["running", "starting"].includes(st.state);
+  el.className = running ? "run" : st.state === "failed" ? "bad" : "";
+  if (running) {
+    const cur = st.current, s = (st.scans || {})[cur] || {}, sub = st.substage && st.substage.stage;
+    el.textContent = `${cur || "starting"}: ${sub || s.step || "…"}  ${s.t0 ? hms(st.now - s.t0) : ""}`;
+  } else if (st.state === "failed") el.textContent = "last calculation failed: " + (Object.values(st.scans || {}).map(s => s.error).filter(Boolean)[0] || st.error || "");
+  else el.textContent = st.state === "done" ? "last calculation done" : "";
+  if (wasRunning && !running) { memo.clear(); await loadScans(); }
+  wasRunning = running;
+  if (running) setTimeout(pollStatus, 2000);
+}
+async function pollSig() {
+  try {
+    const d = await api("/api/scans/signature");
+    if (d.signature !== S.sig) { S.sig = d.signature; await loadScans(); }
+  } catch (e) {}
+  setTimeout(pollSig, 3000);
+}
+
+/* ---------------------------------------------------------------- the section */
+function frame(W, H, x0, x1, y0, y1, pad, zex) {
+  const dx = Math.max(x1 - x0, 1e-9), dy = Math.max(y1 - y0, 1e-9), s = Math.min((W - 2 * pad) / dx, (H - 2 * pad) / dy);
+  const sz = Math.min(s * (zex || 1), (H - 2 * pad) / dy), ox = (W - s * (x1 + x0)) / 2, oy = (H + sz * (y1 + y0)) / 2;
+  return {s, sz, x0, x1, y0, y1, X: v => s * v + ox, Y: v => oy - sz * v};
+}
+const niceStep = span => { const r = Math.pow(10, Math.floor(Math.log10(span / 5))); return [1, 2, 5, 10].map(f => f * r).find(v => span / v <= 10) || r * 10; };
+function arrow(T, x1, z1, x2, z2, col, op) {
+  const ax = T.X(x1), ay = T.Y(z1), bx = T.X(x2), by = T.Y(z2), dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+  const ux = dx / L, uy = dy / L, px = -uy, py = ux, hl = Math.min(5.5, L * 0.42), hw = 2.1;
+  const head = (tx, ty, sx, sy) => `<path d="M${tx.toFixed(1)},${ty.toFixed(1)} L${(tx - sx * hl + px * hw).toFixed(1)},${(ty - sy * hl + py * hw).toFixed(1)} L${(tx - sx * hl - px * hw).toFixed(1)},${(ty - sy * hl - py * hw).toFixed(1)} Z" fill="${col}" opacity="${op || 1}"/>`;
+  return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${col}" stroke-width="0.9" opacity="${op || 1}"/>` + head(bx, by, ux, uy) + head(ax, ay, -ux, -uy);
+}
+const poly = (L, T, col, dash) => `<polyline points="${L.map((v, i) => (i % 2 ? T.Y(v) : T.X(v)).toFixed(1)).reduce((a, v, i) => a + (i % 2 ? "," : " ") + v, "").trim()}" fill="none" stroke="${col}" stroke-width="1.3"${dash ? ' stroke-dasharray="5,3"' : ""} stroke-linejoin="round"/>`;
+function cutOf(L, st) { const k = Math.round(st / L.step) - L.k0; return k >= 0 && k < L.stations.length ? {lines: L.lines[k], wall: L.wall[k]} : {lines: [], wall: []}; }
+function ladder(id, axis) { return once(`lad|${S.state.set}|${id || "_design"}|${axis}`, () => api(`/api/sections/ladder?axis=${axis}&scan=${encodeURIComponent(id || "")}`)); }
+
+async function select(id) {
+  S.sel = id; renderList();
+  const sc = S.scans.find(s => s.id === id);
+  $("slab").textContent = `aligned scan ${sc ? sc.label : id}`;
+  await Promise.all([loadAxis(), planBase()]);
+}
+let gen = 0;
+async function loadAxis() {
+  const g = ++gen, id = S.sel, a = S.axis;
+  if (!id) return;
+  S.lad = null; draw();
+  try {
+    const meta = await once(`meta|${S.state.set}|${id}`, () => api(`/api/sections/meta?scans=${encodeURIComponent(id)}`));
+    const [D, L] = await Promise.all([ladder(null, a), ladder(id, a)]);
+    if (g !== gen) return;
+    S.M = meta[a]; S.lad = {design: D, scan: L};
+    const sl = $("sl"); sl.min = S.M.lo; sl.max = S.M.hi; sl.step = S.M.step;
+    S.st[a] = Math.min(Math.max(Math.round(S.st[a] / S.M.step) * S.M.step, S.M.lo), S.M.hi); sl.value = S.st[a];
+    draw();
+  } catch (e) { if (g === gen) { $("ttl").textContent = e.message; } }
+}
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawNow(); }); }
+function drawNow() {
+  const a = S.axis, st = S.st[a], svg = $("sec");
+  $("st").textContent = `${a} = ${st} mm`;
+  if (!S.lad) { svg.innerHTML = `<text x="500" y="200" text-anchor="middle" fill="#999" font-size="14">${S.sel ? "loading the cuts…" : "no calculated scan: Run one in the list"}</text>`; planCut(); return; }
+  const nom = cutOf(S.lad.design, st), scn = cutOf(S.lad.scan, st), lim = S.M.lim, marks = S.M.marks || [];
+  const zex = +$("zex").value, W = 1000, pad = 40, top = 34;
+  // true proportions: the svg is as high as the section is wide, times the z scale
+  const H = Math.round(Math.min(560, Math.max(220, top + 2 * pad + (W - 2 * pad) * zex * (lim[3] - lim[2]) / (lim[1] - lim[0]))));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H + top}`);
+  const T0 = frame(W, H, lim[0], lim[1], lim[2], lim[3], pad, zex), T = Object.assign({}, T0, {Y: v => T0.Y(v) + top});
+  let s = "";
+  const gx = niceStep(lim[1] - lim[0]), gz = niceStep(lim[3] - lim[2]);
+  for (let v = Math.ceil(lim[0] / gx) * gx; v <= lim[1]; v += gx) s += `<line x1="${T.X(v)}" y1="${T.Y(lim[2])}" x2="${T.X(v)}" y2="${T.Y(lim[3])}" stroke="#eee"/><text x="${T.X(v)}" y="${T.Y(lim[2]) + 14}" font-size="10" fill="#999" text-anchor="middle">${+v.toFixed(0)}</text>`;
+  for (let v = Math.ceil(lim[2] / gz) * gz; v <= lim[3]; v += gz) s += `<line x1="${T.X(lim[0])}" y1="${T.Y(v)}" x2="${T.X(lim[1])}" y2="${T.Y(v)}" stroke="#f2f2f2"/><text x="${T.X(lim[0]) - 4}" y="${T.Y(v) + 3}" font-size="10" fill="#999" text-anchor="end">${+v.toFixed(0)}</text>`;
+  const zx = T.sz / T.s;
+  s += `<text x="4" y="${T.Y(lim[2]) + 30}" font-size="11" fill="#666">z [mm]${zx > 1.01 ? `, vertical ×${zx.toFixed(2)}` : ", true proportions"}</text>`;
+  s += `<text x="${W / 2}" y="${T.Y(lim[2]) + 30}" font-size="11" fill="#666" text-anchor="middle">${a === "x" ? "y" : "x"} [mm]</text>`;
+  s += nom.lines.map(L => poly(L, T, "#000", false)).join("") + scn.lines.map(L => poly(L, T, "#cc071e", true)).join("");
+  const rows = [];
+  marks.forEach((m, j) => {
+    const dn = nom.wall[j], ws = scn.wall[j], X = T.X(m);
+    if (!dn && !ws) return;
+    rows.push([m, dn && dn[0], ws && ws[0]]);
+    s += `<line x1="${X.toFixed(1)}" y1="${T.Y(lim[2])}" x2="${X.toFixed(1)}" y2="${T.Y(lim[3])}" stroke="#00549f" stroke-width="0.6" stroke-dasharray="2,3" opacity="0.35"/>`;
+    if (ws) s += arrow(T, ws[1], ws[2], ws[3], ws[4], "#cc071e");
+    if (dn) s += arrow(T, dn[1], dn[2], dn[3], dn[4], "#000", 0.35);
+    s += `<text x="${X.toFixed(1)}" y="${top - 18}" font-size="10.5" text-anchor="middle">${dn ? dn[0].toFixed(1) : "–"}</text>`;
+    s += `<text x="${X.toFixed(1)}" y="${top - 5}" font-size="10.5" text-anchor="middle" fill="#cc071e" font-weight="600">${ws ? ws[0].toFixed(1) : "–"}</text>`;
+  });
+  svg.innerHTML = s;
+  $("ttl").textContent = `Section ${a} = ${st} mm, ${(S.scans.find(x => x.id === S.sel) || {}).label || ""}`;
+  S.rows = rows;
+  planCut(); info();
+}
+
+/* ---------------------------------------------------------------- the top view */
+const PB = {key: null, off: null, T: null, field: null};
+function planBounds() { const B = S.nominal.bounds; return [B[0][0], B[1][0], B[0][1], B[1][1]]; }
+async function planBase() {
+  const cv = $("plan"), Wc = cv.clientWidth || 290, id = S.sel, key = `${S.state.set}|${id}|${Wc}`;
+  if (PB.key === key) { planCut(); return; }
+  PB.key = key;
+  let H = null;
+  try { H = await once(`heat|${S.state.set}|${id}`, () => api(`/api/view/${encodeURIComponent(id)}/heat`)); } catch (e) {}
+  if (PB.key !== key) return;
+  const B = planBounds(), pad = 10, r = window.devicePixelRatio || 1, off = document.createElement("canvas");
+  const Hc = Math.round(Wc * (B[3] - B[2] + 2 * pad) / (B[1] - B[0] + 2 * pad));
+  off.width = Math.round(Wc * r); off.height = Math.round(Hc * r);
+  const c = off.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0);
+  const s = Wc / (B[1] - B[0] + 2 * pad);
+  const T = {s, W: Wc, H: Hc, X: v => (v - B[0] + pad) * s, Y: v => (B[3] + pad - v) * s, iX: px => px / s + B[0] - pad, iY: py => B[3] + pad - py / s};
+  let sc = null, dh = [];
+  if (H) {
+    dh = H.hz.h.map((h, i) => H.hz.ha[i] == null ? null : h - H.hz.ha[i]);
+    const f = dh.filter(v => v != null);
+    sc = bands(Math.min(...f), Math.max(...f));
+    const rad = Math.max(1.1, 6 * s);
+    c.lineWidth = 0.3; c.strokeStyle = "#8a8a8a";
+    for (let i = 0; i < dh.length; i++) { const col = bandOf(sc, dh[i]); if (!col) continue; c.fillStyle = col; c.beginPath(); c.arc(T.X(H.hz.x[i]), T.Y(H.hz.y[i]), rad, 0, 6.2832); c.fill(); c.stroke(); }
+  }
+  c.strokeStyle = "#7d8693"; c.lineWidth = 0.6; c.beginPath();
+  for (const e of S.nominal.plan) { c.moveTo(T.X(e[0]), T.Y(e[1])); c.lineTo(T.X(e[2]), T.Y(e[3])); }
+  c.stroke();
+  Object.assign(PB, {off, T, field: dh.filter(v => v != null)});
+  $("scale").innerHTML = sc ? scaleHTML(sc) : "";
+  planCut(); info();
+}
+function planCut() {
+  if (!PB.off) return;
+  const cv = $("plan"), T = PB.T, B = planBounds(), r = window.devicePixelRatio || 1;
+  if (cv.width !== PB.off.width) { cv.width = PB.off.width; cv.height = PB.off.height; cv.style.height = T.H + "px"; }
+  const c = cv.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(PB.off, 0, 0); c.setTransform(r, 0, 0, r, 0, 0);
+  const st = S.st[S.axis];
+  const p = S.axis === "x" ? [[T.X(st), T.Y(B[2] - 8)], [T.X(st), T.Y(B[3] + 8)]] : [[T.X(B[0] - 8), T.Y(st)], [T.X(B[1] + 8), T.Y(st)]];
+  c.lineWidth = 2.6; c.strokeStyle = "#111"; c.beginPath(); c.moveTo(...p[0]); c.lineTo(...p[1]); c.stroke();
+  c.lineWidth = 1; c.strokeStyle = "#fff"; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(...p[0]); c.lineTo(...p[1]); c.stroke(); c.setLineDash([]);
+}
+function info() {
+  const s = S.scans.find(x => x.id === S.sel), sm = s && s.summary;
+  if (!sm) { $("info").innerHTML = ""; return; }
+  const f = PB.field || [], mean = f.length ? f.reduce((a, b) => a + b, 0) / f.length : null;
+  const q = f.length ? f.slice().sort((a, b) => a - b)[Math.floor(0.95 * (f.length - 1))] : null;
+  const rows = [["scan", esc(sm.label)], ["file", esc(s.file)], ["scan date", esc(s.date || "–")], ["age at the scan", s.age == null ? "–" : `${s.age} d`],
+    ["ICP RMS", `${fmt(sm.icp_rms)} mm`], ["mean Δh", `${sgn(mean)} mm`], ["P95 Δh", `${sgn(q)} mm`], ["mean h<sub>scan</sub>", `${fmt(sm.h.scan_mean)} mm`],
+    ["RMS d<sub>pos</sub>", `${fmt(sm.dpos.rms)} mm`], ["calculated", esc(sm.computed)], ["time", hms(sm.t_total)]];
+  const marks = (S.rows || []).filter(r => r[1] != null && r[2] != null);
+  $("info").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("")
+    + (marks.length ? `<tr><td colspan="2" style="padding-top:8px;color:#666">at the cut: mark, design, scan, difference [mm]</td></tr>`
+      + marks.map(r => `<tr><td class="n">${fmt(r[0], 0)}</td><td class="n">${fmt(r[1], 1)} &nbsp; <b style="color:#cc071e">${fmt(r[2], 1)}</b> &nbsp; <small>${sgn(r[2] - r[1], 1)}</small></td></tr>`).join("") : "");
+}
+
+/* ---------------------------------------------------------------- controls */
+function setStation(v) { if (!S.M) return; S.st[S.axis] = Math.min(Math.max(Math.round(v / S.M.step) * S.M.step, S.M.lo), S.M.hi); $("sl").value = S.st[S.axis]; draw(); }
+$("sl").oninput = () => setStation(+$("sl").value);
+$("prev").onclick = () => setStation(S.st[S.axis] - 10);
+$("next").onclick = () => setStation(S.st[S.axis] + 10);
+$("zex").onchange = () => draw();
+document.querySelectorAll('input[name="ax"]').forEach(r => r.onchange = () => { S.axis = r.value; loadAxis(); });
+$("plan").onclick = e => { if (!PB.T) return; const rc = $("plan").getBoundingClientRect(); setStation(S.axis === "x" ? PB.T.iX(e.clientX - rc.left) : PB.T.iY(e.clientY - rc.top)); };
+
+(async function start() {
+  try {
+    S.state = await api("/api/state");
+    S.nominal = await api("/api/nominal");
+    S.cast = /_cast$/.test(S.state.set);
+    $("dlab").textContent = S.cast ? "design as cast (formwork dz)" : "design (analytical)";
+    await loadScans();
+    pollStatus(); pollSig();
+  } catch (e) { $("status").textContent = e.message; $("status").className = "bad"; }
+})();
+</script>
+</body></html>

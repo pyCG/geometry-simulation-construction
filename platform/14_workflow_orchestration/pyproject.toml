@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wbpipe"
+version = "0.1.0"
+description = "Production pipeline of the PhD: Geometry -> Solver -> MDO -> Reports"
+requires-python = ">=3.11"
+# lower bounds = what the pipeline was run and tested with (2026-11-18); the exact set of a run is in its manifest.json
+dependencies = [
+    "numpy>=2.0", "scipy>=1.13", "pandas>=2.2", "pyyaml>=6",
+    "pydantic>=2.6",
+    "scikit-learn>=1.5", "pymoo>=0.6.1",
+    "matplotlib>=3.8",
+    "gmsh>=4.11",                                       # STEP/STL export of the geometry only (wbpipe/geo_export.py); the FE mesh is swept (27 Nov 2026)
+    "numba>=0.60", "shapely>=2.0",                      # fesolver
+]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
+dev = ["pytest>=8", "httpx>=0.27", "fastapi>=0.110"]
+
+[project.scripts]
+wbpipe = "wbpipe.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["wbpipe*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = ["slow: nonlinear golden runs of minutes, run with -m slow"]
+addopts = "-m 'not slow'"
