@@ -1,0 +1,218 @@
+{
+ "name": "m7cmp_wb10u_secant_mc",
+ "kind": "TMSB",
+ "parameters": {
+  "a": 250.0,
+  "b": 403.75,
+  "c": 161.23510165213114,
+  "e_x": 71.5,
+  "e_y": 0.0,
+  "gamma": 0.583,
+  "h": 15.0
+ },
+ "assembly": "unit",
+ "real": {
+  "t_pad": 0.0,
+  "web_top": 144.6,
+  "unit": true,
+  "quarter": true,
+  "stacking": "package"
+ },
+ "symmetry": {
+  "x": 0.0,
+  "y": 0.0,
+  "factor": 4
+ },
+ "mesh_size": 40.0,
+ "tie": "contact",
+ "self_weight": true,
+ "material": {
+  "E_c": 24000.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 2,
+  "include": true
+ },
+ "supports": [
+  {
+   "module": 1,
+   "facet": 3,
+   "line": [
+    [
+     27.8575,
+     286.4,
+     86.2734
+    ],
+    [
+     259.5986,
+     286.4,
+     86.2734
+    ]
+   ],
+   "directions": [
+    "z"
+   ],
+   "band": 50.0,
+   "hinge": true
+  },
+  {
+   "module": 0,
+   "edge": [
+    3,
+    4
+   ],
+   "directions": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 8,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 9,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 10,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 15,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 2,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 3,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 7,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -40.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "edges": [],
+   "lines": [],
+   "scale": "f_ct",
+   "unilateral": true
+  },
+  {
+   "type": "pretension",
+   "F_p": 5000.0
+  }
+ ],
+ "analysis": {
+  "law": "m7",
+  "n_steps": 80,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "WB1.0 ATENA deck",
+  "E": 24000.0,
+  "nu": 0.2,
+  "f_t": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "stop_after": 8,
+  "solver": {
+   "rupture_generations": "one",
+   "bisections": 4
+  },
+  "contact": "interface",
+  "device": "cpu",
+  "interface_law": "mohr_coulomb",
+  "band_max": 26.5,
+  "K_min_ratio": 0.001,
+  "interface_failure": "atena",
+  "tan_phi_joint": 0.5,
+  "c_joint": 0.0,
+  "f_t_joint": 0.0
+ },
+ "bolt": {
+  "model": "discrete",
+  "d_b": 10.0,
+  "d_head": 30.0
+ },
+ "facts": {
+  "symmetry_facets": 7,
+  "support_lines": 1,
+  "load_facets": 2
+ },
+ "title": "WB1.0 \u00b7 periodic unit quarter, conforming Hex27, M7, secant, joint Mohr-Coulomb",
+ "note": "M7 secant vs consistent tangent (user, 29 Nov 2026: \"we can compare m7 secant and tangent\"): from tailoredcamp_wb10u_le40_conf_knn.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the secant matrix (the default). Regularised (user, 29 Nov 2026: \"you need to regularize, like in atena\"): the open contact and interface rows keep 1e-3 of their normal stiffness (ATENA's K_nn,min). Joint law (user, 29 Nov 2026: \"the zero thickness should have a mohr coulomb law like atena\"): interface_law mohr_coulomb, after failure \"atena\" (f_t and c lost, K_nn,min and K_tt,min = K_min_ratio 1e-3); tan phi 0.5 (EC2 6.2.5(2), very smooth surface cast against formwork), c 0 and f_t 0 (dry joint, no bond), K_tt = K_nn. Values chosen by Claude, to be confirmed by the user. Holes: hole_mesh \"graded\" (user, 29 Nov 2026: \"they still have the O around\", asked: \"Keep hole, no ring\").",
+ "mesh_profile": "tailored",
+ "joint": "conforming",
+ "conforming_plan": [
+  "tailoredcamp_wb10a_le40_conf",
+  "tailoredcamp_wb10u_le40_conf_knn"
+ ],
+ "plan_smooth": "none",
+ "hole_mesh": "graded"
+}

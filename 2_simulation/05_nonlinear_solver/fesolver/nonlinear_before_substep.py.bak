@@ -1,0 +1,627 @@
+"""Incremental nonlinear FE driver for the fracture-plastic concrete
+:mod:`fesolver.cementitious2`, built on the ten-node tetrahedron of
+:mod:`fesolver.elements`.
+
+Small-strain, secant/modified-Newton, load- or displacement-controlled.  The
+constitutive point is evaluated at the four Gauss points of every element in one
+batched call (``cementitious2.response_batch``), so the global internal force
+``f = sum B^T sigma`` and the secant tangent ``K = sum B^T D B`` are assembled
+vectorised, chunk by chunk, exactly as the linear ``elements.stiffness`` does.
+Textile reinforcement is carried by discrete truss bars **embedded** in the
+solid: each bar end is tied to its host tetrahedron through the element shape
+functions (Theory of embedded reinforcement), so the bars need no matching
+nodes.  ATENA assembles the structural matrix from the secant operator during
+localisation for robustness; the same is done here.
+"""
+from __future__ import annotations
+
+import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+
+from . import elements as el
+from .cementitious2 import Cementitious2, response_batch, response_crack
+
+
+# ------------------------------------------------- quadrature rules on the tet
+def _keast14():
+    """The 14-point rule of degree 5 (Keast 1986, Walkington 2000): points in the
+    parent coordinates (zeta_1, zeta_2, zeta_3) and weights summing to one.  Its
+    points nearest a face sit at 4.6 % of the height, against 13.8 % for the
+    four-point rule, which is what resolves the bending stress gradient and the
+    growing crack through a plate one element thick."""
+    a, b, w1 = 0.0673422422100983, 0.3108859192633005, 0.1126879257180162
+    c, d, w2 = 0.7217942490673264, 0.0927352503108912, 0.0734930431163619
+    e, f, w3 = 0.4544962958743506, 0.0455037041256494, 0.0425460207770812
+    pts, wts = [], []
+    for bary, w in (((a, b, b, b), w1), ((c, d, d, d), w2)):
+        for k in range(4):
+            L = list(bary[1:]); L.insert(k, bary[0]); pts.append(L[1:]); wts.append(w)
+    import itertools
+    for idx in itertools.combinations(range(4), 2):
+        L = [f] * 4; L[idx[0]] = e; L[idx[1]] = e; pts.append(L[1:]); wts.append(w3)
+    return np.array(pts), np.array(wts)
+
+
+GP14, W14 = _keast14()
+RULES = {4: (el.GP, np.full(4, 0.25)), 14: (GP14, W14)}
+
+
+# --------------------------------------------------------------- crack band
+def element_bands(nodes, tets):
+    """Characteristic crack/crush band per element: the cube root of the
+    tetra volume, a size-objective length for the softening laws."""
+    _, _, V = el.jacobians(np.asarray(nodes, float), np.asarray(tets))
+    return np.cbrt(np.abs(V) * 6.0)                 # ~ representative edge length
+
+
+# ----------------------------------------------- continuum force and tangent
+def _gp_B(nodes, tets, ngp=4):
+    """Pre-compute the B matrices of the ``ngp``-point rule and the volumes."""
+    _, Jinv, V = el.jacobians(nodes, tets)
+    pts, wts = RULES[ngp]
+    B = [el.B_matrices(el.tet10_dN(xi), Jinv) for xi in pts]   # ngp x (T,6,30)
+    return B, V, wts
+
+
+def internal_and_tangent(nodes, tets, u, mat, Lt, B=None, V=None, want_K=True, state=None, freeze=False, W=None, tangent="secant"):
+    """Return (f_int (3N,), K (CSR) or None, sig_gp (T,4,6)) and, when a
+    ``state`` dict {kt (T,4), kc (T,4)} is given, the trial state as a fourth
+    value.  ``u`` global displacement (3N,)."""
+    nodes = np.asarray(nodes, float); tets = np.asarray(tets)
+    if B is None:
+        B, V, W = _gp_B(nodes, tets)
+    if W is None:
+        W = np.full(len(B), 1.0 / len(B))
+    ngp = len(B)
+    T = len(tets); n = 3 * len(nodes)
+    dofs = el.element_dofs(tets)
+    ue = u[dofs]                                    # (T,30)
+    Xe = nodes[tets[:, :4]] if getattr(mat, "band", "projected") == "projected" else None   # corners: the projected element size (ATENA Fig. 2-20)
+    f = np.zeros(n)
+    sig_gp = np.zeros((T, ngp, 6))
+    Ke = np.zeros((T, 30, 30)) if want_K else None
+    Lt = np.broadcast_to(np.asarray(Lt, float), (T,))
+    new_state = None if state is None else dict(kt=np.empty((T, ngp, 3)), kc=np.empty((T, ngp, 3)),
+                                                  frame=np.empty((T, ngp, 3, 3)), has=np.empty((T, ngp), bool))
+    for g in range(ngp):
+        Bg = B[g]                                   # (T,6,30)
+        eps = np.einsum("tij,tj->ti", Bg, ue)       # (T,6)
+        if state is None:
+            sig, D = response_batch(eps, mat, Lt, Lt)
+        else:
+            sig, D, ktn, kcn, frn, hsn = response_crack(eps, mat, Lt, Lt, state["frame"][:, g], state["has"][:, g],
+                                                        state["kt"][:, g], state["kc"][:, g], freeze=freeze,
+                                                        ft=getattr(mat, "ft_elem", None), Xe=Xe)
+            new_state["kt"][:, g] = ktn; new_state["kc"][:, g] = kcn; new_state["frame"][:, g] = frn; new_state["has"][:, g] = hsn
+            if want_K and tangent == "fd" and not freeze:
+                # consistent tangent by finite differences of the implicit stress update (non-symmetric; it
+                # carries the negative slope of the softening, which the secant does not), clipped to the
+                # elastic magnitude across the thresholds of the law
+                h = 1e-6
+                D = np.empty((T, 6, 6))
+                for j in range(6):
+                    e2 = eps.copy(); e2[:, j] += h
+                    s2 = response_crack(e2, mat, Lt, Lt, state["frame"][:, g], state["has"][:, g], state["kt"][:, g], state["kc"][:, g],
+                                        freeze=False, ft=getattr(mat, "ft_elem", None), Xe=Xe)[0]
+                    D[:, :, j] = (s2 - sig) / h
+                dmax = mat.E * (1 - mat.nu) / ((1 + mat.nu) * (1 - 2 * mat.nu))
+                D = np.clip(D, -dmax, dmax)
+        sig_gp[:, g, :] = sig
+        w = V * W[g]
+        f_e = (w[:, None]) * np.einsum("tij,ti->tj", Bg, sig)       # (T,30)
+        np.add.at(f, dofs.ravel(), f_e.ravel())
+        if want_K:
+            Ke += (w[:, None, None]) * np.einsum("tki,tkl,tlj->tij", Bg, D, Bg)
+    K = None
+    if want_K:
+        rows = np.repeat(dofs, 30, axis=1).ravel()
+        cols = np.tile(dofs, (1, 30)).ravel()
+        K = sp.coo_matrix((Ke.ravel(), (rows, cols)), shape=(n, n)).tocsr()
+    if state is None:
+        return f, K, sig_gp
+    return f, K, sig_gp, new_state
+
+
+# ----------------------------------------------------- embedded reinforcement
+class Reinforcement:
+    """Rovings embedded in the tet mesh as truss pieces.  ``bars`` is a list of
+    (p0, p1, area, kind); every segment is cut into pieces no longer than ``step``
+    [mm], each piece tied to the ten nodes of its host tetrahedron by the
+    element's shape functions at its two ends, as ATENA ties an embedded bar
+    node to its master element (``tie="linear"``: the four corners by the
+    barycentric weights; a single chord between two far ends would leave the
+    elements in between unreinforced).  The uniaxial law is the
+    ATENA CCReinforcement one with COMPRESSION 0: tension-only, linear up to the
+    yield strain, a plateau after.  All pieces are handled as arrays: the axial
+    strain is ``S . t . u`` over the tied nodes of both ends with the signed weights
+    ``S`` (-w at end 0, +w at end 1), the force scatters with the same weights,
+    and the tangent is ``k S_a S_b t_i t_j`` with ``k = A dsigma/de / L`` of the
+    current state (``elastic=True`` gives the full elastic truss for the initial
+    stiffness)."""
+
+    def __init__(self, nodes, tets, bars, E_r, f_y, eps_y, step=10.0, eps_u=None, residual=0.01, tp=None, implicit_rupture=True, tie="quadratic"):
+        """``eps_u``: rupture strain (default just past ``eps_y``: the ATENA
+        CCReinforcement law of the deck drops to 1 % right after f_ru, and the
+        identified f_ru of the coupons is the rupture stress); a piece whose strain
+        exceeded it at a committed step is broken for good (``residual`` x E_r e).
+        ``tie``: "quadratic" ties each piece end to the ten nodes of its host
+        tetrahedron with the element's shape functions (ATENA's embedding, the
+        default), "linear" to the four corners with the barycentric weights."""
+        self.E_r, self.f_y, self.eps_y = E_r, f_y, eps_y
+        self.tie = tie; nn = 10 if tie == "quadratic" else 4
+        self.eps_u = eps_y * 1.01 if eps_u is None else eps_u
+        # ATENA's multilinear law is a function of the total strain, evaluated at every iterate: a piece past
+        # eps_u carries the residual within the step (the rupture cascades within the step); with
+        # implicit_rupture=False the drop waits for the commit (one generation of ruptures per step)
+        self.implicit_rupture = implicit_rupture
+        self.residual = residual
+        #: bond tau_b p [N/mm] of the band chord (None = perfect bond): across a crack the
+        #: roving strain spreads over the transfer length, so the roving stress at the crack
+        #: grows with the square root of the opening w = e L_p (rigid-plastic bond, the
+        #: tension chord of the identification): eps_max = min(e, sqrt(tp L_p e / (E_r A_r)))
+        self.tp = tp
+        nodes = np.asarray(nodes, float); tets = np.asarray(tets)
+        self.n = 3 * len(nodes)
+        T_, L_, A_, S_, D_ = [], [], [], [], []
+        for p0, p1, area, kind in bars:
+            p0 = np.asarray(p0, float); p1 = np.asarray(p1, float)
+            d = p1 - p0; L = np.linalg.norm(d)
+            if L < 1e-9:
+                continue
+            npc = max(1, int(np.ceil(L / step)))
+            pts = [p0 + d * k / npc for k in range(npc + 1)]
+            hosts = [_host(nodes, tets, q, quadratic=(nn == 10)) for q in pts]
+            for k in range(npc):
+                (d0, w0), (d1, w1) = hosts[k], hosts[k + 1]
+                T_.append(d / L); L_.append(L / npc); A_.append(float(area))
+                S_.append(np.concatenate([-w0, w1])); D_.append(np.concatenate([d0, d1]))
+        P = len(L_)
+        self.t = np.array(T_, float).reshape(P, 3); self.L = np.array(L_, float); self.A = np.array(A_, float)
+        self.S = np.array(S_, float).reshape(P, 2 * nn); self.D = np.array(D_, int).reshape(P, 2 * nn)
+        self.n_pieces = P
+        self.bar = [None] * P                                  # len(reinf.bar) = number of pieces
+        m = 6 * nn                                             # dofs tied by one piece: 24 (corners) or 60 (all ten nodes)
+        dof = (self.D[:, :, None] + np.arange(3)[None, None, :]).reshape(P, m)   # dof of (tied node a, component i)
+        self.fi = dof
+        self.fw = (self.S[:, :, None] * self.t[:, None, :]).reshape(P, m)          # S_a t_i
+        self.kr = np.repeat(dof[:, :, None], m, axis=2).reshape(P, m * m).astype(np.int32)
+        self.kc = np.repeat(dof[:, None, :], m, axis=1).reshape(P, m * m).astype(np.int32)
+        self.kg = (self.fw[:, :, None] * self.fw[:, None, :]).reshape(P, m * m)    # S_a S_b t_i t_j
+        self.broken = np.zeros(P, bool)                        # committed rupture state
+
+    def strain(self, u):
+        return (u[self.fi] * self.fw).sum(1) / self.L
+
+    def eps_max(self, e):
+        """Roving strain at the crack for the piece strain ``e``: e itself in perfect
+        bond, the band-chord value with the bond ``tp``."""
+        e = np.clip(e, 0.0, None)
+        if self.tp is None:
+            return e
+        with np.errstate(invalid="ignore"):
+            chord = np.sqrt(self.tp * self.L * e / (self.E_r * self.A))
+        return np.minimum(e, np.nan_to_num(chord))
+
+    def gone(self, em):
+        return (self.broken | (em > self.eps_u)) if self.implicit_rupture else self.broken
+
+    def sigma(self, e):
+        # ATENA's multilinear function of the deck ends at (eps_u, 0.01 f_y) and is constant beyond; a
+        # ruptured piece carries that plateau and unloads from it with E_r (the residual used to grow with
+        # the strain, 0.01 E_r e, which at the opening of a hinge crack was a sizeable share of f_y)
+        em = self.eps_max(e)
+        s = np.clip(self.E_r * em, 0.0, self.f_y)
+        s_res = np.clip(self.residual * self.f_y + self.E_r * (em - self.eps_u), 0.0, self.residual * self.f_y)
+        return np.where(self.gone(em), s_res, s)
+
+    def dsigma(self, e):
+        em = self.eps_max(e)
+        if self.tp is None:
+            d = np.where((e > 0.0) & (em < self.eps_y), self.E_r, 1e-3 * self.E_r)
+        else:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                dch = 0.5 * np.sqrt(self.tp * self.L / (self.E_r * self.A * np.maximum(e, 1e-12)))   # d eps_max / d e on the chord
+            d = np.where((e > 0.0) & (em < self.eps_y), self.E_r * np.where(em < e, dch, 1.0), 1e-3 * self.E_r)
+        on_plateau = em >= self.eps_u
+        d_res = np.where(on_plateau | (em <= self.eps_u - self.residual * self.f_y / self.E_r), 1e-3 * self.E_r, self.E_r)
+        return np.where(self.gone(em), d_res, d)
+
+    def commit(self, u):
+        """Rupture of the pieces whose roving strain exceeds eps_u at a converged step (irreversible)."""
+        if self.n_pieces:
+            self.broken |= self.eps_max(self.strain(u)) > self.eps_u
+        return int(self.broken.sum())
+
+    def add(self, u, f, *args, **kw):
+        """Add the axial forces of all pieces to the internal force ``f``."""
+        if self.n_pieces == 0:
+            return
+        Pax = self.A * self.sigma(self.strain(u))
+        np.add.at(f, self.fi.ravel(), (Pax[:, None] * self.fw).ravel())
+
+    def tangent(self, u, elastic=False):
+        """CSR tangent of the rovings at ``u`` (the full elastic truss if ``elastic``)."""
+        if self.n_pieces == 0:
+            return sp.csr_matrix((self.n, self.n))
+        k = self.A * (self.E_r if elastic else self.dsigma(self.strain(u))) / self.L
+        vals = (k[:, None] * self.kg).ravel()
+        return sp.coo_matrix((vals, (self.kr.ravel(), self.kc.ravel())), shape=(self.n, self.n)).tocsr()
+
+
+def _host(nodes, tets, p, quadratic=True):
+    """The tetrahedron containing ``p``: (start dofs of its tied nodes, their
+    weights).  ``quadratic`` ties the point to the ten nodes of the host with the
+    element's own shape functions N_i(zeta), as ATENA links an embedded bar node
+    to its master element (Theory 10.2.3, u = sum h_i U_i over the element's
+    interpolation); ``quadratic=False`` ties it to the four corners with the
+    barycentric weights only, which leaves the mid-edge modes of the element
+    unreinforced.  A roving point marginally outside the solid (on a face) takes
+    the nearest tet with clipped, renormalised weights."""
+    tets = np.asarray(tets); p = np.asarray(p, float)
+    X = nodes[tets[:, :4]]                          # (T,4,3)
+    bc = _bary(X, p)
+    idx = np.flatnonzero(np.all(bc >= -1e-6, axis=1))
+    t = int(idx[0]) if len(idx) else int(np.argmin(np.linalg.norm(X.mean(1) - p, axis=1)))
+    w = np.clip(bc[t], 0.0, None)
+    w = w / w.sum() if w.sum() > 0 else np.full(4, 0.25)
+    if quadratic:
+        return 3 * tets[t, :10], el.tet10_N(w[1:])
+    return 3 * tets[t, :4], w
+
+
+def _bary(X, p):
+    """Barycentric coordinates of ``p`` in every tet of ``X`` (T,4,3) -> (T,4)."""
+    M = np.stack([X[:, 1] - X[:, 0], X[:, 2] - X[:, 0], X[:, 3] - X[:, 0]], axis=2)   # (T,3,3)
+    r = (p - X[:, 0])[:, :, None]                                                     # (T,3,1)
+    try:
+        sol = np.linalg.solve(M, r)[:, :, 0]
+    except np.linalg.LinAlgError:
+        sol = np.full((len(X), 3), -1.0)
+    sol = np.where(np.isfinite(sol), sol, -1.0)
+    return np.column_stack([1 - sol.sum(1), sol])
+
+
+def _interp(u, start_dofs, N):
+    g = np.zeros(3)
+    for a, s in enumerate(start_dofs):
+        g += N[a] * u[s:s + 3]
+    return g
+
+
+def _spread(f, start_dofs, N, vec3):
+    for a, s in enumerate(start_dofs):
+        f[s:s + 3] += N[a] * vec3
+
+
+def implex_extrapolate(state, state_prev):
+    """IMPLEX (Oliver et al. 2008): the damage history frozen for the coming step,
+    extrapolated from the last two committed states (monotone: never less than
+    the committed value)."""
+    kt = np.maximum(state["kt"], 2.0 * state["kt"] - state_prev["kt"])
+    kc = np.minimum(state["kc"], 2.0 * state["kc"] - state_prev["kc"])
+    return dict(kt=kt, kc=kc, frame=state["frame"], has=state["has"])
+
+
+def new_state(T, ngp=4):
+    """Fresh history: no cracks, no crack frames yet (rotating until the first crack)."""
+    return dict(kt=np.zeros((T, ngp, 3)), kc=np.zeros((T, ngp, 3)),
+                frame=np.broadcast_to(np.eye(3), (T, ngp, 3, 3)).copy(), has=np.zeros((T, ngp), bool))
+
+
+def line_search(resid, u, du, free, rf, eta_min=0.1, eta_max=1.0, limit=0.8, n_it=3):
+    """ATENA's line search (Crisfield 1983, Theory Sec. 4.5): the step length eta
+    that minimises the work of the out-of-balance forces on the correction,
+    s(eta) = du . r(u + eta du); eta from the secant of the last two (eta, s)
+    pairs (Eq. 4.50), clipped to [eta_min, eta_max], accepted as soon as
+    |s(eta)| <= limit |s(0)| (the unbalanced-energy limit), at most ``n_it``
+    corrections after the trial eta = 1.  Returns (eta, free residual at eta)."""
+    s0 = float(du @ rf)
+    pts = [(0.0, s0)]
+    eta, best = 1.0, (1.0, np.inf, None)
+    for _ in range(n_it + 1):
+        ut = u.copy(); ut[free] += eta * du
+        rt = resid(ut)
+        sv = float(du @ rt)
+        if abs(sv) < best[1]:
+            best = (eta, abs(sv), rt)
+        if abs(sv) <= limit * abs(s0):
+            break
+        pts.append((eta, sv))
+        (e1, s1), (e2, s2) = pts[-2], pts[-1]
+        eta_new = e2 - s2 * (e2 - e1) / (s2 - s1) if s2 != s1 else eta_max
+        eta = float(np.clip(eta_new, eta_min, eta_max))
+        if any(abs(eta - e) < 1e-9 for e, _ in pts):
+            break
+    return best[0], best[2]
+
+
+# --------------------------------------------------------------- the solve
+def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
+          n_steps=20, max_iter=40, tol=1e-3, reaction_dofs=None, update_tangent=False,
+          monitor_dof=None, relax=1.0, schedule=None, ngp=4, implicit=False, log=print, trace=None, on_step=None, ls="crisfield", tangent="secant"):
+    """Incremental nonlinear solve.
+
+    ``implicit``     : True = ATENA's scheme (the WCCM_010 deck): the crack history
+                       evaluated at the current iterate inside every iteration
+                       (irreversible with respect to the last committed step), so
+                       a crack forms within the step at the load that opens it;
+                       the structural matrix is the secant of the current state
+                       (Theory Sec. 2.2.9, "on the structural level secant matrix
+                       is used"), updated each iteration (FULL_NR) or each step
+                       (update_tangent="step"), the predictor uses the secant of
+                       the committed state (TANGENT_PREDICTOR), the correction is
+                       scaled by Crisfield's line search (eta in [0.1, 1],
+                       unbalanced-energy limit 0.8, 3 iterations) and a step that
+                       does not converge keeps its best iterate
+                       (USE_BEST_ITERATION_FOR_CRITERION).  False = IMPLEX, the
+                       history frozen at its extrapolation for the whole step (the
+                       step is linear in the strain, the damage lags one step).
+
+    ``fixed``        : dict dof->0 displacement (fully fixed dofs).
+    ``prescribed``   : dict dof->final value, ramped linearly over ``n_steps``.
+    ``fext``         : external force vector (3N,), ramped over the steps (0 if None).
+    ``reinf``        : :class:`Reinforcement` or None.
+    ``reaction_dofs``: dofs whose reaction sum is recorded each step.
+    Returns dict with the step history (load factor, reaction, max displacement
+    of the prescribed set) and the final state (u, stresses)."""
+    nodes = np.asarray(nodes, float); tets = np.asarray(tets)
+    n = 3 * len(nodes)
+    B, V, W = _gp_B(nodes, tets, ngp)
+    Lt = element_bands(nodes, tets)
+    prescribed = prescribed or {}
+    fext = np.zeros(n) if fext is None else np.asarray(fext, float)
+    pres_dofs = np.array(sorted(prescribed), dtype=int)
+    pres_val = np.array([prescribed[d] for d in pres_dofs]) if len(pres_dofs) else np.zeros(0)
+    fix_dofs = np.array(sorted(fixed), dtype=int)
+    con_dofs = np.concatenate([fix_dofs, pres_dofs]).astype(int) if len(pres_dofs) else fix_dofs
+    free = np.setdiff1d(np.arange(n), con_dofs)
+    u = np.zeros(n)
+    state = new_state(len(tets), ngp)              # committed history
+    state_prev = dict(kt=state["kt"].copy(), kc=state["kc"].copy(), frame=state["frame"], has=state["has"])
+    sfz = state                                      # frozen (IMPLEX) state of the current step
+    hist = dict(lam=[], reaction=[], disp=[], iters=[], resid=[])
+    reaction_dofs = np.asarray(reaction_dofs if reaction_dofs is not None else pres_dofs, int)
+
+    # Initial-stiffness (modified Newton): factorise the ELASTIC tangent once and
+    # reuse it for every iteration and step. For softening materials this is the
+    # robust choice -- the elastic operator overestimates the secant, so the
+    # fixed-point iteration u <- u + Kel^{-1}(fext - fint) is a contraction and
+    # converges monotonically, at the cost of more (cheap) iterations.
+    _, Kel, _ = internal_and_tangent(nodes, tets, np.zeros(n), mat, Lt, B, V, W=W, want_K=True)
+    Kr = None
+    if reinf is not None:
+        Kr = reinf.tangent(np.zeros(n), elastic=True)    # full elastic truss stiffness in the initial matrix
+        Kel = Kel + Kr
+    Kff = Kel[free][:, free].tocsc()
+    lu = spla.splu(Kff)
+    Kreg = 1e-5 * Kel                                   # keeps the secant tangent SPD when cracked
+
+    lam_prev = 0.0
+    lus, Ks = None, None                 # per-step secant operator (update_tangent == "step")
+    lams = np.asarray(schedule, float) if schedule is not None else np.arange(1, n_steps + 1) / n_steps
+    n_steps = len(lams)
+    for s, lam in enumerate(lams, 1):
+        sfz = state if implicit else implex_extrapolate(state, state_prev)
+        frz = not implicit
+        if update_tangent == "step" or implicit:
+            # Secant stiffness of the last converged state, factorised once per
+            # step: the tangent predictor of the step and, with
+            # update_tangent == "step", the operator of all its iterations (a
+            # stiffer operator than the current secant as damage grows within the
+            # step, hence a stable modified-Newton, and no refactorisation per
+            # iteration).
+            _, Ks, _, _ = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=True, state=sfz, freeze=frz, tangent=tangent)
+            Ks = Ks + Kreg
+            if reinf is not None:
+                Ks = Ks + reinf.tangent(u)
+            lus = spla.splu(Ks[free][:, free].tocsc())
+        solve_f = lus.solve if lus is not None else lu.solve
+        Kpred = Ks if Ks is not None else Kel
+        # Linear predictor: move the prescribed dofs by their increment and let the
+        # free dofs follow through the initial stiffness, du_f = -K_ff^{-1} K_fp du_p
+        # (+ K_ff^{-1} dfext).  Imposing the increment on the prescribed dofs alone
+        # distorts their neighbouring elements violently, cracks them spuriously and
+        # leaves the secant tangent nowhere to start from.
+        dup = np.zeros(n)
+        if len(pres_dofs):
+            dup[pres_dofs] = (lam - lam_prev) * pres_val
+        u[free] += solve_f(((lam - lam_prev) * fext - Kpred @ dup)[free])
+        u[pres_dofs] = lam * pres_val               # impose the ramped displacement
+        lam_prev = lam
+
+        def resid(ut):
+            ft_, _, _, _ = internal_and_tangent(nodes, tets, ut, mat, Lt, B, V, W=W, want_K=False, state=sfz, freeze=frz)
+            if reinf is not None:
+                reinf.add(ut, ft_)
+            return (lam * fext - ft_)[free]
+
+        best = (np.inf, None, 1.0)                  # (residual, iterate, reference) of the best iteration of the step
+        last_rel = 1.0
+        for it in range(max_iter):
+            want = (update_tangent is True) and it > 0
+            tg = tangent
+            if tangent == "hybrid":                  # secant far from equilibrium, consistent tangent once close
+                tg = "fd" if (hist["resid"] and False) or (it > 0 and last_rel < 0.2) else "secant"
+            f_int, Kt, _, _ = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=want, state=sfz, freeze=frz, tangent=tg)
+            if reinf is not None:
+                reinf.add(u, f_int)
+            rf = (lam * fext - f_int)[free]
+            rn = np.linalg.norm(rf)
+            # reference = total internal force (dominated by the support/load
+            # reactions at the constrained dofs) + any external load
+            ref = np.linalg.norm(f_int) + np.linalg.norm(lam * fext) + 1e-6
+            last_rel = rn / ref
+            if rn < best[0]:
+                best = (rn, u.copy(), ref)
+            if trace is not None:
+                _, _, _, st_ = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=False, state=sfz, freeze=frz)
+                trace(dict(step=s, it=it, rel=rn / ref, cracked=int((st_["kt"][..., 2] > 0).sum()), kt_max=float(st_["kt"].max()),
+                           alpha=hist.get("_alpha", None)))
+            if rn <= tol * ref and it > 0:
+                break
+            if want and Kt is not None:                 # full modified-Newton: secant tangent this iter
+                Kt = Kt + Kreg                          # small elastic regularisation (keeps SPD)
+                if reinf is not None:
+                    Kt = Kt + reinf.tangent(u)          # state-consistent roving tangent (tension-only, yield)
+                du = spla.spsolve(Kt[free][:, free].tocsc(), rf)
+            else:
+                # initial-stiffness step, under-relaxed: with the elastic matrix the
+                # fixed-point map u <- u + K_el^{-1} r has Jacobian I - K_el^{-1} K_tan,
+                # which exceeds 1 on a softening branch (K_tan < 0); a factor
+                # relax <= 1/(1 + |K_tan|/K_el) keeps it a contraction
+                du = relax * solve_f(rf)
+            if not np.all(np.isfinite(du)):
+                break
+            # step cap: no nodal move beyond a few times the increment of the
+            # imposed displacement (a near-singular cracked band would otherwise
+            # throw the iterate far out)
+            dstep = (abs(pres_val).max() / n_steps) if len(pres_val) else 1.0
+            dn = np.linalg.norm(du, np.inf)
+            if dn > 10.0 * dstep:                      # a loose safety net only: ATENA's collapse step moves the monitor by twice the increment
+                du *= 10.0 * dstep / dn
+            if implicit and ls == "crisfield":
+                # ATENA's line search on the work of the out-of-balance forces
+                alpha, _ = line_search(resid, u, du, free, rf)
+            else:
+                # backtracking line search: shrink the step if it does not reduce
+                # the free-dof residual (stabilises the softening iterations)
+                alpha = 1.0
+                for _ in range(6):
+                    ut = u.copy(); ut[free] += alpha * du
+                    if np.linalg.norm(resid(ut)) < rn or alpha < 0.1:
+                        break
+                    alpha *= 0.5
+            u[free] += alpha * du
+            hist["_alpha"] = float(alpha)
+        else:
+            # the step did not converge: ATENA keeps the best iteration of the step
+            if implicit and best[1] is not None:
+                u, rn, ref = best[1], best[0], best[2]
+        state_prev = state
+        if reinf is not None:
+            reinf.commit(u)
+        f_int, _, sig_gp, state = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=False, state=state)   # implicit commit
+        if reinf is not None:
+            reinf.add(u, f_int)
+        R = float(f_int[reaction_dofs].sum())
+        d = float(np.abs(u[reaction_dofs]).max()) if len(reaction_dofs) else 0.0
+        hist["lam"].append(lam); hist["reaction"].append(R); hist["disp"].append(d)
+        hist["iters"].append(it + 1); hist["resid"].append(float(rn / ref))
+        hist.setdefault("w_mon", []).append(float(u[monitor_dof]) if monitor_dof is not None else d)
+        nb = int(reinf.broken.sum()) if reinf is not None else 0
+        hist.setdefault("broken", []).append(nb)
+        log(f"  step {s:2d}/{n_steps}  lam={lam:.3f}  disp={d:.3f} mm  reaction={R:.4g}  iters={it+1}  rel.res={rn/ref:.1e}  broken={nb}")
+        if on_step is not None:
+            on_step(s, u, state, reinf)                 # snapshot hook (crack and rupture maps per step)
+    f_int, _, sig_gp, state = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=False, state=state)
+    hist.pop("_alpha", None)
+    return dict(u=u, hist=hist, sig_gp=sig_gp, Lt=Lt, nodes=nodes, tets=tets, free=free, state=state)
+
+
+def solve_indirect(nodes, tets, mat, fixed, load_nodes, control, targets, reinf=None,
+                   max_iter=30, tol=2e-2, cap=2.0, update_every=1, ngp=4, implicit=False, log=print):
+    """Indirect displacement control (de Borst 1987), ATENA's ARC-LENGTH deck
+    for a snap-back; ``implicit`` as in :func:`solve` (the crack history at the
+    current iterate, Crisfield's line search, the best iterate of a step that
+    does not converge).  The load is a unit
+    downward force spread over ``load_nodes`` scaled by the unknown factor
+    ``lam`` (so ``lam`` is the total force in N); the control is the scalar
+    ``c . u`` with ``control`` the (3N,) vector ``c`` (here the mean slide of the
+    right support line, the elongation of the underside over the span), driven
+    to each value of ``targets`` in turn.  The response to the unit load and to
+    the residual are solved with the per-step secant stiffness of the last
+    converged state; the load factor follows from the constraint.  This follows
+    the snap-back at a crack, where the deflection of the loaded line does not
+    grow monotonically.  hist: F (N), disp (mean deflection of the load nodes,
+    mm), control, iters, resid (+ aliases reaction, disp)."""
+    nodes = np.asarray(nodes, float); tets = np.asarray(tets)
+    n = 3 * len(nodes); T = len(tets)
+    B, V, W = _gp_B(nodes, tets, ngp); Lt = element_bands(nodes, tets)
+    fix_dofs = np.array(sorted(fixed), dtype=int)
+    free = np.setdiff1d(np.arange(n), fix_dofs)
+    load_nodes = np.asarray(load_nodes, int)
+    fref = np.zeros(n); fref[3 * load_nodes + 2] = -1.0 / len(load_nodes)
+    c = np.asarray(control, float)
+    u = np.zeros(n); lam = 0.0
+    state = new_state(T, ngp)
+    _, Kel, _ = internal_and_tangent(nodes, tets, np.zeros(n), mat, Lt, B, V, W=W, want_K=True)
+    if reinf is not None:
+        Kel = Kel + reinf.tangent(np.zeros(n), elastic=True)
+    Kreg = 1e-5 * Kel
+    hist = dict(F=[], disp=[], control=[], iters=[], resid=[], reaction=[])
+
+    state_prev = dict(kt=state["kt"].copy(), kc=state["kc"].copy(), frame=state["frame"], has=state["has"])
+    sfz = [state]                                   # the frozen (extrapolated) state of the current step
+
+    frz = not implicit
+
+    def resid(uu, ll):
+        f, _, _, _ = internal_and_tangent(nodes, tets, uu, mat, Lt, B, V, W=W, want_K=False, state=sfz[0], freeze=frz)
+        if reinf is not None:
+            reinf.add(uu, f)
+        return ll * fref - f, f
+
+    for s, tgt in enumerate(targets, 1):
+        sfz[0] = state if implicit else implex_extrapolate(state, state_prev)
+        _, Ks, _, _ = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=True, state=sfz[0], freeze=frz)
+        Ks = Ks + Kreg
+        if reinf is not None:
+            Ks = Ks + reinf.tangent(u)
+        lus = spla.splu(Ks[free][:, free].tocsc())
+        duf = np.zeros(n); duf[free] = lus.solve(fref[free])            # response to the unit load
+        dlam = (tgt - c @ u) / (c @ duf)                                  # predictor on the constraint
+        u = u + dlam * duf; lam += dlam
+        rn = ref = 1.0
+        best = (np.inf, None, None, 1.0)
+        for it in range(max_iter):
+            r, f_int = resid(u, lam)
+            rn = np.linalg.norm(r[free]); ref = np.linalg.norm(f_int) + abs(lam) * np.linalg.norm(fref) + 1e-6
+            if rn < best[0]:
+                best = (rn, u.copy(), lam, ref)
+            if rn <= tol * ref and it > 0:
+                break
+            if update_every and it > 0 and it % update_every == 0:
+                # re-form the secant at the current iterate (damage of the trial history):
+                # the per-step operator goes stale as soon as a row cracks within the step
+                _, Ks, _, _ = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=True, state=sfz[0], freeze=frz)
+                Ks = Ks + Kreg
+                if reinf is not None:
+                    Ks = Ks + reinf.tangent(u)
+                lus = spla.splu(Ks[free][:, free].tocsc())
+                duf = np.zeros(n); duf[free] = lus.solve(fref[free])
+            dur = np.zeros(n); dur[free] = lus.solve(r[free])
+            dlam = (tgt - c @ (u + dur)) / (c @ duf)
+            du = dur + dlam * duf
+            if not np.all(np.isfinite(du)):
+                break
+            dn = np.linalg.norm(du, np.inf)
+            if dn > cap:
+                du *= cap / dn; dlam *= cap / dn
+            if implicit:
+                lam0 = lam
+                duf_ = du[free]
+                alpha, _ = line_search(lambda ut: resid(ut, lam0 + dlam * ((ut[free] - u[free]) @ duf_) / max(duf_ @ duf_, 1e-30))[0][free],
+                                       u, duf_, free, r[free])
+            else:
+                alpha = 1.0
+                for _ in range(6):
+                    rt, _ = resid(u + alpha * du, lam + alpha * dlam)
+                    if np.linalg.norm(rt[free]) < rn or alpha < 0.1:
+                        break
+                    alpha *= 0.5
+            u = u + alpha * du; lam += alpha * dlam
+        else:
+            if implicit and best[1] is not None:            # ATENA: the best iteration of a step that did not converge
+                u, lam, rn, ref = best[1], best[2], best[0], best[3]
+        state_prev = state
+        if reinf is not None:
+            reinf.commit(u)
+        f_int, _, sig_gp, state = internal_and_tangent(nodes, tets, u, mat, Lt, B, V, W=W, want_K=False, state=state)  # implicit commit
+        d = float(-u[3 * load_nodes + 2].mean())
+        hist["F"].append(float(lam)); hist["reaction"].append(float(lam)); hist["disp"].append(d)
+        hist["control"].append(float(c @ u)); hist["iters"].append(it + 1); hist["resid"].append(float(rn / ref))
+        nb = int(reinf.broken.sum()) if reinf is not None else 0
+        hist.setdefault("broken", []).append(nb)
+        log(f"  step {s:3d}/{len(targets)}  opening={c @ u:.3f} mm  deflection={d:.3f} mm  F={lam:.1f} N  iters={it+1}  rel.res={rn/ref:.1e}  broken={nb}")
+    return dict(u=u, hist=hist, state=state, nodes=nodes, tets=tets, free=free)

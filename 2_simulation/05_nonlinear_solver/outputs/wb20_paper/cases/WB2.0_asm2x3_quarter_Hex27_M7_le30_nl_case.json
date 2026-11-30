@@ -1,0 +1,556 @@
+{
+ "name": "WB2.0_asm2x3_quarter_Hex27_M7_le30",
+ "element": "HEX27",
+ "n_gauss": 3,
+ "mesh_size": 30.0,
+ "self_weight": true,
+ "material": {
+  "E_c": 33500.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.99,
+  "f_c": 89.5,
+  "G_F": 0.95,
+  "E_r": 105000.0,
+  "f_ru": 1506.8,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 1,
+  "include": true
+ },
+ "title": "WB2.0 \u00b7 2 x 3 TMSEB assembly, quarter (M7, Hex27)",
+ "note": "bolted (beam bolts, 5 kN), frictionless interface; supports and load: see outputs/wb20_paper/make_cases.py",
+ "paper": "05_JP_Modeling (M7, Hex27, l_e 30; user 27 Nov 2026)",
+ "kind": "TMSEB",
+ "parameters": {
+  "a": 120.0,
+  "b": 330.0,
+  "c": 79.98147467644336,
+  "e_x": 40.0,
+  "e_y": 20.0,
+  "gamma": 0.524,
+  "h": 15.0,
+  "bolt_config": [
+   [
+    23,
+    13,
+    -1,
+    36.0,
+    67.146,
+    14.0
+   ],
+   [
+    31,
+    3,
+    1,
+    36.0,
+    10.85,
+    31.007
+   ]
+  ],
+  "e_b": 36.0,
+  "d_b": 10.0
+ },
+ "assembly": [
+  [
+   0,
+   1,
+   1,
+   "E"
+  ],
+  [
+   0,
+   2,
+   2,
+   "E"
+  ],
+  [
+   0,
+   3,
+   3,
+   "E"
+  ],
+  [
+   0,
+   4,
+   4,
+   "E"
+  ],
+  [
+   1,
+   5,
+   2,
+   "E"
+  ],
+  [
+   5,
+   6,
+   1,
+   "E"
+  ],
+  [
+   5,
+   7,
+   2,
+   "E"
+  ],
+  [
+   6,
+   8,
+   1,
+   "Q_ll"
+  ],
+  [
+   7,
+   9,
+   2,
+   "Q_lr"
+  ],
+  [
+   3,
+   10,
+   3,
+   "Q_ur"
+  ],
+  [
+   4,
+   11,
+   4,
+   "Q_ul"
+  ],
+  [
+   3,
+   12,
+   4,
+   "H_u"
+  ],
+  [
+   6,
+   13,
+   2,
+   "H_l"
+  ],
+  [
+   2,
+   14,
+   2,
+   "V_r"
+  ],
+  [
+   2,
+   15,
+   3,
+   "V_r"
+  ],
+  [
+   1,
+   16,
+   1,
+   "V_l"
+  ],
+  [
+   1,
+   17,
+   4,
+   "V_l"
+  ]
+ ],
+ "real": {
+  "builder": "package",
+  "instructions": [
+   [
+    0,
+    1,
+    1,
+    "E"
+   ],
+   [
+    0,
+    2,
+    2,
+    "E"
+   ],
+   [
+    0,
+    3,
+    3,
+    "E"
+   ],
+   [
+    0,
+    4,
+    4,
+    "E"
+   ],
+   [
+    1,
+    5,
+    2,
+    "E"
+   ],
+   [
+    5,
+    6,
+    1,
+    "E"
+   ],
+   [
+    5,
+    7,
+    2,
+    "E"
+   ],
+   [
+    6,
+    8,
+    1,
+    "Q_ll"
+   ],
+   [
+    7,
+    9,
+    2,
+    "Q_lr"
+   ],
+   [
+    3,
+    10,
+    3,
+    "Q_ur"
+   ],
+   [
+    4,
+    11,
+    4,
+    "Q_ul"
+   ],
+   [
+    3,
+    12,
+    4,
+    "H_u"
+   ],
+   [
+    6,
+    13,
+    2,
+    "H_l"
+   ],
+   [
+    2,
+    14,
+    2,
+    "V_r"
+   ],
+   [
+    2,
+    15,
+    3,
+    "V_r"
+   ],
+   [
+    1,
+    16,
+    1,
+    "V_l"
+   ],
+   [
+    1,
+    17,
+    4,
+    "V_l"
+   ]
+  ],
+  "quarter": true
+ },
+ "symmetry": {
+  "x": 0.0,
+  "y": 432.540833057498,
+  "factor": 4
+ },
+ "tie": "contact",
+ "bolt": {
+  "model": "beam",
+  "d_b": 10.0
+ },
+ "supports": [
+  {
+   "module": 2,
+   "facet": 63,
+   "line": [
+    [
+     266.0113,
+     1640.2745,
+     69.2499
+    ],
+    [
+     106.0113,
+     1640.2747,
+     69.2499
+    ]
+   ],
+   "directions": [
+    "z"
+   ],
+   "band": 50.0,
+   "hinge": true
+  },
+  {
+   "module": 2,
+   "facet": 93,
+   "line": [
+    [
+     426.0113,
+     1640.2747,
+     69.2499
+    ],
+    [
+     266.0113,
+     1640.2745,
+     69.2499
+    ]
+   ],
+   "directions": [
+    "z"
+   ],
+   "band": 50.0,
+   "hinge": true
+  },
+  {
+   "module": 0,
+   "facet": 14,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 15,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 16,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 17,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 18,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 47,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 48,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 49,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 19,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 20,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 51,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 52,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 14,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 15,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 74,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 75,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 4,
+   "facet": 22,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 4,
+   "facet": 23,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -240.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     42
+    ]
+   ],
+   "edges": [],
+   "lines": [],
+   "scale": "f_ct"
+  },
+  {
+   "type": "pretension",
+   "F_p": 5000.0
+  }
+ ],
+ "analysis": {
+  "law": "m7",
+  "n_steps": 173,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "LC3 coupons, final calibration (tension only, common set of both laws)",
+  "E": 33500.0,
+  "nu": 0.2,
+  "f_t": 2.99,
+  "f_c": 89.5,
+  "G_F": 0.95,
+  "E_r": 105000.0,
+  "f_ru": 1506.8,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "stop_after": 8,
+  "device": "cpu",
+  "solver": {
+   "rupture_generations": "one",
+   "bisections": 4
+  },
+  "contact": "interface",
+  "load_steps": [
+   {
+    "end": 0.041666666666666664,
+    "substeps": 20
+   },
+   {
+    "end": 1.0,
+    "substeps": 153
+   }
+  ]
+ },
+ "facts": {
+  "pieces": 6,
+  "cut": {
+   "1": "H_l",
+   "5": "V_r",
+   "13": "Q_lr"
+  },
+  "bolts": 24,
+  "pairs": 60,
+  "centre": [
+   0.0,
+   432.541
+  ],
+  "y_support": 1640.274,
+  "y_end": 1730.163,
+  "span": 2415.5,
+  "symmetry_facets": 18,
+  "support_lines": 2,
+  "load_facets": 2,
+  "load_pieces": [
+   0
+  ],
+  "w_imposed": 240.0,
+  "volume": 19491206
+ }
+}

@@ -1,0 +1,161 @@
+{
+ "name": "WB2.0_module_quarter_TET10T_M7_le25p4_secant",
+ "mesh_size": 25.4,
+ "self_weight": true,
+ "material": {
+  "E_c": 33500.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.99,
+  "f_c": 89.5,
+  "G_F": 0.95,
+  "E_r": 105000.0,
+  "f_ru": 1506.8,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 1,
+  "include": true
+ },
+ "title": "WB2.0 \u00b7 module, quarter (M7, tailored TET10)",
+ "note": "the WCCM run 000 supports (x, y, z) and load band; symmetry x = 0, y = 0; F x 4 | tailored TET10 (user, 29 Nov 2026: \"run the m7 WB2.0 module and pu with the parametrized tet\"): mesh_profile tailored, element TET10, l_e 25.4 = 2 x 12.7 (the roving spacing), one element layer, no mid-span band; the rest as WB2.0_module_quarter_Hex27_M7_le30 | the secant matrix, written out (user, 29 Nov 2026: \"run with the secant\")",
+ "paper": "05_JP_Modeling (M7, Hex27, l_e 30; user 27 Nov 2026)",
+ "kind": "TMSE",
+ "parameters": {
+  "a": 120.0,
+  "b": 330.0,
+  "c": 80.0,
+  "e_x": 40.0,
+  "e_y": 20.0,
+  "gamma": 0.524,
+  "h": 15.0
+ },
+ "assembly": [],
+ "module_quarter": true,
+ "symmetry": {
+  "x": 0.0,
+  "y": 0.0,
+  "factor": 4
+ },
+ "tie": "nts",
+ "supports": [
+  {
+   "module": 0,
+   "facet": 3,
+   "line": [
+    [
+     0.0,
+     342.65200126375555,
+     69.24989411185717
+    ],
+    [
+     160.0,
+     342.652206063516,
+     69.2499380674554
+    ]
+   ],
+   "directions": [
+    "z"
+   ],
+   "band": 50.0,
+   "hinge": true
+  },
+  {
+   "module": 0,
+   "facet": 14,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 15,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 16,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 22,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 23,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -40.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     0,
+     9
+    ]
+   ],
+   "edges": [],
+   "lines": [],
+   "scale": "f_ct"
+  }
+ ],
+ "analysis": {
+  "law": "m7",
+  "n_steps": 80,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "LC3 coupons, final calibration (tension only, common set of both laws)",
+  "E": 33500.0,
+  "nu": 0.2,
+  "f_t": 2.99,
+  "f_c": 89.5,
+  "G_F": 0.95,
+  "E_r": 105000.0,
+  "f_ru": 1506.8,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "stop_after": 8,
+  "device": "cpu",
+  "solver": {
+   "rupture_generations": "one",
+   "bisections": 4,
+   "tangent": "secant"
+  }
+ },
+ "facts": {
+  "symmetry_facets": 5,
+  "support_lines": 1,
+  "load_facets": 1,
+  "w_imposed": 40.0
+ },
+ "mesh_profile": "tailored",
+ "element": "TET10",
+ "layers": 1
+}

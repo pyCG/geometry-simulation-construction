@@ -1,7 +1,7 @@
 name: CI
 on: [push, pull_request]
 jobs:
-  design-stages:
+  geometry:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,8 +11,26 @@ jobs:
       - name: Install stage 01 and test dependencies
         run: |
           pip install -e "1_geometry/01_differentiable_geometry[viz,dev]"
-          pip install scipy shapely trimesh pandas plotly fastapi uvicorn ipywidgets anywidget
+          pip install scipy shapely trimesh networkx pandas plotly fastapi uvicorn ipywidgets anywidget
       - name: 01 Differentiable geometry
         run: cd 1_geometry/01_differentiable_geometry && pytest -q
       - name: 02 Assembly design
         run: cd 1_geometry/02_assembly_design && pytest -q
+
+  gpu-library-cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y libomp-dev
+          pip install numpy scipy pytest pybind11 cmake
+      - name: Build the C++17 core (pybind11, OpenMP)
+        run: |
+          cd 2_simulation/06_gpu_numerical_algorithms/gpufem
+          cmake -S . -B build -DPython_EXECUTABLE=$(which python) && cmake --build build -j
+      - name: Tests (CUDA tests skip without a GPU)
+        run: cd 2_simulation/06_gpu_numerical_algorithms/gpufem && pytest -q

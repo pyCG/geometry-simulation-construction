@@ -1,0 +1,175 @@
+{
+ "name": "WB2.0_module_Cem2_tailored",
+ "kind": "TMSE",
+ "parameters": {
+  "a": 120.0,
+  "b": 330.0,
+  "c": 79.98147467644336,
+  "e_x": 40.0,
+  "e_y": 20.0,
+  "gamma": 0.524,
+  "h": 15.0
+ },
+ "assembly": [],
+ "mesh_size": 22.5,
+ "tie": "nts",
+ "self_weight": true,
+ "material": {
+  "E_c": 33500.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.99,
+  "f_c": 89.5,
+  "G_F": 0.95,
+  "E_r": 105000.0,
+  "f_ru": 1506.8,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 1,
+  "include": true
+ },
+ "supports": [
+  {
+   "module": 0,
+   "facet": 3,
+   "line": [
+    [
+     0.0,
+     342.652,
+     69.2499
+    ],
+    [
+     160.0,
+     342.6522,
+     69.2499
+    ]
+   ],
+   "directions": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 33,
+   "line": [
+    [
+     -160.0,
+     342.6522,
+     69.2499
+    ],
+    [
+     0.0,
+     342.652,
+     69.2499
+    ]
+   ],
+   "directions": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 63,
+   "line": [
+    [
+     0.0,
+     -342.652,
+     69.2499
+    ],
+    [
+     160.0,
+     -342.6522,
+     69.2499
+    ]
+   ],
+   "directions": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 93,
+   "line": [
+    [
+     -160.0,
+     -342.6522,
+     69.2499
+    ],
+    [
+     0.0,
+     -342.652,
+     69.2499
+    ]
+   ],
+   "directions": [
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -18.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     39
+    ],
+    [
+     0,
+     69
+    ],
+    [
+     0,
+     99
+    ]
+   ],
+   "edges": [],
+   "scale": "f_ct"
+  }
+ ],
+ "analysis": {
+  "law": "c2",
+  "n_steps": 30,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "LC3 coupons, final calibration (tension only, common set of both laws)",
+  "E": 33500.0,
+  "nu": 0.2,
+  "f_t": 2.99,
+  "f_c": 89.5,
+  "G_F": 0.95,
+  "E_r": 105000.0,
+  "f_ru": 1506.8,
+  "A_warp": 1.85,
+  "A_weft": 0.67
+ },
+ "mesh_profile": "tailored",
+ "preset": "wb20_module_tailored",
+ "title": "WB2.0 \u00b7 one module, tailored Hex27 mesh",
+ "note": "the WCCM run 000 module on the tailored mesh: Hex27, wedge tips, node planes at the textile layer, l_e 25.4 mm (2 x the roving spacing), Cementitious2, 30 steps to 18 mm",
+ "source": "as wb20_module; mesh: fesolver/tailored_mesh.py (28 Nov 2026)"
+}

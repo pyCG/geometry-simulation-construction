@@ -1,0 +1,24 @@
+{
+ "name": "coupon_tension",
+ "coupon": "tension",
+ "runs": {
+  "c2": "coupon_tension_Cem2",
+  "m7": "coupon_tension_M7"
+ },
+ "law": "c2",
+ "parameters": {
+  "E": 33500.0,
+  "f_c": 89.5,
+  "f_t": 2.99,
+  "G_F": 0.95,
+  "E_r": 105000.0,
+  "f_ru": 1506.8,
+  "s_T": 40.7,
+  "G_c": 0.156
+ },
+ "element": "TET10, 4 points (ATENA)",
+ "preset": "coupon_tension",
+ "title": "Coupon \u00b7 tension, final calibration",
+ "note": "the tension coupon with the final calibrated parameters, Cementitious2 or M7 by the model of the Material tab: opens the finished run",
+ "source": "coupon_jobs.DEFAULTS (outputs/tension_calibration.py), runs in calibration/WB2.0-LC3/coupon_jobs/"
+}

@@ -4,15 +4,35 @@
 elements → surrogate-based design optimization → laboratory tests and 3-D scans → fabrication and construction of
 thin-walled folded concrete shells.
 
-![Crack opening in a thin-walled folded concrete module](docs/figures/crack_opening_wb10.png)
+![Crack pattern of a thin-walled folded concrete module](docs/figures/crack_pattern_wb10.png)
 
-*Crack opening in the WB1.0 module (structure-aware hexahedral mesh, nonlinear concrete law), at 4.40 mm deflection and
-20.47 kN. Blue: no opening; red: 0.083 mm and more. Red bars: load lines; blue: supports.*
+*Cracks in the WB1.0 module at its peak load, 28.56 kN at 8.8 mm imposed deflection: microplane M7 concrete, embedded carbon rovings,
+swept hexahedral mesh, computed on an NVIDIA H100. Grey: crack opening below 0.05 mm.*
 
 The shells are built from waterbomb modules: thin carbon-reinforced concrete plates folded like origami and bolted into
 slabs and façades. Every stage works on the same closed-form geometry, so a change of one design parameter runs through the
 mesh, the solver, the surrogates and the optimizer without manual steps, and the tests and scans of the built modules feed
 back into the model.
+
+## CPU and GPU solvers
+
+The in-house nonlinear solver runs the same equations on the CPU or the GPU (one switch), and a C++/CUDA library adds
+matrix-free operators, multigrid and multi-GPU Krylov solvers. Same case, same curve, same 28.56 kN peak:
+
+| Run (WB1.0 module, 111,339 unknowns, 401 Newton iterations) | Time | Speed-up |
+|---|---|---|
+| CPU: Apple M1 Pro, CHOLMOD | 0h13m50s | 1.0× |
+| GPU: NVIDIA H100, whole Newton loop on the device, cuDSS | 0h02m30s | 5.5× |
+| GPU: NVIDIA H100, rovings also on the device | 0h01m51s | 7.5× |
+
+Multi-GPU (C++/CUDA library, 12.4 million unknowns): 4 H100s solve 3.8× faster than one, 0.96 strong-scaling efficiency.
+Details: [stage 06](2_simulation/06_gpu_numerical_algorithms).
+
+## Architecture
+
+Layered: geometry → mesh → material laws and assembly → nonlinear solver → linear-solver backends (CHOLMOD, cuDSS, Krylov,
+multigrid, matrix-free) → workflow and viewer, each behind a small array interface, with the GPU backends behind switches.
+Data structures, algorithms and their cost: [docs/architecture.md](docs/architecture.md).
 
 ## The workflow
 
@@ -56,9 +76,9 @@ flowchart LR
 | [02 Assembly design](1_geometry/02_assembly_design) | Modules → slabs, vaults and façades that fit a given footprint | Available |
 | **2 Simulation** | | |
 | [03 Material calibration](2_simulation/03_material_calibration) | Coupon tests → parameters of the concrete and roving laws | Being added |
-| [04 Mesh generation](2_simulation/04_mesh_generation) | Structure-aware swept hexahedral meshes (Hex20R, Hex27) and TET10, element quality | Being added |
-| [05 Nonlinear solver](2_simulation/05_nonlinear_solver) | Newton with line search, microplane M7, interface elements, embedded reinforcement | Being added |
-| [06 GPU numerical algorithms](2_simulation/06_gpu_numerical_algorithms) | Matrix-free operators, multigrid, Krylov solvers, mixed precision, CUDA and cuDSS | Being added |
+| [04 Mesh generation](2_simulation/04_mesh_generation) | Structure-aware swept hexahedral meshes (Hex20R, Hex27) and TET10, element quality | Available |
+| [05 Nonlinear solver](2_simulation/05_nonlinear_solver) | CPU path: Newton with line search and arc length, microplane M7, interface elements, embedded reinforcement, CHOLMOD | Available |
+| [06 GPU numerical algorithms](2_simulation/06_gpu_numerical_algorithms) | GPU path (Warp, CuPy, cuDSS) and a C++/CUDA library: matrix-free, multigrid, Krylov, mixed precision, multi-GPU | Available |
 | **3 Optimization** | | |
 | [07 Surrogates](3_optimization/07_surrogates) | Gaussian-process and neural surrogates trained on the FE runs | Being added |
 | [08 Design optimization](3_optimization/08_design_optimization) | Bayesian and multidisciplinary design optimization of the geometry | Being added |
@@ -93,6 +113,11 @@ flowchart LR
 python -m venv .venv && source .venv/bin/activate
 pip install -e "1_geometry/01_differentiable_geometry[viz,dev]"
 pytest 1_geometry/01_differentiable_geometry 1_geometry/02_assembly_design
+pytest 2_simulation/05_nonlinear_solver/tests        # GPU tests skip without CUDA
+
+# C++ core of the GPU library
+cd 2_simulation/06_gpu_numerical_algorithms/gpufem
+pip install pybind11 && cmake -S . -B build && cmake --build build -j && pytest
 ```
 
 The whole chain in one command (`config/smoke.yaml`) arrives with stage 14.

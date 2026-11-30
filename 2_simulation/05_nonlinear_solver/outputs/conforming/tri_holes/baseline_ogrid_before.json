@@ -1,0 +1,65 @@
+{
+ "pu": {
+  "nodes_hash": "b580c18a1dd42b50",
+  "hexes_hash": "a00a2ad8c9acfb89",
+  "n_nodes": 10646,
+  "dofs": 31938,
+  "n_elements": 850,
+  "n_wedges": 58,
+  "sj_corner_min": 0.21514668477622412,
+  "sj_gauss_min": 0.22903134341131068,
+  "sj_wedge_min": 0.42593327460026464,
+  "n_below_03": 20,
+  "check": {
+   "regions": 8,
+   "slave_to_master": 1.4506213296016137e-12,
+   "master_to_slave": 1.4506213296016137e-12,
+   "slave_unpaired": 0,
+   "master_unpaired": 0,
+   "duplicate_partners": 0,
+   "area_rel_max": 1.97527631333554e-14,
+   "area_slave": 188526.33246080135,
+   "area_region": 188840.24669719875,
+   "straddling": 0
+  },
+  "seconds": 7.9
+ },
+ "assembly": {
+  "nodes_hash": "e731d8f4adb15899",
+  "hexes_hash": "adacb1081cd26dcb",
+  "n_nodes": 42943,
+  "dofs": 128829,
+  "n_elements": 3487,
+  "n_wedges": 244,
+  "sj_corner_min": 0.2151466847762137,
+  "sj_gauss_min": 0.22903134341128792,
+  "sj_wedge_min": 0.42593327460013664,
+  "n_below_03": 80,
+  "check": {
+   "regions": 32,
+   "slave_to_master": 5.4285465012071654e-12,
+   "master_to_slave": 5.4285465012071654e-12,
+   "slave_unpaired": 0,
+   "master_unpaired": 0,
+   "duplicate_partners": 0,
+   "area_rel_max": 1.9893854298590832e-13,
+   "area_slave": 754105.3298432056,
+   "area_region": 755360.9867887946,
+   "straddling": 0
+  },
+  "seconds": 16.4
+ },
+ "module": {
+  "nodes_hash": "3c5ab3e0bd2e28f6",
+  "hexes_hash": "033dc97800a9abc6",
+  "n_nodes": 4155,
+  "dofs": 12465,
+  "n_elements": 340,
+  "n_wedges": 23,
+  "sj_corner_min": 0.4175755871293206,
+  "sj_gauss_min": 0.42288714394648724,
+  "sj_wedge_min": 0.47862403327388947,
+  "n_below_03": 0,
+  "seconds": 0.2
+ }
+}

@@ -5,7 +5,7 @@
 Seven parameters (a, b, c, e_x, e_y, γ, h) define a waterbomb module in closed form. The package builds it in five steps,
 ZTM → TM → TMS → TMSE → TMSEB: the folded zero-thickness pattern, its thickness, the slits, the end walls, the bolt holes.
 
-![Structure-aware hexahedral mesh of the WB1.0 module with its supports and loads](../../docs/figures/swept_hex_mesh_wb10.png)
+![Structure-aware hexahedral mesh of the WB1.0 module with its supports and loads](../../docs/figures/hex_mesh_wb10.png)
 
 *The WB1.0 module as stage 04 meshes it from this geometry.*
 

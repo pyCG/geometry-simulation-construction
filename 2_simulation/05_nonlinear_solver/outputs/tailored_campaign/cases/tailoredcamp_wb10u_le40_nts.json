@@ -1,0 +1,203 @@
+{
+ "name": "tailoredcamp_wb10u_le40_nts",
+ "kind": "TMSB",
+ "parameters": {
+  "a": 250.0,
+  "b": 403.75,
+  "c": 161.23510165213114,
+  "e_x": 71.5,
+  "e_y": 0.0,
+  "gamma": 0.583,
+  "h": 15.0
+ },
+ "assembly": "unit",
+ "real": {
+  "t_pad": 0.0,
+  "web_top": 144.6,
+  "unit": true,
+  "quarter": true,
+  "stacking": "package"
+ },
+ "symmetry": {
+  "x": 0.0,
+  "y": 0.0,
+  "factor": 4
+ },
+ "mesh_size": 40.0,
+ "tie": "contact",
+ "self_weight": true,
+ "material": {
+  "E_c": 24000.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 2,
+  "include": true
+ },
+ "supports": [
+  {
+   "module": 1,
+   "facet": 3,
+   "line": [
+    [
+     27.8575,
+     286.4,
+     86.2734
+    ],
+    [
+     259.5986,
+     286.4,
+     86.2734
+    ]
+   ],
+   "directions": [
+    "z"
+   ],
+   "band": 50.0,
+   "hinge": true
+  },
+  {
+   "module": 0,
+   "edge": [
+    3,
+    4
+   ],
+   "directions": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 8,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 9,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 10,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 15,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 2,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 3,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 2,
+   "facet": 7,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -40.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "edges": [],
+   "lines": [],
+   "scale": "f_ct",
+   "unilateral": true
+  },
+  {
+   "type": "pretension",
+   "F_p": 5000.0
+  }
+ ],
+ "analysis": {
+  "law": "c2",
+  "n_steps": 80,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "WB1.0 ATENA deck",
+  "E": 24000.0,
+  "nu": 0.2,
+  "f_t": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "stop_after": 8,
+  "solver": {
+   "rupture_generations": "one",
+   "bisections": 4
+  },
+  "contact": "interface",
+  "device": "cpu"
+ },
+ "bolt": {
+  "model": "beam",
+  "d_b": 10.0
+ },
+ "facts": {
+  "symmetry_facets": 7,
+  "support_lines": 1,
+  "load_facets": 2
+ },
+ "title": "WB1.0 \u00b7 periodic unit, quarter",
+ "note": "Tailored mesh campaign (29 Nov 2026): WB1.0 periodic unit quarter (module + 4 quarters), hinged plates, push-only beam, default node-to-surface interface, 1 Hex27 layer, flat c, perfect bond, tol 5 %.",
+ "mesh_profile": "tailored"
+}

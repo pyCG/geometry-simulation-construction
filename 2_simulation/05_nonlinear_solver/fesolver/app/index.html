@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WB Modeling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8; --panel:#fff; --line:#e3e8ef; --line2:#cfd7e2; --text:#16202c; --muted:#5d6979; --faint:#8b96a5;
+  --brand:#0b57d0; --brand2:#0842a0; --brandw:#e9f1ff; --ok:#15803d; --okw:#e8f6ed; --warn:#b45309; --warnw:#fdf4e3;
+  --bad:#c0262d; --badw:#fdeced; --side:#0e1a2b; --side2:#16263d; --m7:#00838f; --c2:#ef6c00; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+/* sidebar */
+aside{background:var(--side);color:#c9d4e3;display:flex;flex-direction:column}
+.brand{display:flex;gap:10px;align-items:center;padding:18px 18px 16px;border-bottom:1px solid #1d2f49}
+.brand b{color:#fff;font-size:15px;letter-spacing:.2px;display:block}
+.brand small{color:#8fa1ba;font-size:11.5px}
+.logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#2f7bf6,#0b57d0);display:grid;place-items:center;flex:none}
+aside nav{padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+aside nav .sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;color:#6f84a1;padding:12px 10px 6px}
+aside nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#c9d4e3;padding:9px 10px;border-radius:7px;cursor:pointer;font-weight:500}
+aside nav button:hover{background:var(--side2);color:#fff}
+aside nav button.active{background:#1c3355;color:#fff}
+aside nav button svg{opacity:.85}
+.side-foot{margin-top:auto;padding:14px 18px;border-top:1px solid #1d2f49;font-size:11.5px;color:#7f93ae;line-height:1.5}
+.side-foot code{font-family:var(--mono);font-size:10.5px;color:#a9b8cc;word-break:break-all}
+/* main */
+main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.topbar h1{font-size:16px;margin:0;font-weight:600}
+.topbar .sep{width:1px;height:22px;background:var(--line)}
+.topbar .grow{flex:1}
+.content{overflow:auto;flex:1}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 24px 60px}
+.steps{display:flex;gap:0;background:var(--panel);border-bottom:1px solid var(--line);padding:0 24px;position:sticky;top:0;z-index:5}
+.steps button{display:flex;align-items:center;gap:9px;background:none;border:0;border-bottom:2px solid transparent;padding:13px 18px 11px;cursor:pointer;color:var(--muted);font-weight:500}
+.steps button:hover{color:var(--text)}
+.steps button.active{color:var(--brand);border-bottom-color:var(--brand)}
+.steps .num{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:11.5px;font-weight:600;color:var(--muted);background:#fff}
+.steps button.active .num{border-color:var(--brand);color:var(--brand)}
+.steps button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps button.run .num{background:var(--brand);border-color:var(--brand);color:#fff}
+/* building blocks */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card-h h2{font-size:14.5px;margin:0;font-weight:600;white-space:nowrap}
+.card-h .sub{color:var(--muted);font-size:12.5px}
+.card-h .grow{flex:1}
+.card-b{padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:1100px){.grid2,.grid3{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:7px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:#f7f9fc;border-color:#b9c3d0}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand2)}
+.btn.danger{color:var(--bad);border-color:#efc2c4}
+.btn.danger:hover{background:var(--badw)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:#eef2f7}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.big{padding:11px 22px;font-size:14.5px}
+select.sel{border:1px solid var(--line2);border-radius:7px;padding:6px 30px 6px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235d6979' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:#eef2f7;color:var(--muted)}
+.pill.ok{background:var(--okw);color:var(--ok)} .pill.warn{background:var(--warnw);color:var(--warn)} .pill.bad{background:var(--badw);color:var(--bad)} .pill.run{background:var(--brandw);color:var(--brand)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.run .dot{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.chip{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11.5px;background:#eef2f7;color:var(--muted);margin:1px 3px 1px 0;white-space:nowrap}
+.chip.info{background:var(--brandw);color:var(--brand)} .chip.warn{background:var(--warnw);color:var(--warn)} .chip.bad{background:var(--badw);color:var(--bad)}
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:11.5px;color:var(--faint);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr.off td{color:var(--faint)}
+table.t tr.off td .lbl{text-decoration:line-through}
+table.t tfoot td{font-weight:600;border-top:1px solid var(--line);background:#fafbfd}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px 16px}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-bottom:5px}
+.field .hint{font-size:11.5px;color:var(--faint);margin-top:4px;line-height:1.35}
+.ig{display:flex;border:1px solid var(--line2);border-radius:7px;background:#fff;overflow:hidden}
+.ig:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandw)}
+.ig input{flex:1;min-width:0;border:0;padding:7px 10px;outline:none;font-variant-numeric:tabular-nums}
+.ig span{padding:7px 10px;background:#f6f8fb;color:var(--muted);border-left:1px solid var(--line);font-size:12.5px}
+.derived{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 14px;margin-top:14px;background:#f7f9fc;border-radius:8px;font-size:12.5px;color:var(--muted)}
+.derived b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:9px;background:var(--brandw);color:#173b7a;margin-bottom:18px;line-height:1.5}
+.banner.warn{background:var(--warnw);color:#7a4a0c}
+.banner.bad{background:var(--badw);color:#7d1d22}
+.banner svg{flex:none;margin-top:2px}
+.folder{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:#f3f5f8;border-radius:5px;padding:3px 8px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl}
+.fname{font-size:11.5px;color:var(--muted);display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.chart{position:relative}
+.chart svg{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:rgba(14,26,43,.94);color:#fff;font-size:11.5px;border-radius:6px;padding:7px 9px;line-height:1.5;white-space:nowrap;z-index:3;display:none;font-variant-numeric:tabular-nums}
+.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.drop{border:1.5px dashed transparent;border-radius:10px;transition:.15s}
+.drop.over{border-color:var(--brand);background:var(--brandw)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+.toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-weight:500}
+.toggle input{display:none}
+.toggle .sw{width:34px;height:20px;border-radius:999px;background:#cdd5df;position:relative;transition:.15s;flex:none}
+.toggle .sw:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle input:checked+.sw{background:var(--brand)}
+.toggle input:checked+.sw:after{left:16px}
+input[type=checkbox].cb{width:15px;height:15px;accent-color:var(--brand);cursor:pointer}
+.list-input{width:100%;border:1px solid var(--line2);border-radius:7px;padding:7px 10px;font-variant-numeric:tabular-nums}
+.list-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brandw)}
+details.adv{border-top:1px solid var(--line)}
+details.adv summary{cursor:pointer;padding:13px 18px;font-weight:600;color:var(--muted);list-style:none}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary:before{content:"▸";display:inline-block;margin-right:8px;transition:.15s}
+details.adv[open] summary:before{transform:rotate(90deg)}
+.stage{display:grid;grid-template-columns:24px 1fr 180px 100px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f5}
+.stage:last-child{border-bottom:0}
+.stage .lab{font-weight:500}
+.stage .meta{color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:99px;background:#e8edf3;overflow:hidden}
+.bar div{height:100%;background:var(--brand);border-radius:99px;transition:width .4s}
+.bar.big{height:10px}
+.ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.ic.done{background:var(--ok);color:#fff} .ic.wait{border:1.5px solid var(--line2)} .ic.fail{background:var(--bad);color:#fff}
+.spin{width:18px;height:18px;border:2.5px solid var(--brandw);border-top-color:var(--brand);border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.console{background:#0e1a2b;color:#c9d4e3;font-family:var(--mono);font-size:11.5px;line-height:1.6;border-radius:8px;padding:12px 14px;height:260px;overflow:auto;white-space:pre-wrap}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 14px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--brandw);color:var(--brand);font-weight:600}
+.case-bar{display:flex;align-items:center;gap:8px;min-width:150px}
+.case-bar .bar{flex:1}
+table.t tr.jsel td{background:var(--brandw)}
+table.t tr[data-j],table.t tr[data-open]{cursor:pointer}
+table.t tr[data-j]:hover td{background:#f7f9fc}
+.kpi{display:flex;flex-direction:column;gap:3px}
+.kpi .k{font-size:11.5px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.setcard{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff;position:relative;overflow:hidden}
+.setcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--brand))}
+.setcard h3{margin:0 0 2px;font-size:14px}
+.setcard .muted{color:var(--muted);font-size:12px}
+.setcard dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0 10px;font-variant-numeric:tabular-nums}
+.setcard dt{color:var(--muted);font-size:12.5px}
+.setcard dd{margin:0;text-align:right;font-weight:600}
+.mis{display:flex;gap:6px;flex-wrap:wrap}
+.modal-bg{position:fixed;inset:0;background:rgba(14,26,43,.45);display:grid;place-items:center;z-index:50}
+.modal{background:#fff;border-radius:12px;width:min(560px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .card-h{border-radius:12px 12px 0 0}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:22px;right:22px;background:#0e1a2b;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:500;z-index:60;opacity:0;transform:translateY(8px);transition:.2s}
+.toast.show{opacity:1;transform:none}
+.muted{color:var(--muted)}
+.saved{font-size:12px;color:var(--faint)}
+.schem{background:#fafbfd;border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.schem svg{display:block;width:100%;height:auto}
+iframe.struct{width:100%;height:calc(100vh - 66px);border:0;display:block;background:#f3f5f8}
+.subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+table.doe td,table.doe th{white-space:nowrap}
+table.doe input.inp{width:78px}
+.inp{border:1px solid var(--line2);border-radius:6px;padding:4px 7px;font:inherit;background:#fff;color:var(--text)}
+.inp:focus{outline:2px solid var(--brandw);border-color:var(--brand)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.hidden{display:none!important}
+table.runs tbody tr{cursor:pointer} table.runs tbody tr:hover td{background:#f5f8fd} table.runs tbody tr.sel td{background:var(--brandw)}
+table.runs thead th{position:sticky;top:0;background:#fff;z-index:1}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+@media (max-width:1100px){.vgrid{grid-template-columns:1fr}}
+.v3d{position:relative;height:460px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:linear-gradient(#fbfcfe,#eef2f7);cursor:grab}
+.v3d:active{cursor:grabbing}
+.v3d canvas{display:block}
+.vlegend{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:11.5px;line-height:1.5}
+.vlegend .cbar{width:150px;height:9px;border-radius:3px;margin:4px 0 2px}
+.vhelp{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--faint)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12.5px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+</style>
+<script src="/vendor/three.min.js"></script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 17 8 7l4 8 4-8 5 10"/><path d="M3 20h18" opacity=".6"/></svg></div>
+    <div><b>WB Modeling</b><small>textile-reinforced concrete</small></div>
+  </div>
+  <nav>
+    <button class="active" data-tab="calibration"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Calibration</button>
+    <button data-tab="simulation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>Simulation</button>
+    <button data-tab="doe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>DOE</button>
+    <button data-tab="post"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Post-processing</button>
+  </nav>
+  <div class="side-foot">Workspace<br><code id="rootpath">–</code></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <h1 id="title">Calibration</h1>
+    <div class="sep" id="projsep"></div>
+    <div id="projbox" style="display:flex;gap:8px;align-items:center">
+      <span class="muted">Project</span>
+      <select class="sel" id="project"></select>
+      <button class="btn sm" id="newproj"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New project</button>
+    </div>
+    <div id="postbox" style="display:none;gap:6px;align-items:center">
+      <button class="btn sm" data-pv="sim">Simulation runs</button>
+      <button class="btn sm" data-pv="wb10">WB1.0 module, ATENA model</button>
+    </div>
+    <div class="grow"></div>
+    <span class="saved" id="saved"></span>
+    <span class="pill hidden" id="simpill"><span class="dot"></span><span id="simpilltext"></span></span>
+    <span class="pill" id="runpill"><span class="dot"></span><span>Idle</span></span>
+  </div>
+
+  <!-- ===================== calibration ===================== -->
+  <div id="tab-calibration" class="content">
+    <div class="steps" id="steps">
+      <button data-step="experiments" class="active"><span class="num">1</span>Experiments</button>
+      <button data-step="specimens"><span class="num">2</span>Specimens &amp; concrete</button>
+      <button data-step="nm"><span class="num">3</span>N&ndash;M section</button>
+      <button data-step="new"><span class="num">4</span>New job</button>
+      <button data-step="jobs"><span class="num">5</span>Job calibration</button>
+      <button data-step="runs"><span class="num">6</span>FE runs</button>
+      <button data-step="results"><span class="num">7</span>Materials</button>
+    </div>
+    <div class="wrap">
+
+      <!-- 1 experiments -->
+      <section id="step-experiments">
+        <div class="banner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>Put the test files of each specimen into the project's folders, or drop them onto the cards below. The folders are watched: a new or changed file is read at once.
+          Text exports of the testing machine (.txt, .asc, .csv, .dat) and spreadsheets (.xlsx) are read; the force, the measure and the sign are recognised by fixed rules and can be set per file.</div></div>
+        <div id="kinds"></div>
+      </section>
+
+      <!-- 2 specimens -->
+      <section id="step-specimens" class="hidden">
+        <div class="grid2">
+          <div class="card"><div class="card-h"><h2>Tension coupon</h2><span class="sub">the specimen of the uniaxial tension tests</span></div>
+            <div class="card-b"><div class="schem" id="sch-t"></div><div class="fields" id="f-tension"></div><div class="derived" id="d-tension"></div></div></div>
+          <div class="card"><div class="card-h"><h2>Three-point bending coupon</h2><span class="sub">the specimen of the bending tests, modelled in 3-D</span></div>
+            <div class="card-b"><div class="schem" id="sch-b"></div><div class="fields" id="f-bending"></div><div class="derived" id="d-bending"></div></div></div>
+        </div>
+        <div class="card"><div class="card-h"><h2>Concrete</h2><span class="sub">measured and held during the calibration</span></div>
+          <div class="card-b"><div class="fields" id="f-concrete"></div></div></div>
+      </section>
+
+      <!-- 4 a new job -->
+      <section id="step-new" class="hidden">
+        <div id="runcheck"></div>
+        <div class="card"><div class="card-h"><h2>New job</h2><span class="grow"></span>
+            <label class="toggle"><input type="checkbox" id="recalc"><span class="sw"></span>Recalculate everything</label>
+            <button class="btn primary big" id="runbtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Build and run</button></div>
+          <div class="card-b"><div class="fields" style="grid-template-columns:repeat(3,minmax(180px,1fr));align-items:end">
+              <div class="field"><label>Job</label><div class="seg" id="j-kind"><button data-v="calibration">Calibration</button><button data-v="mesh">Mesh convergence</button></div></div>
+              <div class="field"><label>On</label><div class="seg" id="j-target"><button data-v="coupons">Coupons</button><button data-v="module">Module</button></div></div>
+              <div class="field"><label>Name</label><div class="ig"><input id="j-name" placeholder="by its kind"></div></div></div>
+            <div id="j-info"></div></div></div>
+        <div id="j-cal">
+          <div class="card"><div class="card-h"><h2>Material laws</h2></div>
+            <div class="card-b" style="display:flex;gap:34px;flex-wrap:wrap" id="laws"></div></div>
+          <div class="card"><div class="card-h"><h2>Trust-region search</h2></div>
+            <div class="card-b" id="searchbox"></div></div>
+          <div class="card"><div class="card-h"><h2>Finite elements and averaging</h2></div><div class="card-b" id="advanced"></div></div>
+        </div>
+        <div id="j-mesh" class="hidden"><div class="card"><div class="card-h"><h2>Mesh convergence</h2></div><div class="card-b" id="meshbox"></div></div></div>
+      </section>
+
+      <!-- N-M -->
+      <section id="step-nm" class="hidden"><div id="nm"></div></section>
+
+      <!-- 5 the jobs -->
+      <section id="step-jobs" class="hidden">
+        <div class="card"><div class="card-h"><h2>Jobs</h2><span class="sub" id="j-where"></span><span class="grow"></span><button class="btn primary" id="j-new"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New job</button></div>
+          <div class="card-b" style="padding:0;max-height:270px;overflow:auto"><table class="t runs" id="j-table"></table></div></div>
+        <div id="j-detail"></div>
+      </section>
+
+      <!-- 5 FE runs -->
+      <section id="step-runs" class="hidden">
+        <div class="card"><div class="card-h"><h2>3-D bending runs</h2><span class="sub" id="runs-sub"></span><span class="grow"></span>
+            <select class="sel" id="runs-law"><option value="">both laws</option><option value="m7">M7</option><option value="c2">Cementitious2</option></select>
+            <label class="toggle" style="font-size:12.5px"><input type="checkbox" id="runs-cur" checked><span class="sw"></span>current geometry only</label>
+            <button class="btn sm" id="runs-reload">Refresh</button></div>
+          <div class="card-b" style="padding:0;max-height:330px;overflow:auto"><table class="t runs" id="runs-table"></table></div></div>
+        <div class="card hidden" id="viewer"><div class="card-h"><h2 id="v-title">Run</h2><span class="sub" id="v-sub"></span></div>
+          <div class="card-b" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-bottom:0">
+            <span class="muted">Field</span><select class="sel" id="v-field"><option value="crack">largest tensile strain (cracks)</option><option value="compress">largest compressive strain</option><option value="none">none</option></select>
+            <span class="muted">Scale</span><div class="ig" style="width:110px"><input type="number" id="v-scale" value="1" step="1" min="0"><span>×</span></div>
+            <label class="toggle" style="font-size:12.5px"><input type="checkbox" id="v-rov" checked><span class="sw"></span>rovings</label>
+            <label class="toggle" style="font-size:12.5px"><input type="checkbox" id="v-edges" checked><span class="sw"></span>mesh</label>
+            <span class="grow" style="flex:1"></span><button class="btn sm" id="v-reset">Reset view</button></div>
+          <div class="card-b">
+            <div class="vgrid">
+              <div><div id="v3d" class="v3d"><div class="vlegend" id="v-legend"></div><div class="vhelp">drag: rotate · shift-drag: pan · wheel: zoom</div></div>
+                <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><span class="muted" style="white-space:nowrap">Step</span><input type="range" id="v-step" min="0" max="0" value="0" style="flex:1;accent-color:var(--brand)"><span id="v-stepinfo" class="muted" style="min-width:230px;text-align:right;font-variant-numeric:tabular-nums"></span></div></div>
+              <div><div class="chart" id="v-chart"></div></div>
+            </div>
+            <div class="grid3" style="margin-top:16px" id="v-info"></div>
+            <details class="adv" style="margin-top:12px"><summary>Steps of the solver</summary><div style="max-height:260px;overflow:auto" id="v-steps"></div></details>
+          </div></div>
+      </section>
+
+      <!-- 7 the materials of all jobs -->
+      <section id="step-results" class="hidden"><div id="results"></div></section>
+    </div>
+  </div>
+
+  <!-- ===================== simulation and post-processing: fesolver.server under /sim ===================== -->
+  <div id="tab-sim" class="content hidden"><iframe class="struct" id="simframe" title="Simulation"></iframe></div>
+  <!-- the WB1.0 module on the model of its ATENA run: the 3-D view of the saved steps (fesolver.wb10view), a view of the post-processing -->
+  <div id="tab-wb10" class="content hidden"><iframe class="struct" id="wb10frame" title="WB1.0 module"></iframe></div>
+
+  <!-- ===================== design of experiments ===================== -->
+  <div id="tab-doe" class="content hidden"><div class="wrap" id="doe"></div></div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LAW = {m7: "M7", c2: "Cementitious2"};
+const COL = {m7: "#00838f", c2: "#ef6c00"};
+const KIND = {tension: {title: "Tension tests", sub: "uniaxial tension coupons", x: "strain ε [‰]", xs: 1e3, F: "force F [kN]", Fs: 1e-3, xunit: "‰", Funit: "kN", Fd: 2, xd: 2},
+              bending: {title: "Three-point bending tests", sub: "bending coupons", x: "deflection w [mm]", xs: 1, F: "force F [N]", Fs: 1, xunit: "mm", Funit: "N", Fd: 0, xd: 1},
+              module: {title: "Module tests", sub: "for a calibration on the module", x: "deflection w [mm]", xs: 1, F: "force F [kN]", Fs: 1e-3, xunit: "mm", Funit: "kN", Fd: 2, xd: 1}};
+const S = {root: "", projects: [], name: null, P: null, tests: null, sig: null, status: null, results: null, step: "experiments", tab: "calibration"};
+const store = {get(k) { try { return localStorage.getItem("wbfe." + k); } catch (e) { return null; } },
+               set(k, v) { try { localStorage.setItem("wbfe." + k, v); } catch (e) {} }};
+
+function hms(s) { if (s == null || isNaN(s)) return "–"; s = Math.round(s); return `${Math.floor(s / 3600)}h${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m${String(s % 60).padStart(2, "0")}s`; }
+function fmt(v, d = 2) { return v == null || isNaN(v) ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); }
+async function api(path, opt = {}) {
+  const r = await fetch(path, Object.assign({headers: {"Content-Type": "application/json"}}, opt));
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+/* ---------------------------------------------------------------- charts (SVG) */
+function nice(lo, hi, n = 6) {
+  if (!(hi > lo)) hi = lo + 1;
+  const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  const st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  const t = []; for (let v = Math.ceil(lo / st) * st; v <= hi + st * 1e-6; v += st) t.push(+v.toFixed(10));
+  return t;
+}
+function interp(xs, ys, x) {
+  if (!xs.length || x < xs[0] || x > xs[xs.length - 1]) return null;
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; }
+  const t = xs[hi] === xs[lo] ? 0 : (x - xs[lo]) / (xs[hi] - xs[lo]);
+  return ys[lo] + t * (ys[hi] - ys[lo]);
+}
+function chart(el, cfg) {
+  const W = Math.max(320, el.clientWidth || 600), H = cfg.height || 330, m = {l: 58, r: 18, t: 10, b: 44};
+  const S_ = cfg.series.filter(s => s.x && s.x.length);
+  let xmax = cfg.xmax ?? Math.max(...S_.map(s => Math.max(...s.x)), 1e-9), ymax = cfg.ymax ?? Math.max(...S_.map(s => Math.max(...s.y)), 1e-9) * 1.06;
+  const xmin = cfg.xmin ?? 0, ymin = cfg.ymin ?? 0;
+  const X = v => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r), Y = v => H - m.b - (v - ymin) / (ymax - ymin) * (H - m.t - m.b);
+  const xt = nice(xmin, xmax), yt = nice(ymin, ymax, 5);
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Inter,system-ui" font-size="11">`;
+  for (const v of yt) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#edf0f4"/><text x="${m.l - 8}" y="${Y(v) + 3.5}" text-anchor="end" fill="#6b7686">${+v.toFixed(6)}</text>`;
+  for (const v of xt) g += `<line y1="${m.t}" y2="${H - m.b}" x1="${X(v)}" x2="${X(v)}" stroke="#f3f5f8"/><text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" fill="#6b7686">${+v.toFixed(6)}</text>`;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="#9aa5b4"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}" stroke="#9aa5b4"/>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle" fill="#3d4756" font-size="12">${esc(cfg.xlabel)}</text>`;
+  g += `<text transform="translate(15 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" fill="#3d4756" font-size="12">${esc(cfg.ylabel)}</text>`;
+  g += `<clipPath id="c${el.id}"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath><g clip-path="url(#c${el.id})">`;
+  for (const s of S_) {
+    let d = "", pen = false;
+    for (let i = 0; i < s.x.length; i++) {
+      const y = s.y[i]; if (y == null || isNaN(y)) { pen = false; continue; }
+      d += (pen ? "L" : "M") + X(s.x[i]).toFixed(1) + " " + Y(y).toFixed(1); pen = true;
+    }
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 1.6}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} opacity="${s.opacity ?? 1}" stroke-linejoin="round"/>`;
+  }
+  for (const p of cfg.points || []) g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r || 4.5}" fill="${p.fill || p.color}" stroke="${p.color}" stroke-width="1.5"/>`;
+  g += `</g><line id="hx${el.id}" y1="${m.t}" y2="${H - m.b}" stroke="#8b96a5" stroke-dasharray="3 3" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" class="hov"/></svg>`;
+  const leg = S_.filter(s => s.label).map(s => `<span><i style="border-color:${s.color};${s.dash ? "border-top-style:dashed" : ""};opacity:${Math.max(s.opacity ?? 1, .6)}"></i>${esc(s.label)}</span>`).join("");
+  el.innerHTML = (leg ? `<div class="legend">${leg}</div>` : "") + g + `<div class="tip"></div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), hx = el.querySelector("#hx" + el.id);
+  svg.querySelector(".hov").addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width, x = xmin + (px - m.l) / (W - m.l - m.r) * (xmax - xmin);
+    hx.setAttribute("x1", px); hx.setAttribute("x2", px); hx.setAttribute("opacity", 1);
+    const rows = S_.filter(s => s.label && s.tip !== false).map(s => [s, interp(s.x, s.y, x)]).filter(q => q[1] != null);
+    tip.innerHTML = `<b>${esc(cfg.xname || "x")} = ${fmt(x, cfg.xd ?? 2)}</b><br>` + rows.map(([s, y]) => `<i style="background:${s.color}"></i>${esc(s.label)}: ${fmt(y, cfg.yd ?? 2)}`).join("<br>");
+    tip.style.display = "block";
+    const left = (ev.clientX - el.getBoundingClientRect().left); tip.style.left = (left > el.clientWidth - 220 ? left - tip.offsetWidth - 14 : left + 14) + "px"; tip.style.top = "36px";
+  });
+  svg.querySelector(".hov").addEventListener("mouseleave", () => { tip.style.display = "none"; hx.setAttribute("opacity", 0); });
+}
+const VIR = ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"];
+function cmap(t) { t = Math.min(1, Math.max(0, t)); const k = t * (VIR.length - 1), i = Math.min(VIR.length - 2, Math.floor(k)), f = k - i;
+  const a = VIR[i].match(/\w\w/g).map(h => parseInt(h, 16)), b = VIR[i + 1].match(/\w\w/g).map(h => parseInt(h, 16));
+  return `rgb(${a.map((v, j) => Math.round(v + f * (b[j] - v))).join(",")})`; }
+function heatmap(el, cfg) {
+  const W = Math.max(300, el.clientWidth || 420), H = cfg.height || 300, m = {l: 56, r: 64, t: 10, b: 44};
+  const xs = cfg.x, ys = cfg.y, z = cfg.z, vals = z.flat().filter(v => v != null);
+  const lo = Math.min(...vals), hi = Math.min(Math.max(...vals), cfg.cap ?? Infinity);
+  const X = v => m.l + (v - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - m.l - m.r), Y = v => H - m.b - (v - ys[0]) / (ys[ys.length - 1] - ys[0]) * (H - m.t - m.b);
+  const dx = (W - m.l - m.r) / (xs.length - 1), dy = (H - m.t - m.b) / (ys.length - 1);
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Inter,system-ui" font-size="11">`;
+  for (let i = 0; i < xs.length; i++) for (let j = 0; j < ys.length; j++) {
+    const v = z[i][j];
+    g += `<rect x="${(X(xs[i]) - dx / 2).toFixed(1)}" y="${(Y(ys[j]) - dy / 2).toFixed(1)}" width="${(dx + .6).toFixed(1)}" height="${(dy + .6).toFixed(1)}" fill="${v == null ? "#e5e8ed" : cmap((Math.min(v, hi) - lo) / (hi - lo || 1))}"><title>${esc(cfg.xname)} ${fmt(xs[i], 2)}, ${esc(cfg.yname)} ${fmt(ys[j], 2)}: ${v == null ? "out of reach" : fmt(v, 1) + " %"}</title></rect>`;
+  }
+  g += `<rect x="${m.l - dx / 2}" y="${m.t - dy / 2}" width="${W - m.l - m.r + dx}" height="${H - m.t - m.b + dy}" fill="none" stroke="#9aa5b4"/>`;
+  for (const v of nice(xs[0], xs[xs.length - 1], 5)) g += `<text x="${X(v)}" y="${H - m.b + dy / 2 + 15}" text-anchor="middle" fill="#6b7686">${+v.toFixed(4)}</text>`;
+  for (const v of nice(ys[0], ys[ys.length - 1], 5)) g += `<text x="${m.l - dx / 2 - 6}" y="${Y(v) + 3.5}" text-anchor="end" fill="#6b7686">${+v.toFixed(4)}</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" fill="#3d4756" font-size="12">${esc(cfg.xlabel)}</text>`;
+  g += `<text transform="translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" fill="#3d4756" font-size="12">${esc(cfg.ylabel)}</text>`;
+  if (cfg.mark) g += `<circle cx="${X(cfg.mark.x)}" cy="${Y(cfg.mark.y)}" r="6" fill="#fff" stroke="#16202c" stroke-width="2"/><circle cx="${X(cfg.mark.x)}" cy="${Y(cfg.mark.y)}" r="2" fill="#16202c"/>`;
+  const cx = W - m.r + 18, ch = H - m.t - m.b;
+  for (let k = 0; k < 40; k++) g += `<rect x="${cx}" y="${m.t + ch - (k + 1) * ch / 40}" width="12" height="${ch / 40 + .5}" fill="${cmap(k / 39)}"/>`;
+  for (const v of nice(lo, hi, 4)) if (v >= lo && v <= hi) g += `<text x="${cx + 16}" y="${m.t + ch - (v - lo) / (hi - lo || 1) * ch + 3.5}" fill="#6b7686">${+v.toFixed(2)}</text>`;
+  el.innerHTML = g + `<text></text></svg>`;
+}
+
+/* ---------------------------------------------------------------- projects */
+async function loadProjects(pick) {
+  const j = await api("/api/projects"); S.root = j.root; S.projects = j.projects; $("rootpath").textContent = j.root;
+  const sel = $("project"); sel.innerHTML = S.projects.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+  const name = pick || store.get("project");
+  if (S.projects.length) { sel.value = S.projects.some(p => p.name === name) ? name : S.projects[0].name; await openProject(sel.value); }
+  else { $("kinds").innerHTML = `<div class="card"><div class="empty"><b>No project yet</b>Create a project to start a calibration.</div></div>`; }
+}
+async function openProject(name) {
+  S.name = name; store.set("project", name);
+  const j = await api(`/api/projects/${encodeURIComponent(name)}`); S.P = j.inputs; S.folder = j.folder;
+  S.results = null; S.sig = null; J.sel = null; J.shown = null;
+  renderSpecimens(); renderSettings();
+  await loadTests(); await pollJobs(); await loadResults();
+  showStep(store.get("step." + name) || "experiments");
+}
+$("project").onchange = e => openProject(e.target.value);
+$("newproj").onclick = () => modal(`<div class="card-h"><h2>New project</h2></div><div class="card-b"><div class="fields" style="grid-template-columns:1fr">
+  <div class="field"><label>Name</label><div class="ig"><input id="np-name" placeholder="e.g. WB3.0-LC3"></div><div class="hint">A folder of this name is made in the workspace, with tests/tension and tests/bending for the files.</div></div>
+  <div class="field"><label>Inputs from</label><select class="sel" id="np-tpl" style="width:100%"><option value="">the defaults (WB2.0 coupons)</option>${S.projects.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("")}</select></div></div></div>`,
+  async () => { const n = $("np-name").value.trim(); if (!n) return false;
+    try { await api("/api/projects", {method: "POST", body: JSON.stringify({name: n, template: $("np-tpl").value})}); } catch (e) { toast(e.message); return false; }
+    await loadProjects(n); showStep("experiments"); toast("Project " + n + " created"); });
+function modal(html, ok, okLabel = "Create") {
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal">${html}<div class="foot"><button class="btn" data-x>Cancel</button><button class="btn primary" data-ok>${okLabel}</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.querySelector("[data-x]").onclick = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.querySelector("[data-ok]").onclick = async () => { if ((await ok()) !== false) bg.remove(); };
+  const f = bg.querySelector("input,select"); if (f) f.focus();
+  return bg;
+}
+
+/* ---------------------------------------------------------------- saving */
+let saveT = null;
+function save(rescan = false) {
+  $("saved").textContent = "Saving…";
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    try { await api(`/api/projects/${encodeURIComponent(S.name)}`, {method: "PUT", body: JSON.stringify(S.P)}); $("saved").textContent = "All changes saved";
+      if (rescan) await loadTests(); updateChecks(); renderNewJob(); }
+    catch (e) { $("saved").textContent = ""; toast("Not saved: " + e.message); }
+  }, 450);
+}
+
+/* ---------------------------------------------------------------- 1 experiments */
+async function loadTests() {
+  const j = await api(`/api/projects/${encodeURIComponent(S.name)}/tests`); S.tests = j;
+  const s = await api(`/api/projects/${encodeURIComponent(S.name)}/tests/signature`); S.sig = s.signature;
+  renderTests(); updateChecks(); renderNewJob();
+}
+function fileOpt(kind, file) { const f = S.P.tests[kind].files; return f[file] || (f[file] = {}); }
+function renderTests() {
+  const K = S.tests.kinds, box = $("kinds"); box.innerHTML = "";
+  for (const kind of ["tension", "bending", "module"]) {
+    const k = K[kind], D = KIND[kind], card = document.createElement("div"); card.className = "card drop"; card.dataset.kind = kind;
+    const nAll = k.files.length, files = k.files;
+    const cols = files.find(f => f.columns)?.columns || [];
+    const T = S.P.tests[kind];
+    const forceSel = `<select class="sel" data-def="force"><option value="">by the rules${files.find(f => f.force) ? " (" + esc(files.find(f => f.force).force) + ")" : ""}</option>${cols.map(c => `<option ${T.force === c.name ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`;
+    const measChips = cols.filter(c => /^(mm|m|cm|µm|um|%|‰|mm\/mm|µm\/m)$/i.test(c.unit)).map(c => `<label class="chip" style="cursor:pointer"><input type="checkbox" class="cb" data-meas="${esc(c.name)}" ${T.measure.includes(c.name) ? "checked" : ""} style="vertical-align:-3px;margin-right:4px">${esc(c.name)} [${esc(c.unit)}]</label>`).join("");
+    const st = k.stats;
+    card.innerHTML = `<div class="card-h"><h2>${D.title}</h2><span class="sub">${D.sub} · ${k.n} of ${nAll} included</span><span class="grow"></span>
+        <span class="folder" title="${esc(S.tests.folders[kind])}">${esc(S.tests.folders[kind])}</span>
+        <button class="btn sm" data-open><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open folder</button>
+        <button class="btn sm" data-rescan>Rescan</button></div>
+      ${nAll ? `<div class="card-b" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding-bottom:4px">
+          <span class="muted" style="font-weight:500">Force</span>${forceSel}
+          <span class="muted" style="font-weight:500;margin-left:10px">Measure${kind === "tension" ? " (mean over the gauge length)" : ""}</span><span>${measChips || "–"}</span>
+          <span class="muted" style="font-size:12px">${T.measure.length ? "" : "none ticked: " + (kind === "tension" ? "the transducers, not the crosshead" : "the crosshead")}</span></div>
+        <div class="grid2" style="padding:6px 18px 16px;gap:22px">
+          <div><table class="t"><thead><tr><th></th><th>Specimen</th><th class="n">F<sub>max</sub> [${D.Funit}]</th><th class="n">${kind === "tension" ? "ε" : "w"} at F<sub>max</sub> [${D.xunit}]</th><th>Reading</th><th></th></tr></thead><tbody>
+            ${files.map((f, i) => `<tr class="${f.include ? "" : "off"}"><td><input type="checkbox" class="cb" data-inc="${i}" ${f.include ? "checked" : ""} ${f.error && !f.F_max ? "disabled" : ""}></td>
+              <td><span class="lbl" style="font-weight:600">${esc(f.label)}</span><br><span class="fname" title="${esc(f.file)}">${esc(f.file)}</span></td>
+              <td class="n">${f.F_max != null ? fmt(f.F_max * D.Fs, D.Fd) : "–"}</td><td class="n">${f.x_peak != null ? fmt(f.x_peak * D.xs, D.xd) : "–"}</td>
+              <td>${f.error ? `<span class="chip bad">${esc(f.error)}</span>` : (f.notes || []).map(n => `<span class="chip ${/preload|re-zero/.test(n) ? "warn" : ""}">${esc(n)}</span>`).join("") + (f.options.note ? `<span class="chip info">${esc(f.options.note)}</span>` : "")}</td>
+              <td><button class="btn ghost sm" data-edit="${i}" title="settings of this file">⋯</button></td></tr>`).join("")}
+            </tbody>${st ? `<tfoot><tr><td></td><td>Mean ± std</td><td class="n">${fmt(st.F_max.mean * D.Fs, D.Fd)} ± ${fmt(st.F_max.std * D.Fs, D.Fd)}</td><td class="n">${fmt(st.x_peak.mean * D.xs, D.xd)} ± ${fmt(st.x_peak.std * D.xs, D.xd)}</td><td colspan="2" class="muted" style="font-weight:500">CoV ${fmt(100 * st.F_max.cov, 1)} % / ${fmt(100 * st.x_peak.cov, 1)} %</td></tr></tfoot>` : ""}</table>
+            ${k.mean ? `<div class="derived"><span>Mean to the shortest test <b>${fmt(k.end * D.xs, D.xd)} ${D.xunit}</b> (the misfit window)</span><span>Mean failure ${kind === "tension" ? "strain" : "deflection"} <b>${fmt(st.x_peak.mean * D.xs, D.xd)} ${D.xunit}</b></span></div>` : ""}</div>
+          <div class="chart" id="ch-${kind}"></div></div>`
+      : `<div class="empty"><b>No files yet</b>Drop the ${kind} test files here, or put them into the folder and they appear at once.</div>`}`;
+    box.appendChild(card);
+    if (nAll) {
+      const ser = files.filter(f => f.x).map((f, i, a) => ({x: f.x.map(v => v * D.xs), y: f.F.map(v => v * D.Fs), color: f.include ? `hsl(${210 + 140 * i / Math.max(1, a.length - 1)} 45% 55%)` : "#c6cdd6", width: 1.2, label: f.label + (f.include ? "" : " (excluded)"), opacity: f.include ? .9 : .6, dash: f.include ? null : "3 3"}));
+      if (k.mean) ser.push({x: k.mean.x.map(v => v * D.xs), y: k.mean.F.map(v => v * D.Fs), color: "#111", width: 2.6, label: "mean"});
+      chart($("ch-" + kind), {series: ser, xlabel: D.x, ylabel: D.F, xname: kind === "tension" ? "ε [‰]" : "w [mm]", xd: D.xd, yd: D.Fd, height: 340});
+    }
+    card.querySelector("[data-open]").onclick = () => api(`/api/projects/${encodeURIComponent(S.name)}/open?kind=${kind}`, {method: "POST"}).then(r => toast("Opened " + r.folder));
+    card.querySelector("[data-rescan]").onclick = () => loadTests().then(() => toast("Rescanned"));
+    card.querySelectorAll("[data-inc]").forEach(cb => cb.onchange = () => { const f = files[+cb.dataset.inc]; fileOpt(kind, f.file).include = cb.checked; save(true); });
+    card.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editFile(kind, files[+b.dataset.edit]));
+    const fs = card.querySelector("[data-def=force]"); if (fs) fs.onchange = () => { T.force = fs.value || null; save(true); };
+    card.querySelectorAll("[data-meas]").forEach(cb => cb.onchange = () => { T.measure = [...card.querySelectorAll("[data-meas]:checked")].map(c => c.dataset.meas); save(true); });
+    // drag and drop into the folder
+    card.addEventListener("dragover", e => { e.preventDefault(); card.classList.add("over"); });
+    card.addEventListener("dragleave", e => { if (!card.contains(e.relatedTarget)) card.classList.remove("over"); });
+    card.addEventListener("drop", async e => { e.preventDefault(); card.classList.remove("over");
+      for (const file of e.dataTransfer.files) {
+        try { await fetch(`/api/projects/${encodeURIComponent(S.name)}/tests/${kind}?filename=${encodeURIComponent(file.name)}`, {method: "POST", body: await file.arrayBuffer()}).then(r => r.ok ? r.json() : r.json().then(j => { throw new Error(j.error); })); toast(file.name + " added"); }
+        catch (er) { toast(er.message); } }
+      loadTests(); });
+  }
+}
+function editFile(kind, f) {
+  const o = fileOpt(kind, f.file), cols = f.columns || [];
+  const opt3 = (k, lab) => `<div class="field"><label>${lab}</label><select class="sel" data-k="${k}" style="width:100%">${["auto", "on", "off"].map(v => `<option value="${v}" ${(o[k] || "auto") === v ? "selected" : ""}>${{auto: "by the rule", on: "yes", off: "no"}[v]}</option>`).join("")}</select></div>`;
+  const bg = modal(`<div class="card-h"><h2>${esc(f.file)}</h2><span class="sub">${esc(KIND[kind].title)}</span></div><div class="card-b">
+    <div class="fields" style="grid-template-columns:1fr 1fr">
+      <div class="field"><label>Specimen name</label><div class="ig"><input data-k="label" value="${esc(o.label || "")}" placeholder="${esc(f.label)}"></div></div>
+      <div class="field"><label>Force column</label><select class="sel" data-k="force" style="width:100%"><option value="">by the rules${f.force ? " (" + esc(f.force) + ")" : ""}</option>${cols.map(c => `<option ${o.force === c.name ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+      <div class="field" style="grid-column:1/-1"><label>Measure columns (their mean)</label>${cols.map(c => `<label class="chip" style="cursor:pointer"><input type="checkbox" class="cb" data-m="${esc(c.name)}" ${(o.measure || []).includes(c.name) ? "checked" : ""} style="vertical-align:-3px;margin-right:4px">${esc(c.name)} [${esc(c.unit)}]</label>`).join("")}
+        <div class="hint">None ticked: the project's choice, else the rule (${kind === "tension" ? "the transducers over the gauge length" : "the crosshead"}). Read now: ${esc((f.measure || []).join(", ") || "–")}.</div></div>
+      ${opt3("sign_force", "Turn the sign of the force")}${opt3("sign_measure", "Turn the sign of the measure")}${opt3("zero", "Re-zero the measure")}
+      <div class="field"><label>Note</label><div class="ig"><input data-k="note" value="${esc(o.note || "")}" placeholder="why it is left out, ..."></div></div>
+    </div><div class="hint" style="margin-top:12px">${f.format ? `Read as ${esc(f.format.delimiter)} separated, decimal ${f.format.decimal === "," ? "comma" : "point"}, ${f.rows} rows.` : ""} The curve runs to the peak force.</div></div>`,
+    () => { for (const el of bg.querySelectorAll("[data-k]")) { const v = el.value; if (v === "" || v === "auto") delete o[el.dataset.k]; else o[el.dataset.k] = v; }
+      const m = [...bg.querySelectorAll("[data-m]:checked")].map(c => c.dataset.m); if (m.length) o.measure = m; else delete o.measure;
+      save(true); }, "Apply");
+}
+setInterval(async () => {                                     // the folders are watched
+  if (!S.name || S.tab !== "calibration" || document.hidden) return;
+  try { const s = await api(`/api/projects/${encodeURIComponent(S.name)}/tests/signature`); if (S.sig && s.signature !== S.sig) { await loadTests(); toast("Test files changed: read again"); } } catch (e) {}
+}, 2500);
+
+/* ---------------------------------------------------------------- 2 specimens */
+const FIELDS = {
+  tension: [["b", "Width b", "mm"], ["h", "Thickness h", "mm"], ["gauge", "Gauge length L<sub>g</sub>", "mm", "length the transducers measure over"], ["n_r", "Rovings along the load n<sub>r</sub>", "–", "", 1],
+            ["A_r", "Roving cross-section A<sub>r</sub>", "mm²"], ["crack_spacing", "Mean crack spacing s", "mm", "counted on the gauge after the test; the band of the point law"]],
+  bending: [["span", "Span L", "mm", "between the support lines"], ["overhang", "Overhang a", "mm", "beyond each support"], ["b", "Width b", "mm"], ["h", "Thickness h", "mm"],
+            ["n_r", "Warp rovings n<sub>r</sub>", "–", "along the span", 1], ["spacing", "Roving spacing s<sub>r</sub>", "mm"], ["A_r", "Warp roving area A<sub>r</sub>", "mm²"],
+            ["A_weft", "Weft roving area A<sub>w</sub>", "mm²", "across the span, at s<sub>r</sub>"], ["z_r", "Textile height z<sub>r</sub>", "mm", "above the underside"], ["edge", "Edge setback c", "mm", "of the outer rovings"]],
+  concrete: [["E", "Modulus E<sub>c</sub>", "MPa", "measured on prisms"], ["f_c", "Compressive strength f<sub>c</sub>", "MPa", "measured on cylinders"], ["nu", "Poisson's ratio ν", "–"]],
+};
+function fieldsHTML(group, obj) {
+  return FIELDS[group].map(([k, lab, u, hint, int]) => `<div class="field"><label>${lab}</label><div class="ig"><input type="number" step="${int ? 1 : "any"}" data-g="${group}" data-k="${k}" value="${obj[k]}"><span>${u}</span></div>${hint ? `<div class="hint">${hint}</div>` : ""}</div>`).join("");
+}
+function renderSpecimens() {
+  const sp = S.P.specimens;
+  $("f-tension").innerHTML = fieldsHTML("tension", sp.tension); $("f-bending").innerHTML = fieldsHTML("bending", sp.bending); $("f-concrete").innerHTML = fieldsHTML("concrete", S.P.concrete);
+  document.querySelectorAll("#step-specimens input[data-g]").forEach(inp => inp.oninput = () => {
+    const v = parseFloat(inp.value); if (isNaN(v)) return;
+    (inp.dataset.g === "concrete" ? S.P.concrete : S.P.specimens[inp.dataset.g])[inp.dataset.k] = v; derived(); save(true);
+  });
+  derived();
+}
+function derived() {
+  const t = S.P.specimens.tension, b = S.P.specimens.bending, Ac = t.b * t.h, Af = t.n_r * t.A_r;
+  $("d-tension").innerHTML = `<span>A<sub>c</sub> <b>${fmt(Ac, 0)} mm²</b></span><span>A<sub>f</sub> = n<sub>r</sub> A<sub>r</sub> <b>${fmt(Af, 2)} mm²</b></span><span>ρ = A<sub>f</sub>/A<sub>c</sub> <b>${fmt(100 * Af / Ac, 2)} %</b></span>`;
+  const width = (b.n_r - 1) * b.spacing + 2 * b.edge;
+  $("d-bending").innerHTML = `<span>Length <b>${fmt(b.span + 2 * b.overhang, 0)} mm</b></span><span>ρ<sub>warp</sub> <b>${fmt(100 * b.n_r * b.A_r / (b.b * b.h), 2)} %</b></span><span>Warp across <b>${fmt((b.n_r - 1) * b.spacing, 1)} mm</b> of ${fmt(b.b, 0)}</span>${width > b.b + 1e-6 ? `<span class="chip bad">the rovings do not fit the width</span>` : ""}`;
+  drawTension(); drawBending();
+}
+const DIM = (x1, y1, x2, y2, txt, off = 14, vert = false) => {
+  if (!vert) return `<g stroke="#5d6979" fill="#5d6979"><line x1="${x1}" x2="${x2}" y1="${y1 + off}" y2="${y2 + off}"/><line x1="${x1}" x2="${x1}" y1="${y1 + off - 4}" y2="${y1 + off + 4}"/><line x1="${x2}" x2="${x2}" y1="${y2 + off - 4}" y2="${y2 + off + 4}"/></g><text x="${(x1 + x2) / 2}" y="${y1 + off - 4}" text-anchor="middle" fill="#16202c" font-size="11">${txt}</text>`;
+  return `<g stroke="#5d6979"><line x1="${x1 + off}" x2="${x2 + off}" y1="${y1}" y2="${y2}"/><line x1="${x1 + off - 4}" x2="${x1 + off + 4}" y1="${y1}" y2="${y1}"/><line x1="${x2 + off - 4}" x2="${x2 + off + 4}" y1="${y2}" y2="${y2}"/></g><text x="${x1 + off + 6}" y="${(y1 + y2) / 2 + 4}" fill="#16202c" font-size="11">${txt}</text>`;
+};
+function drawTension() {
+  const t = S.P.specimens.tension, W = 560, H = 175;
+  const L = t.gauge * 1.35, sx = 330 / L, x0 = 24, y0 = 34, bw = t.b * sx * 1.1;
+  let g = `<svg viewBox="0 0 ${W} ${H}" font-family="Inter,system-ui"><text x="${x0}" y="18" font-size="11" fill="#5d6979" font-weight="600">PLAN</text>`;
+  g += `<rect x="${x0}" y="${y0}" width="${L * sx}" height="${bw}" fill="#e9edf2" stroke="#9aa5b4"/>`;
+  for (let i = 0; i < t.n_r; i++) { const y = y0 + bw * (i + 0.5) / t.n_r; g += `<line x1="${x0}" x2="${x0 + L * sx}" y1="${y}" y2="${y}" stroke="#0b57d0" stroke-width="1.2"/>`; }
+  const gx = x0 + (L - t.gauge) / 2 * sx; g += `<rect x="${gx}" y="${y0 - 4}" width="${t.gauge * sx}" height="${bw + 8}" fill="none" stroke="#c0262d" stroke-dasharray="4 3"/>`;
+  g += DIM(gx, y0 + bw, gx + t.gauge * sx, y0 + bw, `L<tspan font-size="8" dy="2">g</tspan><tspan dy="-2"> = ${fmt(t.gauge, 0)} mm</tspan>`, 22);
+  g += `<text x="${x0 + L * sx + 6}" y="${y0 + bw / 2 + 4}" font-size="11">F →</text>`;
+  const cx = 430, cw = 110, ch = Math.max(14, cw * t.h / t.b * 1.6), cy = y0 + 6;
+  g += `<text x="${cx}" y="18" font-size="11" fill="#5d6979" font-weight="600">SECTION</text><rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" fill="#e9edf2" stroke="#9aa5b4"/>`;
+  for (let i = 0; i < t.n_r; i++) g += `<circle cx="${cx + cw * (i + 0.5) / t.n_r}" cy="${cy + ch / 2}" r="2.6" fill="#0b57d0"/>`;
+  g += DIM(cx, cy + ch, cx + cw, cy + ch, `b = ${fmt(t.b, 0)}`, 16) + DIM(cx + cw, cy, cx + cw, cy + ch, `h = ${fmt(t.h, 0)}`, 8, true);
+  g += `<text x="${cx}" y="${cy + ch + 46}" font-size="11" fill="#0b57d0">● ${t.n_r} × A<tspan font-size="8" dy="2">r</tspan><tspan dy="-2"> = ${fmt(t.A_r, 2)} mm²</tspan></text></svg>`;
+  $("sch-t").innerHTML = g;
+}
+function drawBending() {
+  const b = S.P.specimens.bending, W = 560, H = 190, Ltot = b.span + 2 * b.overhang, sx = 330 / Ltot, x0 = 24, y0 = 46, hh = Math.max(12, b.h * sx * 3);
+  let g = `<svg viewBox="0 0 ${W} ${H}" font-family="Inter,system-ui"><text x="${x0}" y="18" font-size="11" fill="#5d6979" font-weight="600">ELEVATION (thickness × 3)</text>`;
+  g += `<rect x="${x0}" y="${y0}" width="${Ltot * sx}" height="${hh}" fill="#e9edf2" stroke="#9aa5b4"/>`;
+  g += `<line x1="${x0 + 2}" x2="${x0 + Ltot * sx - 2}" y1="${y0 + hh - b.z_r * sx * 3}" y2="${y0 + hh - b.z_r * sx * 3}" stroke="#0b57d0" stroke-width="1.4"/>`;
+  const s1 = x0 + b.overhang * sx, s2 = x0 + (b.overhang + b.span) * sx, mid = (s1 + s2) / 2;
+  for (const s of [s1, s2]) g += `<path d="M${s} ${y0 + hh} l-7 11 h14z" fill="#5d6979"/>`;
+  g += `<path d="M${mid} ${y0 - 26} v20" stroke="#c0262d" stroke-width="2"/><path d="M${mid - 5} ${y0 - 10} l5 8 5-8z" fill="#c0262d"/><text x="${mid + 8}" y="${y0 - 14}" font-size="11" fill="#c0262d">F, w</text>`;
+  g += DIM(s1, y0 + hh + 12, s2, y0 + hh + 12, `L = ${fmt(b.span, 0)} mm`, 16) + DIM(x0, y0 + hh + 12, s1, y0 + hh + 12, `a`, 16);
+  const cx = 430, cw = 110, ch = Math.max(14, cw * b.h / b.b * 1.6), cy = y0 - 8;
+  g += `<text x="${cx}" y="18" font-size="11" fill="#5d6979" font-weight="600">SECTION</text><rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" fill="#e9edf2" stroke="#9aa5b4"/>`;
+  const sc = cw / b.b, wy = cy + ch - b.z_r / b.h * ch;
+  for (let i = 0; i < b.n_r; i++) { const yy = (i - (b.n_r - 1) / 2) * b.spacing; g += `<circle cx="${cx + cw / 2 + yy * sc}" cy="${wy}" r="2.4" fill="#0b57d0"/>`; }
+  g += `<line x1="${cx + b.edge * sc}" x2="${cx + cw - b.edge * sc}" y1="${wy}" y2="${wy}" stroke="#0b57d0" stroke-width=".8" opacity=".6"/>`;
+  g += DIM(cx, cy + ch, cx + cw, cy + ch, `b = ${fmt(b.b, 0)}`, 16) + DIM(cx + cw, cy, cx + cw, cy + ch, `h = ${fmt(b.h, 0)}`, 8, true);
+  g += `<text x="${cx}" y="${cy + ch + 46}" font-size="11" fill="#0b57d0">● ${b.n_r} warp at ${fmt(b.spacing, 1)}, z<tspan font-size="8" dy="2">r</tspan><tspan dy="-2"> = ${fmt(b.z_r, 1)}</tspan></text></svg>`;
+  $("sch-b").innerHTML = g;
+}
+
+/* ---------------------------------------------------------------- 3 settings */
+const parseList = s => s.split(/[,;\s]+/).map(Number).filter(v => !isNaN(v) && s.trim() !== "");
+function listField(lab, arr, on, unit, scale = 1, hint = "") {
+  const id = "lf" + Math.random().toString(36).slice(2);
+  setTimeout(() => { const el = $(id); if (el) el.onchange = () => { const v = parseList(el.value).map(x => x * scale); if (v.length) { on(v.sort((a, b) => a - b)); renderSettings(); save(); } }; });
+  return `<div class="field"><label>${lab} <span class="muted">[${unit}]</span></label><input class="list-input" id="${id}" value="${arr.map(v => +(v / scale).toFixed(6)).join(", ")}">${hint ? `<div class="hint">${hint}</div>` : ""}</div>`;
+}
+function renderSettings() {
+  const C = S.P.calibration, Q = C.search;
+  $("laws").innerHTML = ["m7", "c2"].map(l => `<label class="toggle"><input type="checkbox" data-law="${l}" ${C.laws[l] ? "checked" : ""}><span class="sw"></span><span><b style="color:${COL[l]}">${LAW[l]}</b><br><span class="muted" style="font-weight:400;font-size:12px">its own set</span></span></label>`).join("")
+    + `<label class="toggle"><input type="checkbox" id="common" ${C.common ? "checked" : ""}><span class="sw"></span><span><b>Common set</b><br><span class="muted" style="font-weight:400;font-size:12px">one material for both laws</span></span></label>`;
+  $("laws").querySelectorAll("[data-law]").forEach(cb => cb.onchange = () => { C.laws[cb.dataset.law] = cb.checked; renderSettings(); save(); });
+  $("common").onchange = e => { C.common = e.target.checked; save(); };
+  const rows = [["f_t", "f<sub>t</sub>", "MPa", 1], ["G_F", "G<sub>F</sub>", "N/mm", 1], ["E_r", "E<sub>r</sub>", "GPa", 1000]];
+  $("searchbox").innerHTML = `<div class="fields" style="grid-template-columns:repeat(4,minmax(120px,1fr));align-items:end">
+      <div class="field"><label>Start</label><select class="sel" id="s-start"><option value="section" ${Q.start === "section" ? "selected" : ""}>the set of the N–M section</option><option value="set" ${Q.start !== "section" ? "selected" : ""}>the values below</option></select></div>
+      ${num("Region at the start", Q, "delta")}${num("Iterations at most", Q, "max_iter")}${num("Parallel cores", C.fe, "parallel")}</div>
+    <table class="t" style="margin-top:14px"><thead><tr><th>Parameter</th><th>Searched</th><th class="n">Start</th><th class="n">Lower bound</th><th class="n">Upper bound</th></tr></thead><tbody>
+    ${rows.map(([k, lab, u, f]) => `<tr><td>${lab} [${u}]</td><td><input type="checkbox" data-free="${k}" ${Q.free.includes(k) ? "checked" : ""}></td><td class="n"><input class="inp" style="width:90px" type="number" data-sv="${k}" data-f="${f}" value="${Q.start_set[k] / f}"></td><td class="n"><input class="inp" style="width:90px" type="number" data-bd="${k}" data-i="0" data-f="${f}" value="${Q.bounds[k][0] / f}"></td><td class="n"><input class="inp" style="width:90px" type="number" data-bd="${k}" data-i="1" data-f="${f}" value="${Q.bounds[k][1] / f}"></td></tr>`).join("")}</tbody></table>`;
+  $("s-start").onchange = e => { Q.start = e.target.value; save(); };
+  $("searchbox").querySelectorAll("[data-free]").forEach(cb => cb.onchange = () => { Q.free = ["f_t", "G_F", "E_r"].filter(k => $("searchbox").querySelector(`[data-free=${k}]`).checked); save(); });
+  $("searchbox").querySelectorAll("[data-sv]").forEach(i => i.onchange = () => { Q.start_set[i.dataset.sv] = +i.value * +i.dataset.f; save(); });
+  $("searchbox").querySelectorAll("[data-bd]").forEach(i => i.onchange = () => { Q.bounds[i.dataset.bd][+i.dataset.i] = +i.value * +i.dataset.f; save(); });
+  $("advanced").innerHTML = `<div class="fields" style="grid-template-columns:repeat(4,minmax(120px,1fr))">${num("Element size", C.fe, "mesh", "mm")}${num("Deflection to", C.fe, "w_max", "mm")}${num("Moving average", S.P.averaging.tension, "window", "points")}</div>`;
+  for (const box of ["advanced", "searchbox"]) { $(box).querySelectorAll("input[data-num]").forEach(inp => { const [o, k] = NUMS[inp.dataset.num]; inp._o = o; inp._k = k; });
+    $(box).querySelectorAll("input[data-num]").forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; inp._o[inp._k] = v; if (inp._k === "window") S.P.averaging.bending.window = v; save(inp._k === "window"); }); }
+  updateChecks();
+}
+const NUMS = {}; let numId = 0;
+function num(lab, obj, key, unit = "–") { const id = "n" + (numId++); NUMS[id] = [obj, key]; return `<div class="field"><label>${lab}</label><div class="ig"><input type="number" data-num="${id}" value="${obj[key]}"><span>${unit}</span></div></div>`; }
+
+/* ---------------------------------------------------------------- steps */
+function showStep(st) {
+  S.step = st; store.set("step." + S.name, st);
+  for (const b of $("steps").children) b.classList.toggle("active", b.dataset.step === st);
+  for (const s of ["experiments", "specimens", "nm", "new", "jobs", "runs", "results"]) $("step-" + s).classList.toggle("hidden", s !== st);
+  if (st === "experiments" && S.tests) renderTests();
+  if (st === "runs") loadRuns();
+  if (st === "nm") renderNM();
+  if (st === "results") renderMaterials();
+  if (st === "new") renderNewJob();
+  if (st === "jobs") { pollJobs(); if (!J.sel && J.list.length) selectJob(J.list[0].id); }
+}
+$("steps").onclick = e => { const b = e.target.closest("button"); if (b) showStep(b.dataset.step); };
+function updateChecks() {
+  if (!S.tests) return;
+  const k = S.tests.kinds, ok1 = (k.tension.n > 0 && k.bending.n > 0) || k.module.n > 0;
+  const set = (st, cls) => { const b = [...$("steps").children].find(x => x.dataset.step === st); b.classList.remove("done", "run"); if (cls) b.classList.add(cls); };
+  const live = J.list.some(q => ["running", "starting"].includes(q.state)), done = J.list.some(q => q.state === "done" && q.kind === "calibration");
+  set("experiments", ok1 ? "done" : null); set("specimens", "done"); set("jobs", live ? "run" : J.list.some(q => q.state === "done") ? "done" : null); set("results", done ? "done" : null);
+}
+const TITLES = {calibration: "Calibration", simulation: "Simulation", doe: "Design of experiments", post: "Post-processing"};
+function appTab(t, fromFrame) {
+  S.tab = t; store.set("tab", t); document.querySelectorAll("aside nav button").forEach(x => x.classList.toggle("active", x.dataset.tab === t));
+  $("tab-calibration").classList.toggle("hidden", t !== "calibration"); $("tab-doe").classList.toggle("hidden", t !== "doe"); $("tab-sim").classList.toggle("hidden", t !== "simulation" && !(t === "post" && S.pv !== "wb10"));
+  $("tab-wb10").classList.toggle("hidden", !(t === "post" && S.pv === "wb10")); $("postbox").style.display = t === "post" ? "flex" : "none";
+  document.querySelectorAll("#postbox button").forEach(b => { const on = b.dataset.pv === (S.pv || "sim"); b.style.background = on ? "var(--brandw)" : ""; b.style.borderColor = on ? "var(--brand)" : ""; b.style.color = on ? "var(--brand)" : ""; });
+  if (t === "post" && S.pv === "wb10" && !$("wb10frame").src) $("wb10frame").src = "/wb10?app=1#" + ["run", "field", "k", "show", "scale"].filter(q => H[q]).map(q => `${q}=${H[q]}`).join("&");
+  $("title").textContent = TITLES[t]; $("projbox").style.display = $("projsep").style.display = t === "calibration" ? "" : "none";
+  const f = $("simframe");
+  if ((t === "simulation" || t === "post" || t === "doe") && !f.src) { f.src = "/sim/?app=1" + (H.sub ? "&sub=" + H.sub : ""); f.onload = () => { if (S.tab === "post") f.contentWindow.showTab("post", true); if (S.tab === "doe") renderDOE(); }; }
+  if (!fromFrame && f.contentWindow && f.contentWindow.showTab && (t === "simulation" || t === "post")) f.contentWindow.showTab(t === "post" ? "post" : "pre", true);
+  if (t === "post" && f.contentWindow && f.contentWindow.listRuns) f.contentWindow.listRuns();
+  if (t === "simulation" && f.contentWindow && f.contentWindow.loadMaterials) f.contentWindow.loadMaterials();
+  if (t === "doe") renderDOE();
+}
+window.__appTab = k => appTab(k === "post" ? "post" : "simulation", true);
+function simReady() {                                            // the Simulation's window, loaded when it is not yet
+  const f = $("simframe"); if (!f.src) { f.src = "/sim/?app=1"; }
+  return new Promise(res => { if (f.contentWindow && f.contentWindow.caseJSON) res(f.contentWindow); else f.addEventListener("load", () => res(f.contentWindow), {once: true}); });
+}
+async function sendToSim(q, l_e) {
+  const w = await simReady(); appTab("simulation");
+  await w.__applyTransfer(Object.assign({}, q, l_e != null ? {l_e} : {}));
+  toast(`${LAW[q.law] || "Material"}${l_e ?? q.l_e ? `, element size ${fmt(l_e ?? q.l_e, 0)} mm` : ""} in the Simulation`);
+}
+document.querySelectorAll("aside nav button").forEach(b => b.onclick = () => appTab(b.dataset.tab));
+setInterval(async () => {                                        // the simulation's jobs, seen from every tab
+  try { const j = await api("/sim/jobs"); const r = j.jobs.find(x => x.status === "running"), q = j.jobs.filter(x => x.status === "queued").length, p = $("simpill");
+    p.classList.toggle("hidden", !r); if (r) { p.className = "pill run"; $("simpilltext").textContent = `${r.name} ${fmt(r.percent, 0)} %` + (q ? ` · ${q} queued` : ""); }
+    if (S.tab === "doe" && !document.hidden && D_.name && (r || D_.live)) { D_.live = !!r; loadDesign(D_.name); } } catch (e) {}
+}, 4000);
+
+
+/* ---------------------------------------------------------------- 4 a new job */
+const J = {list: [], sel: null, doc: null, shown: null, curves: null, kind: "calibration", target: "coupons", T: null};
+const JOBSTATE = {starting: "Starting", running: "Running", done: "Done", failed: "Failed", stopped: "Stopped", interrupted: "Interrupted"};
+const JCLS = {starting: "run", running: "run", done: "ok", failed: "bad", stopped: "warn", interrupted: "warn"};
+const apiP = p => `/api/projects/${encodeURIComponent(S.name)}${p}`;
+function segWire(id, key) { const box = $(id); box.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v === J[key]); b.onclick = () => { J[key] = b.dataset.v; renderNewJob(); }; }); }
+async function renderNewJob() {
+  if (!S.tests || !S.P) return;
+  segWire("j-kind", "kind"); segWire("j-target", "target");
+  $("j-cal").classList.toggle("hidden", J.kind !== "calibration"); $("j-mesh").classList.toggle("hidden", J.kind !== "mesh");
+  const k = S.tests.kinds, C = S.P.calibration, msgs = [];
+  let info = "";
+  if (J.target === "module") {
+    const w = await simReady(); let T = null; try { T = JSON.parse(w.caseJSON()); } catch (e) {} J.T = T;
+    const disp = T ? T.loads.filter(L => L.type === "displacement") : [];
+    if (T) info = `<div class="derived"><span>Model of the Simulation</span><span><b>${esc(T.kind)}</b></span><span><b>${T.assembly && T.assembly.n_x ? T.assembly.n_x + " × " + T.assembly.n_y + " units" : "single module"}</b></span><span>Element size <b>${fmt(T.mesh_size, 0)} mm</b></span><span>Supports <b>${T.supports.length}</b></span><span>Imposed displacement <b>${disp.length ? fmt(Math.hypot(...disp[0].u), 1) + " mm" : "none"}</b></span><span>Module tests <b>${k.module.n}</b></span></div>`;
+    if (!T || !T.supports.length) msgs.push("no supports on the Simulation tab");
+    if (!disp.length) msgs.push("no imposed displacement on the Simulation tab");
+    if (J.kind === "calibration" && !k.module.n) msgs.push("no module test is included");
+    if (J.kind === "calibration" && !k.tension.n) info += `<div class="fields" style="grid-template-columns:repeat(3,minmax(180px,1fr));margin-top:12px"><div class="field"><label>f<sub>ru</sub> of the rovings</label><div class="ig"><input type="number" id="j-fru" placeholder="no rupture" value="${J.fru ?? ""}"><span>MPa</span></div></div></div>`;
+  } else if (J.kind === "calibration") {
+    info = `<div class="derived"><span>Tension tests <b>${k.tension.n}</b></span><span>Bending tests <b>${k.bending.n}</b></span><span>Element size <b>${fmt(C.fe.mesh, 0)} mm</b></span></div>`;
+    if (!k.tension.n) msgs.push("no tension test is included");
+    if (!k.bending.n) msgs.push("no bending test is included");
+  }
+  if (J.kind === "calibration") { if (!C.laws.m7 && !C.laws.c2) msgs.push("no material law is switched on"); if (!C.search.free.length) msgs.push("no parameter is searched"); }
+  else { await renderMeshBox(); if (!J.meshSets || !J.meshSets.length) msgs.push("no calibrated material yet"); }
+  $("j-info").innerHTML = info;
+  if ($("j-fru")) $("j-fru").onchange = e => { J.fru = e.target.value; };
+  $("runcheck").innerHTML = msgs.length ? `<div class="banner bad"><b>Not ready:</b>&nbsp;${msgs.join("; ")}.</div>` : "";
+  $("runbtn").disabled = !!msgs.length || J.list.some(q => ["running", "starting"].includes(q.state));
+}
+async function renderMeshBox() {
+  try { J.meshSets = (await api("/api/materials")).sets; } catch (e) { J.meshSets = []; }
+  const keep = $("me-mat") ? $("me-mat").value : "";
+  $("meshbox").innerHTML = `<div class="fields" style="grid-template-columns:minmax(320px,2fr) minmax(180px,1fr);align-items:end">
+      <div class="field"><label>Material</label><select class="sel" id="me-mat" style="width:100%">${J.meshSets.map(q => `<option value="${esc(q.id)}">${esc(q.label)}</option>`).join("") || "<option>calibrate first</option>"}</select></div>
+      <div class="field"><label>Element sizes</label><div class="ig"><input type="text" id="me-sizes" value="${(S.P.calibration.mesh_study?.sizes || [40, 30, 20, 15]).join(", ")}"><span>mm</span></div></div></div>`;
+  if (keep && J.meshSets.some(q => q.id === keep)) $("me-mat").value = keep;
+}
+$("runbtn").onclick = async () => {
+  const body = {kind: J.kind, target: J.target, name: $("j-name").value.trim(), recalculate: $("recalc").checked};
+  if (J.target === "module") { const w = await simReady(); body.module_case = JSON.parse(w.caseJSON()); if ($("j-fru") && +$("j-fru").value > 0) body.f_ru = +$("j-fru").value; }
+  if (J.kind === "mesh") { const q = J.meshSets.find(x => x.id === $("me-mat").value); body.material = q; body.sizes = $("me-sizes").value.split(/[,\s]+/).filter(Boolean).map(Number); S.P.calibration.mesh_study = {sizes: body.sizes}; }
+  else body.calibration = S.P.calibration;
+  try { await save(); const r = await api(apiP("/jobs"), {method: "POST", body: JSON.stringify(body)}); $("j-name").value = ""; toast(r.id + " started"); J.sel = r.id; J.shown = null; showStep("jobs"); await pollJobs(); }
+  catch (e) { toast(e.message); }
+};
+$("j-new").onclick = () => showStep("new");
+
+/* ---------------------------------------------------------------- 5 the jobs */
+let jobT = null;
+async function pollJobs() {
+  clearTimeout(jobT); if (!S.name) return;
+  try { J.list = (await api(apiP("/jobs"))).jobs; } catch (e) { return; }
+  const live = J.list.filter(q => ["running", "starting"].includes(q.state));
+  renderJobPill(live); updateChecks();
+  if (S.step === "jobs") { renderJobTable(); if (J.sel) await loadJob(); }
+  jobT = setTimeout(pollJobs, live.length ? 2000 : 8000);
+}
+function renderJobPill(live) {
+  const pill = $("runpill"), lab = pill.querySelector("span:last-child");
+  if (live.length) { pill.className = "pill run"; lab.textContent = `${live[0].id} · ${fmt(live[0].percent, 0)} % · ${live[0].done} of ${live[0].cases} cases`; }
+  else { const last = J.list.find(q => q.state !== "done" && q.result === false && q.state); pill.className = "pill"; lab.textContent = "Idle"; if (last && last.state === "failed") { pill.className = "pill bad"; lab.textContent = last.id + " failed"; } }
+}
+function renderJobTable() {
+  $("j-where").textContent = S.folder ? S.folder.split("/").slice(-1)[0] + "/job_calibration" : "";
+  $("j-table").innerHTML = `<thead><tr><th>Job</th><th>Name</th><th>Kind</th><th>On</th><th>State</th><th>Progress</th><th class="n">Cases</th><th class="n">Time</th><th>Built</th></tr></thead><tbody>` +
+    (J.list.map(q => `<tr data-j="${esc(q.id)}" class="${q.id === J.sel ? "jsel" : ""}"><td style="font-weight:600">${esc(q.id)}</td><td>${esc(q.name)}</td><td>${q.kind === "mesh" ? "mesh convergence" : "calibration"}</td><td>${q.target === "module" ? "module" : "coupons"}</td>
+      <td><span class="pill ${JCLS[q.state] || ""}"><span class="dot"></span>${JOBSTATE[q.state] || esc(q.state)}</span></td><td><div class="case-bar"><div class="bar"><div style="width:${q.percent}%"></div></div><span class="muted">${fmt(q.percent, 0)} %</span></div></td>
+      <td class="n">${q.cases ? q.done + " / " + q.cases : "–"}</td><td class="n">${q.elapsed_s ? hms(q.elapsed_s) : "–"}</td><td class="muted">${q.created ? new Date(q.created * 1000).toLocaleString() : ""}</td></tr>`).join("")
+      || `<tr><td colspan="9"><div class="empty"><b>No jobs yet</b></div></td></tr>`) + "</tbody>";
+  $("j-table").querySelectorAll("tr[data-j]").forEach(tr => tr.onclick = () => selectJob(tr.dataset.j));
+}
+function selectJob(id) { J.sel = id; J.shown = null; J.curves = null; renderJobTable(); loadJob(); }
+async function loadJob() {
+  if (!J.sel || S.step !== "jobs") return;
+  let d; try { d = await api(apiP("/jobs/" + J.sel)); } catch (e) { $("j-detail").innerHTML = ""; J.sel = null; return; }
+  const key = J.sel + "|" + d.status.state; const first = J.shown !== key; J.shown = key; J.doc = d;
+  if (first) renderJobFrame(d);
+  renderJobLive(d);
+  const live = ["running", "starting"].includes(d.status.state);
+  if (first || live) { const t = Date.now(); if (first || !J.ct || t - J.ct > 6000) { J.ct = t; try { J.curves = (await api(apiP(`/jobs/${J.sel}/curves`))).curves; drawJobCurves(d); } catch (e) {} } }
+}
+function renderJobFrame(d) {
+  const q = d.job, st = d.status, live = ["running", "starting"].includes(st.state);
+  $("j-detail").innerHTML = `<div class="card"><div class="card-h"><h2>${esc(q.id)} · ${esc(q.name || "")}</h2><span class="sub" id="jd-sub"></span><span class="grow"></span>
+        ${live ? `<button class="btn danger" id="jd-stop">Stop</button>` : `<button class="btn" id="jd-again" ${q.calibration ? "" : "disabled"}>Run again</button><button class="btn danger" id="jd-del">Remove</button>`}</div>
+      <div class="card-b"><div style="display:flex;gap:40px;margin-bottom:14px;flex-wrap:wrap">
+          <div class="kpi"><span class="k">Status</span><span class="v" id="jk-state">–</span></div><div class="kpi"><span class="k">Elapsed</span><span class="v" id="jk-time">–</span></div>
+          <div class="kpi"><span class="k">Cases</span><span class="v" id="jk-cases">–</span></div><div class="kpi"><span class="k">Running</span><span class="v" id="jk-run">–</span></div></div>
+        <div class="bar big" style="margin-bottom:14px"><div id="jk-bar" style="width:0"></div></div><div id="jd-stages"></div><div id="jd-error"></div></div></div>
+    <div class="card"><div class="card-h"><h2>Cases</h2><span class="sub" id="jd-casesub"></span></div><div class="card-b" style="padding:0;max-height:380px;overflow:auto"><table class="t runs" id="jd-cases"></table></div></div>
+    <div class="card" id="jd-chartcard"><div class="card-h"><h2>Force against deflection</h2><span class="sub" id="jd-chartsub"></span></div><div class="card-b"><div class="chart" id="jd-chart"></div></div></div>
+    <div id="jd-result"></div>
+    <div class="card"><div class="card-h"><h2>Log</h2></div><div class="card-b"><div class="console" id="console"></div></div></div>`;
+  if ($("jd-stop")) $("jd-stop").onclick = async () => { await api(apiP(`/jobs/${q.id}/stop`), {method: "POST"}); toast(q.id + " stopped"); J.shown = null; pollJobs(); };
+  if ($("jd-again")) $("jd-again").onclick = async () => { try { const body = q.target === "module" ? {} : {calibration: S.P.calibration}; const r = await api(apiP(`/jobs/${q.id}/again`), {method: "POST", body: JSON.stringify(body)}); toast(r.id + " started"); J.sel = r.id; J.shown = null; pollJobs(); } catch (e) { toast(e.message); } };
+  if ($("jd-del")) $("jd-del").onclick = async () => { try { await api(apiP(`/jobs/${q.id}`), {method: "DELETE"}); toast(q.id + " removed"); J.sel = null; $("j-detail").innerHTML = ""; pollJobs(); } catch (e) { toast(e.message); } };
+  if (d.result) renderJobResult(d, $("jd-result"));
+}
+function caseState(c) {
+  const cls = {done: "background:var(--okw);color:var(--ok)", failed: "", stopped: "", running: "", queued: "", "out of reach": ""}[c.state] || "";
+  const kind = {failed: "bad", stopped: "warn", running: "info", "out of reach": "warn"}[c.state] || "";
+  return `<span class="chip ${kind}" style="${cls}" title="${esc(c.note || "")}">${esc(c.state)}${c.cached ? " · cached" : ""}</span>`;
+}
+function renderJobLive(d) {
+  const st = d.status, live = ["running", "starting"].includes(st.state), cases = st.cases || [], running = cases.filter(c => c.state === "running");
+  $("jd-sub").textContent = `${d.job.kind === "mesh" ? "mesh convergence" : "calibration"} on the ${d.job.target === "module" ? "module" : "coupons"}`;
+  $("jk-state").innerHTML = `<span class="pill ${JCLS[st.state] || ""}"><span class="dot"></span>${JOBSTATE[st.state] || esc(st.state)}</span>`;
+  $("jk-time").textContent = st.elapsed_s ? hms(live ? st.elapsed_s + (st.now - st.updated) : st.elapsed_s) : "–"; $("jk-cases").textContent = `${st.done ?? 0} of ${st.n_cases ?? 0}`; $("jk-run").textContent = running.length;
+  $("jk-bar").style.width = (st.percent || 0) + "%";
+  $("jd-stages").innerHTML = (st.stages || []).map(x => `<div class="stage"><div>${x.state === "done" ? `<div class="ic done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5L20 7"/></svg></div>` : x.state === "running" && live ? `<div class="spin"></div>` : `<div class="ic wait"></div>`}</div>
+      <div class="lab">${esc(x.label)}${x.note ? `<div class="muted" style="font-weight:400;font-size:12px">${esc(x.note)}</div>` : ""}</div><div></div><div class="meta">${x.dt_s != null ? hms(x.dt_s) : x.state === "running" && x.t0 && live ? hms(st.now - x.t0) : ""}</div></div>`).join("");
+  $("jd-error").innerHTML = st.error ? `<div class="banner bad" style="margin-top:12px">${esc(st.error)}</div>` : "";
+  const order = {running: 0, queued: 1}, shown = [...cases].sort((a, b) => (order[a.state] ?? 2) - (order[b.state] ?? 2) || b.n - a.n);
+  const hasL = cases.some(c => c.l_e != null), box = $("jd-cases"), top = box.parentElement.scrollTop;
+  const misText = c => c.misfit ? Object.entries(c.misfit).map(([k, v]) => `${k} ${misChip(v)}`).join(" ") : "–";
+  box.innerHTML = `<thead><tr><th class="n">#</th><th>Case</th><th>Law</th><th class="n">f<sub>t</sub> [MPa]</th><th class="n">G<sub>F</sub> [N/mm]</th><th class="n">E<sub>r</sub> [GPa]</th>${hasL ? '<th class="n">l<sub>e</sub> [mm]</th>' : ""}<th class="n">It.</th><th>State</th><th>Progress</th><th>Now</th><th>Misfit</th><th class="n">Time</th></tr></thead><tbody>` +
+    (shown.map(c => `<tr ${c.run ? `data-open="${esc(c.run)}"` : ""}><td class="n">${c.n}</td><td style="white-space:nowrap">${esc(c.label || c.target || "")}</td><td style="white-space:nowrap">${c.law ? `<span class="dot" style="display:inline-block;color:${COL[c.law]};margin-right:6px"></span>${LAW[c.law]}` : ""}</td>
+      <td class="n">${c.f_t != null ? fmt(c.f_t, 2) : ""}</td><td class="n">${c.G_F != null ? fmt(c.G_F, 2) : ""}</td><td class="n">${c.E_r != null ? fmt(c.E_r / 1000, 0) : ""}</td>${hasL ? `<td class="n">${c.l_e != null ? fmt(c.l_e, 1) : ""}</td>` : ""}<td class="n">${c.iteration ?? ""}</td><td>${caseState(c)}</td>
+      <td><div class="case-bar"><div class="bar"><div style="width:${c.percent || 0}%"></div></div><span class="muted" style="min-width:40px;text-align:right;font-variant-numeric:tabular-nums">${fmt(c.percent || 0, 0)} %</span></div></td>
+      <td class="muted" style="font-size:12px;max-width:300px;white-space:normal">${c.state !== "done" ? esc(c.note || "") : ""}</td><td style="white-space:nowrap">${misText(c)}</td><td class="n">${c.dt_s != null ? hms(c.dt_s) : c.elapsed_s ? hms(c.elapsed_s) : "–"}</td></tr>`).join("") || `<tr><td colspan="13"><div class="empty">${st.state === "starting" ? "Reading the tests ..." : "No cases"}</div></td></tr>`) + "</tbody>";
+  box.parentElement.scrollTop = top;
+  box.querySelectorAll("tr[data-open]").forEach(tr => tr.onclick = async () => { const [l, n] = tr.dataset.open.split("/"); showStep("runs"); await openRun(l, n); });
+  $("jd-casesub").textContent = `${cases.filter(c => c.state === "done").length} done · ${running.length} running · ${cases.filter(c => c.state === "queued").length} queued` + (cases.some(c => c.cached) ? ` · ${cases.filter(c => c.cached).length} read from the cache` : "");
+  const con = $("console"), atEnd = con.scrollTop + con.clientHeight >= con.scrollHeight - 30; con.textContent = (st.log || []).join("\n"); if (atEnd) con.scrollTop = con.scrollHeight;
+}
+function drawJobCurves(d) {
+  const el = $("jd-chart"); if (!el || !J.curves) return;
+  const cs = J.curves, q = d.job, mod = q.target === "module", D = KIND[mod ? "module" : "bending"], k = S.tests.kinds[mod ? "module" : "bending"], ser = [];
+  $("jd-chartcard").classList.toggle("hidden", !cs.length && !(k.mean));
+  if (k.mean) ser.push({x: k.mean.x, y: k.mean.F.map(v => v * D.Fs), color: "#111", width: 2.6, label: "tests' mean"});
+  const sizes = [...new Set(cs.map(c => c.l_e))].sort((a, b) => b - a);
+  for (const c of cs) { const m = q.kind === "mesh", sh = m ? 0.35 + 0.65 * sizes.indexOf(c.l_e) / Math.max(1, sizes.length - 1) : (c.state === "running" ? 1 : 0.28);
+    ser.push({x: c.x, y: c.F.map(v => v * D.Fs), color: COL[c.law] || "#0b57d0", opacity: sh, width: c.state === "running" || m ? 1.9 : 1, label: m ? fmt(c.l_e, 1) + " mm" : null, tip: m}); }
+  chart(el, {series: ser, xlabel: D.x, ylabel: D.F, xname: "w [mm]", xd: 1, yd: D.Fd, height: 330});
+  $("jd-chartsub").textContent = q.kind === "mesh" ? "" : `${cs.length} cases`;
+}
+function renderJobResult(d, box) { if (d.result.kind === "mesh") renderMeshResult(d, box); else renderResults(d.result, box); }
+function renderMeshResult(d, box) {
+  const R = d.result, mod = R.target === "module", D = KIND[mod ? "module" : "bending"];
+  box.innerHTML = R.studies.map((q, i) => `<div class="card"><div class="card-h"><h2>${esc(q.label)}</h2><span class="grow"></span><span class="sub">converged within ${fmt(100 * R.tol, 0)} % of the finest</span></div><div class="card-b"><div style="overflow:auto"><table class="t"><thead><tr><th></th><th class="n">l<sub>e</sub> [mm]</th><th class="n">Elements</th><th class="n">Change</th><th class="n">Misfit</th>${mod ? '<th class="n">K<sub>0</sub> [kN/mm]</th><th class="n">F<sub>max</sub> [kN]</th>' : '<th class="n">F at 10 mm [N]</th><th class="n">F at 40 mm [N]</th><th class="n">ε of the face over 40 mm [‰]</th>'}<th class="n">Steps above 5 %</th><th class="n">Computed in</th></tr></thead><tbody>
+      ${q.rows.map(r => `<tr><td style="white-space:nowrap"><button class="btn sm primary" data-send="${i}:${r.l_e}">To Simulation</button>${!mod ? (r.l_e === R.current ? ' <span class="chip info">coupons</span>' : ` <button class="btn sm" data-use="${r.l_e}">For the coupons</button>`) : ""}${r.change === 0 ? ' <span class="chip">finest</span>' : r.change != null && r.change <= R.tol ? ' <span class="chip" style="background:var(--okw);color:var(--ok)">converged</span>' : r.change != null ? ' <span class="chip warn">not converged</span>' : ""}</td><td class="n">${fmt(r.l_e, 1)}</td><td class="n">${r.elements ?? "–"}</td><td class="n" style="white-space:nowrap">${r.change != null ? fmt(100 * r.change, 1) + " %" : "–"}</td><td class="n">${r.misfit != null ? misChip(r.misfit) : "–"}</td>
+        ${mod ? `<td class="n">${fmt(r.K0 / 1e3, 2)}</td><td class="n">${fmt(r.F_max / 1e3, 2)}</td>` : `<td class="n">${fmt(r.F10, 0)}</td><td class="n">${fmt(r.F40, 0)}</td><td class="n">${r.eps_face != null ? fmt(1e3 * r.eps_face, 2) : "–"}</td>`}<td class="n">${r.bad} of ${r.steps}</td><td class="n">${hms(r.dt_s)}</td></tr>`).join("")}</tbody></table></div><div class="chart" id="me-${i}" style="margin-top:14px"></div></div></div>`).join("");
+  const sh = [.35, .6, .8, 1, 1, 1];
+  R.studies.forEach((q, i) => { const ser = R.mean ? [{x: R.mean.x, y: R.mean.F.map(v => v * D.Fs), color: "#111", width: 2.4, label: "tests' mean"}] : [];
+    q.rows.forEach((r, k) => ser.push({x: r.w, y: r.F.map(v => v * D.Fs), color: COL[q.law], opacity: sh[k], width: 1.7, label: fmt(r.l_e, 1) + " mm"}));
+    chart($("me-" + i), {series: ser, xlabel: D.x, ylabel: D.F, xname: "w [mm]", xd: 1, yd: D.Fd, height: 290}); });
+  box.querySelectorAll("[data-send]").forEach(b => b.onclick = () => { const [i, l] = b.dataset.send.split(":"), q = R.studies[+i], m = R.material || q.material || {}; sendToSim({law: q.law, E: m.E ?? S.P.concrete.E, nu: m.nu ?? S.P.concrete.nu, f_t: m.f_t, f_c: m.f_c ?? S.P.concrete.f_c, G_F: m.G_F, E_r: m.E_r, f_ru: m.f_ru, A_warp: m.A_warp, A_weft: m.A_weft, l_x: m.l_x, id: m.id}, +l); });
+  box.querySelectorAll("[data-use]").forEach(b => b.onclick = async () => { await api(apiP("/mesh/default"), {method: "POST", body: JSON.stringify({l_e: +b.dataset.use})}); S.P.calibration.fe.mesh = +b.dataset.use; toast("Element size of the coupons set"); J.shown = null; loadJob(); });
+}
+async function renderMaterials() {
+  const box = $("results"); let sets = [];
+  try { sets = (await api("/api/materials")).sets; } catch (e) {}
+  box.innerHTML = `<div class="card"><div class="card-h"><h2>Materials</h2><span class="sub">${sets.length} input sets of the finished jobs</span></div><div class="card-b" style="padding:0;overflow:auto">
+    <table class="t"><thead><tr><th></th><th>Project</th><th>Job</th><th>Law</th><th>Set</th><th>On</th><th class="n">E<sub>c</sub> [MPa]</th><th class="n">f<sub>c</sub> [MPa]</th><th class="n">f<sub>t</sub> [MPa]</th><th class="n">G<sub>F</sub> [N/mm]</th><th class="n">E<sub>r</sub> [GPa]</th><th class="n">f<sub>ru</sub> [MPa]</th><th class="n">l<sub>e</sub> [mm]</th><th>Misfit</th></tr></thead><tbody>
+    ${sets.map((q, i) => `<tr><td><button class="btn sm primary" data-m="${i}">To Simulation</button></td><td>${esc(q.project)}</td><td><a href="#" data-job="${esc(q.job)}">${esc(q.job)}</a></td><td style="white-space:nowrap"><span class="dot" style="display:inline-block;color:${COL[q.law]};margin-right:6px"></span>${LAW[q.law]}</td><td>${q.set === "own" ? "own" : "common"}</td><td>${q.target}</td><td class="n">${fmt(q.E, 0)}</td><td class="n">${fmt(q.f_c, 1)}</td><td class="n">${fmt(q.f_t, 2)}</td><td class="n">${fmt(q.G_F, 2)}</td><td class="n">${fmt(q.E_r / 1000, 0)}</td><td class="n">${q.f_ru >= 1e5 ? "no rupture" : fmt(q.f_ru, 0)}</td><td class="n">${q.l_e != null ? fmt(q.l_e, 0) : "–"}</td><td style="white-space:nowrap">${Object.entries(q.misfit).map(([k, v]) => `${k} ${misChip(v)}`).join(" ")}</td></tr>`).join("") || `<tr><td colspan="14"><div class="empty"><b>No materials yet</b></div></td></tr>`}</tbody></table></div></div>`;
+  box.querySelectorAll("[data-m]").forEach(b => b.onclick = () => sendToSim(sets[+b.dataset.m]));
+  box.querySelectorAll("[data-job]").forEach(a => a.onclick = e => { e.preventDefault(); J.sel = a.dataset.job; J.shown = null; showStep("jobs"); });
+}
+
+/* ---------------------------------------------------------------- 5 results */
+async function loadResults() {
+  try { S.results = await api(`/api/projects/${encodeURIComponent(S.name)}/results`); } catch (e) { S.results = null; }
+  updateChecks();
+}
+const fruText = v => v == null || v >= 1e5 ? "no rupture" : fmt(v, 0) + " MPa";
+function misChip(v) { if (v == null) return "–"; const p = 100 * v; return `<span class="chip ${p < 5 ? "" : p < 10 ? "warn" : "bad"}" style="${p < 5 ? "background:var(--okw);color:var(--ok)" : ""}">${fmt(p, 1)} %</span>`; }
+function renderResults(R, box) {
+  const laws = Object.keys(R.curves).map(k => k.split("/")[0]).filter((v, i, a) => a.indexOf(v) === i), kinds = Object.keys(R.means);
+  const setCol = k => k === "common" ? "#16202c" : COL[k];
+  const hasU = R.sets.some(s => s.eps_u != null), mt = kinds.filter(k => k !== "module").length ? ["tension", "bending"] : ["module"], CR = R.crushing;
+  const setOf = (s, l) => { const k = `${l}/${s.key === "common" ? "common" : "own"}`, m = R.materials[k], P_ = R.inputs.specimens.bending; return {law: l, id: `${R.project}/${R.job}/${k}`, E: m.E, nu: m.nu, f_t: m.f_t, f_c: m.f_c, G_F: m.G_F, E_r: m.E_r, f_ru: m.f_ru, A_warp: P_.A_r, A_weft: P_.A_weft, l_x: P_.spacing, l_e: R.l_e, label: `${R.project} · ${R.job}`}; };
+  box.innerHTML = `
+  <div class="grid3">${R.sets.map(s => `<div class="setcard" style="--c:${setCol(s.key)}"><h3>${esc(s.label)}</h3>
+      <dl><dt>f<sub>t</sub></dt><dd>${fmt(s.f_t, 2)} MPa</dd><dt>G<sub>F</sub></dt><dd>${fmt(s.G_F, 2)} N/mm</dd><dt>E<sub>r</sub></dt><dd>${fmt(s.E_r / 1000, 0)} GPa</dd><dt>f<sub>ru</sub></dt><dd>${fruText(s.f_ru)}</dd>${s.eps_u != null ? `<dt>ε<sub>u</sub></dt><dd>${fmt(100 * s.eps_u, 2)} %</dd>` : ""}${R.l_e ? `<dt>l<sub>e</sub></dt><dd>${fmt(R.l_e, 0)} mm</dd>` : ""}</dl>
+      <div class="mis">${Object.entries(s.misfit).map(([l, m]) => `<span class="muted" style="font-size:12px;width:100%">${LAW[l]}: ${Object.entries(m).map(([k, v]) => `${k} ${misChip(v)}`).join(" ")}</span>`).join("")}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${Object.keys(s.misfit).map(l => `<button class="btn sm primary" data-send="${esc(s.key)}|${l}">${LAW[l]} to Simulation</button>`).join("")}</div></div>`).join("")}</div>
+  ${CR ? `<div class="card"><div class="card-h"><h2>Failure of the bending coupons</h2><span class="sub">crushing</span></div><div class="card-b" style="padding:6px 18px"><table class="t"><tbody>
+    <tr><td>ε<sub>cu</sub> from the tests' largest moment</td><td class="n">${fmt(1e3 * CR.eps_cu, 2)} ‰</td><td class="muted">per test ${CR.eps_cu_tests.map(v => v == null ? "–" : fmt(1e3 * v, 2)).join(", ")} ‰</td></tr>
+    <tr><td>m<sub>R</sub> of the tests, of the parabola at ε<sub>c2</sub> = ${fmt(1e3 * CR.eps_c2, 2)} ‰</td><td class="n">${fmt(CR.m_R, 3)}, ${fmt(CR.m_parabola, 3)} kN m</td><td></td></tr>
+    <tr><td>Rovings at crushing</td><td class="n">${fmt(CR.T, 1)} kN, ${fmt(100 * CR.eps_r, 2)} %</td><td class="muted">${fmt(100 * CR.utilisation, 0)} % of n<sub>t</sub> = ${fmt(CR.n_t, 2)} kN</td></tr>
+    <tr><td>w at F<sub>cr</sub> = ${fmt(CR.F_cr, 0)} N</td><td class="n">tests ${fmt(R.w_fail, 1)} mm</td><td class="muted">${Object.entries(R.curves).map(([k, c]) => `${LAW[k.split("/")[0]]} ${k.split("/")[1]} ${c.w_crush != null ? fmt(c.w_crush, 1) : "–"} mm`).join(" · ")}</td></tr></tbody></table></div></div>` : ""}
+  <div class="card"><div class="card-h"><h2>Input sets</h2><span class="grow"></span><button class="btn sm" id="dl-mat">Input sets (JSON)</button><button class="btn sm" id="dl-all">Results (JSON)</button><button class="btn sm" id="cp-py">Copy as Python</button></div><div class="card-b" style="padding:6px 18px;overflow:auto">
+    <table class="t"><thead><tr><th>Input set</th><th class="n">E<sub>c</sub> [MPa]</th><th class="n">f<sub>c</sub> [MPa]</th><th class="n">f<sub>t</sub> [MPa]</th><th class="n">G<sub>F</sub> [N/mm]</th><th class="n">E<sub>r</sub> [GPa]</th><th class="n">f<sub>ru</sub> [MPa]</th>${hasU ? '<th class="n">ε<sub>u</sub> [%]</th>' : ""}${laws.map(l => mt.map(k => `<th class="n">${LAW[l]} ${k}</th>`).join("")).join("")}</tr></thead>
+    <tbody>${R.sets.map(s => `<tr><td style="font-weight:600">${esc(s.label)}</td><td class="n">${fmt(R.inputs.concrete.E, 0)}</td><td class="n">${fmt(R.inputs.concrete.f_c, 1)}</td><td class="n">${fmt(s.f_t, 2)}</td><td class="n">${fmt(s.G_F, 2)}</td><td class="n">${fmt(s.E_r / 1000, 0)}</td><td class="n">${s.f_ru >= 1e5 ? "no rupture" : fmt(s.f_ru, 1)}</td>${hasU ? `<td class="n">${fmt(100 * s.eps_u, 2)}</td>` : ""}${laws.map(l => mt.map(k => `<td class="n">${s.misfit[l] ? fmt(100 * s.misfit[l][k], 1) + " %" : "–"}</td>`).join("")).join("")}</tr>`).join("")}</tbody></table></div></div>
+  <div class="grid2">${kinds.map(k => `<div class="card"><div class="card-h"><h2>${KIND[k].title}</h2></div><div class="card-b"><div class="chart" id="r-${k}"></div></div></div>`).join("")}</div>
+  ${R.paths ? `<div class="card"><div class="card-h"><h2>The searches</h2><span class="sub">the largest misfit of the iterates</span></div><div class="card-b"><div class="chart" id="r-paths"></div></div></div>` : ""}`;
+  for (const kind of kinds) {
+    const D = KIND[kind], ser = (R.tests[kind] || {curves: []}).curves.map((c, i) => ({x: c.x.map(v => v * D.xs), y: c.F.map(v => v * D.Fs), color: "#b9c2ce", width: 1, label: i ? null : "tests", tip: false}));
+    ser.push({x: R.means[kind].x.map(v => v * D.xs), y: R.means[kind].F.map(v => v * D.Fs), color: "#111", width: 2.6, label: "tests' mean"});
+    for (const [k, c] of Object.entries(R.curves)) { const [l, s] = k.split("/"); ser.push({x: c[kind].x.map(v => v * D.xs), y: c[kind].F.map(v => v * D.Fs), color: COL[l], width: 2, dash: s === "common" ? "6 4" : null, label: `${LAW[l]} · ${s}`}); }
+    chart($("r-" + kind), {series: ser, xlabel: D.x, ylabel: D.F, xname: kind === "tension" ? "ε [‰]" : "w [mm]", xd: D.xd, yd: D.Fd, height: 360, xmax: Math.max(...R.means[kind].x) * D.xs * (kind === "tension" ? 1.25 : 1.4)});
+  }
+  if (R.paths) chart($("r-paths"), {series: Object.entries(R.paths).map(([k, h]) => ({x: h.map(q => q.it), y: h.map(q => 100 * q.m), color: setCol(k) === "#16202c" ? "#6a1b9a" : setCol(k), width: 2, label: k === "common" ? "common" : LAW[k] + " alone"})), xlabel: "iteration", ylabel: "largest misfit [%]", xname: "iteration", xd: 0, yd: 2, height: 260});
+  box.querySelectorAll("[data-send]").forEach(b => b.onclick = () => { const [k, l] = b.dataset.send.split("|"); sendToSim(setOf(R.sets.find(s => s.key === k), l)); });
+  const dl = (name, obj) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], {type: "application/json"})); a.download = name; a.click(); };
+  $("dl-mat").onclick = () => dl(`${S.name}_${R.job}_input_sets.json`, R.materials);
+  $("dl-all").onclick = () => dl(`${S.name}_${R.job}.json`, R);
+  $("cp-py").onclick = () => { const py = "MATS = {\n" + Object.entries(R.materials).map(([k, m]) => `    (${JSON.stringify(m.law)}, ${JSON.stringify(m.set)}): dict(law=${JSON.stringify(m.law)}, set=${JSON.stringify(m.set)}, E=${m.E}, f_t=${m.f_t}, f_c=${m.f_c}, G_F=${m.G_F}, E_r=${m.E_r}, f_ru=${m.f_ru}),`).join("\n") + "\n}\n";
+    navigator.clipboard.writeText(py).then(() => toast("Copied the input sets as Python"), () => toast("Copy not allowed by the browser")); };
+}
+
+/* ---------------------------------------------------------------- 5 FE runs: the list and the 3-D viewer */
+S.runs = []; S.sel = null;
+async function loadRuns() {
+  if (!S.name) return;
+  try { S.runs = (await api(`/api/projects/${encodeURIComponent(S.name)}/runs`)).runs; } catch (e) { toast(e.message); return; }
+  renderRuns();
+}
+function renderRuns() {
+  const law = $("runs-law").value, cur = $("runs-cur").checked;
+  const rows = S.runs.filter(r => (!law || r.law === law) && (!cur || r.current));
+  const nd = rows.filter(r => r.state === "done").length;
+  $("runs-sub").textContent = `${rows.length} runs · ${nd} done${rows.some(r => r.state === "running") ? " · " + rows.filter(r => r.state === "running").length + " running" : ""} · click a run to open it`;
+  const best = Math.min(...rows.filter(r => r.misfit != null).map(r => r.misfit));
+  $("runs-table").innerHTML = `<thead><tr><th>Law</th><th class="n">f<sub>t</sub> [MPa]</th><th class="n">G<sub>F</sub> [N/mm]</th><th class="n">E<sub>r</sub> [GPa]</th><th>State</th><th class="n">F<sub>max</sub> [N]</th><th class="n">at w [mm]</th><th class="n">Misfit (bending)</th><th class="n">Steps ≤ 5 %</th><th class="n">Time</th><th></th></tr></thead><tbody>` +
+    (rows.map(r => `<tr data-run="${esc(r.law + "/" + r.name)}" class="${S.sel === r.law + "/" + r.name ? "sel" : ""}"><td><span class="dot" style="display:inline-block;color:${COL[r.law]};margin-right:6px"></span>${LAW[r.law]}</td>
+      <td class="n">${fmt(r.f_t, 2)}</td><td class="n">${fmt(r.G_F, 2)}</td><td class="n">${fmt(r.E_r / 1000, 0)}</td>
+      <td>${{done: '<span class="chip" style="background:var(--okw);color:var(--ok)">done</span>', running: '<span class="chip info">running</span>', failed: '<span class="chip bad" title="' + esc(r.error || "") + '">failed</span>', stopped: '<span class="chip warn">stopped</span>'}[r.state]}</td>
+      <td class="n">${fmt(r.F_max, 0)}</td><td class="n">${fmt(r.w_at, 1)}</td><td class="n">${r.misfit != null ? (r.misfit === best ? "<b>" : "") + fmt(100 * r.misfit, 1) + " %" + (r.misfit === best ? "</b>" : "") : "–"}</td>
+      <td class="n">${r.steps ? r.converged + " / " + r.steps : "–"}</td><td class="n">${r.dt_s ? hms(r.dt_s) : "–"}</td>
+      <td>${r.found ? `<span class="chip info">found · ${esc(r.found)}</span>` : ""}${r.current ? "" : '<span class="chip">other geometry</span>'}</td></tr>`).join("")
+      || `<tr><td colspan="11"><div class="empty"><b>No runs yet</b>The runs appear here as the calibration computes them.</div></td></tr>`) + "</tbody>";
+  $("runs-table").querySelectorAll("tr[data-run]").forEach(tr => tr.onclick = () => { const [l, n] = tr.dataset.run.split("/"); openRun(l, n); });
+}
+$("runs-law").onchange = renderRuns; $("runs-cur").onchange = renderRuns; $("runs-reload").onclick = loadRuns;
+setInterval(() => { if (S.step === "runs" && S.tab === "calibration" && !document.hidden && J.list.some(q => ["running", "starting"].includes(q.state))) loadRuns(); }, 5000);
+
+const V = {cache: new Map()};
+function viewerInit() {
+  if (V.renderer) return;
+  const el = $("v3d");
+  V.renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); V.renderer.setPixelRatio(window.devicePixelRatio || 1);
+  el.insertBefore(V.renderer.domElement, el.firstChild);
+  V.scene = new THREE.Scene(); V.camera = new THREE.PerspectiveCamera(30, 1, 1, 20000); V.camera.up.set(0, 0, 1);
+  V.scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const dl = new THREE.DirectionalLight(0xffffff, 0.65); dl.position.set(0.4, -0.8, 1); V.scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(-0.5, 0.6, -0.4); V.scene.add(dl2);
+  V.orb = {th: -0.95, ph: 1.05, r: 900, tg: new THREE.Vector3()};
+  let drag = null;
+  el.addEventListener("mousedown", e => { drag = {x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2}; e.preventDefault(); });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+  window.addEventListener("mouseup", () => drag = null);
+  window.addEventListener("mousemove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) { const s = V.orb.r / 700, cam = V.camera, right = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 1);
+      V.orb.tg.addScaledVector(right, -dx * s).addScaledVector(up, dy * s); }
+    else { V.orb.th -= dx * 0.008; V.orb.ph = Math.min(Math.PI - 0.05, Math.max(0.05, V.orb.ph - dy * 0.008)); }
+    viewerRender(); });
+  el.addEventListener("wheel", e => { e.preventDefault(); V.orb.r *= Math.exp(e.deltaY * 0.0012); viewerRender(); }, {passive: false});
+  new ResizeObserver(() => viewerRender()).observe(el);
+}
+function viewerRender() {
+  if (!V.renderer) return;
+  const el = $("v3d"), W = el.clientWidth, H = el.clientHeight; V.renderer.setSize(W, H); V.camera.aspect = W / H; V.camera.updateProjectionMatrix();
+  const o = V.orb; V.camera.position.set(o.tg.x + o.r * Math.sin(o.ph) * Math.cos(o.th), o.tg.y + o.r * Math.sin(o.ph) * Math.sin(o.th), o.tg.z + o.r * Math.cos(o.ph));
+  V.camera.lookAt(o.tg); V.renderer.render(V.scene, V.camera);
+}
+function heat(t) { t = Math.min(1, Math.max(0, t)); const c = [[0.86, 0.88, 0.91], [0.99, 0.85, 0.45], [0.96, 0.45, 0.16], [0.70, 0.06, 0.10]], k = t * 3, i = Math.min(2, Math.floor(k)), f = k - i;
+  return c[i].map((v, j) => v + f * (c[i + 1][j] - v)); }
+function rovCol(t) { t = Math.min(1, Math.max(0, t)); return [0.04 + 0.9 * t, 0.34 + 0.2 * t - 0.4 * t * t, 0.82 - 0.75 * t]; }
+async function openRun(law, name) {
+  S.sel = law + "/" + name; renderRuns();
+  const D = await api(`/api/projects/${encodeURIComponent(S.name)}/runs/${law}/${encodeURIComponent(name)}`);
+  $("viewer").classList.remove("hidden");
+  if (D.state !== "done") { $("v-title").textContent = `${LAW[law]} · not finished`; $("v-info").innerHTML = `<div class="console" style="grid-column:1/-1;height:200px">${esc((D.log || []).join("\n"))}</div>`; return; }
+  V.D = D; V.cache.clear(); viewerInit();
+  $("v-title").textContent = `${LAW[law]} · f_t ${fmt(D.values.f_t, 2)} MPa · G_F ${fmt(D.values.G_F, 2)} N/mm · E_r ${fmt(D.values.E_r / 1000, 0)} GPa`;
+  $("v-sub").textContent = `${D.info.mesh.tets} elements · ${D.info.mesh.pieces} roving pieces · ${D.steps.w.length} steps · computed in ${hms(D.dt_s)}`;
+  // the scene: surface, mesh edges, supports, load, rovings
+  for (const o of [...V.scene.children]) if (!o.isLight) V.scene.remove(o);
+  const X = D.nodes, T = D.tris, nt = T.length / 3;
+  const pos = new Float32Array(nt * 9), col = new Float32Array(nt * 9).fill(0.86);
+  V.surf = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.9}));
+  V.surf.geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3)); V.surf.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  V.edges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0x52606f, transparent: true, opacity: 0.22}));
+  V.edges.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(nt * 18), 3));
+  V.scene.add(V.surf, V.edges);
+  const pc = D.pieces, np_ = pc.length / 6;
+  V.rov = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({vertexColors: true}));
+  V.rov.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pc), 3)); V.rov.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(np_ * 6).fill(0.2), 3));
+  V.rov.renderOrder = 10; V.rov.material.depthTest = false; V.rov.material.transparent = true; V.scene.add(V.rov);      // drawn last, through the concrete
+  const lineObj = (pts, color) => { const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))); return new THREE.Line(g, new THREE.LineBasicMaterial({color})); };
+  const bb = new THREE.Box3(); for (let i = 0; i < X.length; i += 3) bb.expandByPoint(new THREE.Vector3(X[i], X[i + 1], X[i + 2]));
+  const L = bb.max.x - bb.min.x, h = bb.max.z - bb.min.z;
+  for (const side of ["left", "right"]) { const s = D.supports[side]; V.scene.add(lineObj(s, 0x16202c));
+    for (const p of [s[0], s[Math.floor(s.length / 2)], s[s.length - 1]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(h * 0.45, h * 0.9, 16), new THREE.MeshLambertMaterial({color: side === "left" ? 0x16202c : 0x5d6979}));
+      c.rotation.x = Math.PI / 2; c.position.set(p[0], p[1], p[2] - h * 0.45); V.scene.add(c); } }
+  V.loadObjs = [lineObj(D.load, 0xc0262d)];
+  for (const p of [D.load[0], D.load[Math.floor(D.load.length / 2)], D.load[D.load.length - 1]]) V.loadObjs.push(new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(p[0], p[1], p[2] + h * 4), h * 3.6, 0xc0262d, h * 1.2, h * 0.6));
+  V.loadObjs.forEach(o => V.scene.add(o));
+  V.orb = Object.assign(V.orb, {tg: new THREE.Vector3((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, (bb.min.z + bb.max.z) / 2), r: L * 1.25, th: -1.05, ph: 1.12});
+  V.home = {...V.orb, tg: V.orb.tg.clone()};
+  $("v-step").max = D.steps.w.length - 1; $("v-step").value = D.snap ? D.steps.w.length - 1 : 0;
+  renderRunInfo(D);
+  await viewerStep(+$("v-step").value);
+  $("viewer").scrollIntoView({behavior: "smooth", block: "start"});
+}
+async function viewerStep(k) {
+  const D = V.D; if (!D) return;
+  let st = null;
+  if (D.snap) { st = V.cache.get(k); if (!st) { st = await api(`/api/projects/${encodeURIComponent(S.name)}/runs/${D.law}/${encodeURIComponent(D.name)}/step/${k}`); V.cache.set(k, st); } }
+  V.k = k; const X = D.nodes, T = D.tris, nt = T.length / 3, s = Math.max(0, parseFloat($("v-scale").value) || 0), u = st?.u;
+  const pos = V.surf.geometry.attributes.position.array, col = V.surf.geometry.attributes.color.array, ep = V.edges.geometry.attributes.position.array;
+  const P = i => [X[3 * i] + (u ? s * u[3 * i] : 0), X[3 * i + 1] + (u ? s * u[3 * i + 1] : 0), X[3 * i + 2] + (u ? s * u[3 * i + 2] : 0)];
+  const field = $("v-field").value, f = st && field !== "none" ? st[field] : null;
+  let fmax = 0; if (f) { const srt = [...f].sort((a, b) => a - b); fmax = Math.max(srt[Math.floor(0.995 * (srt.length - 1))], 1e-6); }
+  for (let t = 0; t < nt; t++) {
+    const v = [P(T[3 * t]), P(T[3 * t + 1]), P(T[3 * t + 2])], c = f ? heat(f[t] / fmax) : [0.86, 0.88, 0.91];
+    for (let a = 0; a < 3; a++) for (let j = 0; j < 3; j++) { pos[9 * t + 3 * a + j] = v[a][j]; col[9 * t + 3 * a + j] = c[j]; }
+    const E = [v[0], v[1], v[1], v[2], v[2], v[0]]; for (let a = 0; a < 6; a++) for (let j = 0; j < 3; j++) ep[18 * t + 3 * a + j] = E[a][j];
+  }
+  V.surf.geometry.attributes.position.needsUpdate = true; V.surf.geometry.attributes.color.needsUpdate = true; V.surf.geometry.computeVertexNormals();
+  V.edges.geometry.attributes.position.needsUpdate = true;
+  // rovings: each piece end moved with its host element, coloured by strain, red where broken
+  const rp = V.rov.geometry.attributes.position.array, pu = st?.piece_u, pc = D.pieces;
+  for (let i = 0; i < rp.length; i++) rp[i] = pc[i] + (pu ? s * pu[i] : 0);
+  V.rov.geometry.attributes.position.needsUpdate = true;
+  const rc = V.rov.geometry.attributes.color.array, ps = st?.piece_strain, br = st?.broken, eu = V.D.info.material.f_ru && V.D.info.material.E_r ? 1.01 * V.D.info.material.f_ru / V.D.info.material.E_r : null;
+  const emax = ps ? Math.max(...ps, 1e-6) : 1;
+  for (let i = 0; i < rc.length / 6; i++) { const c = br && br[i] ? [0.75, 0.05, 0.1] : ps ? rovCol(ps[i] / (eu && eu < 0.5 ? eu : emax)) : [0.04, 0.34, 0.82];
+    for (let a = 0; a < 2; a++) for (let j = 0; j < 3; j++) rc[6 * i + 3 * a + j] = c[j]; }
+  V.rov.geometry.attributes.color.needsUpdate = true;
+  V.rov.visible = $("v-rov").checked; V.edges.visible = $("v-edges").checked; V.surf.material.opacity = $("v-rov").checked ? 0.55 : 0.95;
+  const w = D.steps.w[k], F = D.steps.F[k];
+  $("v-stepinfo").textContent = `${k + 1} of ${D.steps.w.length} · w ${fmt(w, 1)} mm · F ${fmt(F, 0)} N · ${(D.steps.broken[k] || 0)} pieces broken`;
+  $("v-legend").innerHTML = (f ? `<b>${field === "crack" ? "largest tensile strain" : "largest compressive strain"}</b><div class="cbar" style="background:linear-gradient(90deg,${[0, .33, .66, 1].map(t => "rgb(" + heat(t).map(x => Math.round(255 * x)).join(",") + ")").join(",")})"></div><div style="display:flex;justify-content:space-between"><span>0</span><span>${fmt(1e3 * fmax, 2)} ‰</span></div>` : D.snap ? "" : "<b>no snapshots</b><br>the mesh at rest only")
+    + (ps ? `<div style="margin-top:6px"><b>rovings</b>: blue → orange to ${eu && eu < 0.5 ? "the rupture strain" : fmt(1e3 * emax, 1) + " ‰"}, <span style="color:#bf0d1a">red broken</span></div>` : "")
+    + `<div style="margin-top:6px"><span style="color:#16202c">▲</span> supports · <span style="color:#c0262d">▼</span> imposed deflection</div>`;
+  viewerRender(); runChart(k);
+}
+function runChart(k) {
+  const D = V.D, ser = [];
+  if (D.mean) ser.push({x: D.mean.x, y: D.mean.F, color: "#111", width: 2.4, label: "tests' mean"});
+  ser.push({x: [0, ...D.steps.w], y: [0, ...D.steps.F], color: COL[D.law], width: 2, label: "this run"});
+  chart($("v-chart"), {series: ser, xlabel: "deflection w [mm]", ylabel: "force F [N]", xname: "w [mm]", xd: 1, yd: 0, height: 420, points: [{x: D.steps.w[k], y: D.steps.F[k], color: COL[D.law], fill: "#fff", r: 6}]});
+}
+function renderRunInfo(D) {
+  const I = D.info, kv = o => `<dl class="kv">${Object.entries(o).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;   // keys: static HTML
+  $("v-info").innerHTML = `<div class="setcard" style="--c:${COL[D.law]}"><h3>Material</h3>${kv({law: I.material.law, "E<sub>c</sub>": fmt(I.material.E, 0) + " MPa", "f<sub>c</sub>": fmt(I.material.f_c, 1) + " MPa", "f<sub>t</sub>": fmt(I.material.f_t, 2) + " MPa", "G<sub>F</sub>": fmt(I.material.G_F, 3) + " N/mm", "E<sub>r</sub>": fmt(I.material.E_r / 1000, 0) + " GPa", rupture: I.material.f_ru > 1e5 ? "off (calibration)" : fmt(I.material.f_ru, 0) + " MPa", "stress update": I.material.stress_update})}</div>
+    <div class="setcard" style="--c:#5d6979"><h3>Mesh</h3>${kv({span: fmt(I.geometry.span, 0) + " mm", overhang: fmt(I.geometry.overhang, 0) + " mm", section: fmt(I.geometry.b, 0) + " × " + fmt(I.geometry.h, 0) + " mm", warp: I.geometry.warp, weft: I.geometry.weft, "z<sub>r</sub>": fmt(I.geometry.z_r, 1) + " mm", nodes: I.mesh.nodes, elements: I.mesh.tets + " (" + I.mesh.element_type + ")", "element size": fmt(I.mesh.element, 0) + " mm", "roving pieces": I.mesh.pieces + ", " + I.mesh.rovings})}</div>
+    <div class="setcard" style="--c:#c0262d"><h3>Boundary conditions</h3>${I.bc.map(b => `<div style="margin:8px 0"><b style="font-size:12.5px">${esc(b.where)}</b><div class="muted" style="font-size:12.5px">${esc(b.what)} · ${b.nodes} nodes</div></div>`).join("")}</div>`;
+  $("v-steps").innerHTML = `<table class="t"><thead><tr><th class="n">Step</th><th class="n">w [mm]</th><th class="n">F [N]</th><th class="n">Iterations</th><th class="n">Residual</th><th class="n">Broken pieces</th></tr></thead><tbody>${D.steps.w.map((w, i) => `<tr><td class="n">${i + 1}</td><td class="n">${fmt(w, 2)}</td><td class="n">${fmt(D.steps.F[i], 1)}</td><td class="n">${D.steps.iters[i] ?? "–"}</td><td class="n" style="${D.steps.relres[i] > 0.0501 ? "color:var(--bad);font-weight:600" : ""}">${D.steps.relres[i] != null ? (100 * D.steps.relres[i]).toFixed(2) + " %" : "–"}</td><td class="n">${D.steps.broken[i] ?? "–"}</td></tr>`).join("")}</tbody></table>`;
+}
+let stepT = null;
+$("v-step").oninput = e => { clearTimeout(stepT); const k = +e.target.value; stepT = setTimeout(() => viewerStep(k), 60); };
+for (const id of ["v-field", "v-scale", "v-rov", "v-edges"]) $(id).onchange = () => viewerStep(V.k || 0);
+$("v-reset").onclick = () => { if (V.home) { V.orb = {...V.home, tg: V.home.tg.clone()}; viewerRender(); } };
+
+/* ---------------------------------------------------------------- the N-M section */
+const NMC = {envelope: "#ef6c00", triangle: "#00838f", trilinear: "#6a1b9a"};
+async function renderNM() {
+  const box = $("nm"); if (!S.name) return;
+  let D; try { D = await api(`/api/projects/${encodeURIComponent(S.name)}/nm` + (S.nmEr ? `?E_r=${S.nmEr}&eps_cu=${S.nmCu || 0}` : "")); } catch (e) { box.innerHTML = `<div class="card"><div class="empty"><b>No N–M yet</b>${esc(e.message)}</div></div>`; return; }
+  const q = D.strengths; S.nmEr = D.E_r;
+  const ser = lim => [["envelope", "analytical envelope, parabola-rectangle (Hawkins et al. 2018)"], ["triangle", "triangle (Scholzen et al. 2015)"], ["trilinear", "tri-linear, triangular stress point (Hawkins et al. 2017)"]].map(([k, l]) => ({x: D[k].M, y: D[k].N, color: NMC[k], width: k === "envelope" ? 2.2 : 1.8, dash: k === "trilinear" ? "6 4" : null, label: l, tip: false}));
+  const pts = [...q.Nt.map(v => ({x: 0, y: v, color: "#111", fill: "#111", r: 4})), ...q.Mb.map(v => ({x: v, y: 0, color: "#111", fill: "#fff", r: 4.5}))];
+  const F = D.section;
+  box.innerHTML = `<div class="card"><div class="card-h"><h2>N–M interaction of the coupon section</h2><span class="sub">per ${fmt(S.P.specimens.bending.b, 0)} mm width; ● largest force of each tension test, ○ largest moment of each bending test</span></div>
+      <div class="card-b"><div class="fields" style="grid-template-columns:repeat(4,minmax(120px,1fr));align-items:end;margin-bottom:12px">
+        <div class="field"><label>E<sub>r</sub> of the rovings</label><div class="ig"><input type="number" id="nm-er" value="${D.E_r / 1000}"><span>GPa</span></div></div>
+        <div class="field"><label>Crushing strain ε<sub>cu</sub></label><div class="ig"><input type="number" id="nm-cu" step="0.1" value="${+(1e3 * D.eps_cu).toFixed(2)}"><span>‰</span></div></div></div>
+      <div class="subgrid"><div class="chart" id="nm-all"></div><div class="chart" id="nm-near"></div></div></div></div>
+    <div class="card"><div class="card-h"><h2>Values</h2></div><div class="card-b" style="padding:6px 18px"><table class="t"><tbody>
+      <tr><td>n<sub>t</sub>, the tension tests' mean largest force</td><td class="n">${fmt(q.n_t, 2)} kN</td></tr><tr><td>m<sub>R</sub>, the bending tests' mean largest moment</td><td class="n">${fmt(q.m_R, 3)} kN m</td></tr>
+      <tr><td>n<sub>c</sub> = f<sub>c</sub> b h</td><td class="n">${fmt(q.n_c, 1)} kN</td></tr><tr><td>f<sub>ru</sub> = n<sub>t</sub>/A<sub>f</sub>, and its strain at E<sub>r</sub></td><td class="n">${fmt(q.f_ru, 0)} MPa, ${fmt(100 * q.eps_fu, 2)} %</td></tr>
+      <tr><td>ε<sub>c2</sub> = 2 f<sub>c</sub>/E, peak of the parabola</td><td class="n">${fmt(1e3 * D.eps_c2, 2)} ‰</td></tr>
+      <tr><td>ε<sub>cu</sub> from the bending tests' largest moment (failure by crushing)</td><td class="n">${fmt(1e3 * D.crushing.eps_cu, 2)} ‰</td></tr>
+      <tr><td>Moment at N = 0 with ε<sub>cu</sub> = ε<sub>c2</sub></td><td class="n">${fmt(D.crushing.m_parabola, 3)} kN m</td></tr>
+      <tr><td>Envelope at N = 0</td><td class="n">${fmt(D.at_N0.M, 3)} kN m, rovings ${fmt(D.at_N0.T, 1)} kN (${fmt(100 * D.at_N0.eps_r, 2)} %)</td></tr>
+      <tr><td>Envelope, largest moment</td><td class="n">${fmt(D.M_max.M, 3)} kN m at N = ${fmt(D.M_max.N, 1)} kN</td></tr>
+      <tr><td>Triangular stress point (f<sub>c</sub> at one face, 0 at the other)</td><td class="n">${fmt(D.point3.m, 3)} kN m at N = ${fmt(D.point3.n, 1)} kN, η = ${fmt(D.point3.eta, 2)} on the triangle</td></tr></tbody></table></div></div>
+    <div class="card"><div class="card-h"><h2>The coupons from the section</h2><span class="sub">parabola, line to f<sub>t</sub>, Hordijk's softening over the crack spacing, no FE</span><span class="grow"></span><button class="btn primary" id="nm-fit">${F ? "Fit again" : "Fit f_t, G_F, E_r"}</button></div>
+      <div class="card-b" id="nm-fits">${F ? "" : '<div class="muted">The three fits take under a minute. The search on the FE starts from the first set.</div>'}</div></div>`;
+  const W = D.triangle.M[1];
+  chart($("nm-all"), {series: ser(), xlabel: "M [kN m]", ylabel: "N [kN], tension positive", xname: "M", xd: 3, yd: 1, height: 400, xmin: -1.15 * D.M_max.M, xmax: 1.15 * D.M_max.M, ymin: -1.05 * q.n_c, ymax: 1.5 * q.n_t, points: pts});
+  chart($("nm-near"), {series: ser(), xlabel: "M [kN m]", ylabel: "N [kN], tension positive", xname: "M", xd: 3, yd: 1, height: 400, xmin: 0, xmax: 2 * W, ymin: -1.3 * q.n_t, ymax: 1.3 * q.n_t, points: pts});
+  const again = () => { S.nmEr = +$("nm-er").value * 1000; S.nmCu = +$("nm-cu").value / 1000; renderNM(); };
+  $("nm-er").onchange = again; $("nm-cu").onchange = again;
+  $("nm-fit").onclick = async () => { $("nm-fit").disabled = true; $("nm-fits").innerHTML = '<div class="muted">Fitting, under a minute ...</div>'; try { await api(`/api/projects/${encodeURIComponent(S.name)}/nm/fit`, {method: "POST"}); renderNM(); } catch (e) { toast(e.message); $("nm-fit").disabled = false; } };
+  if (F) {
+    $("nm-fits").innerHTML = `<table class="t"><thead><tr><th>Set</th><th class="n">f<sub>t</sub> [MPa]</th><th class="n">G<sub>F</sub> [N/mm]</th><th class="n">E<sub>r</sub> [GPa]</th><th class="n">Tension</th><th class="n">Bending</th><th class="n">Computed in</th></tr></thead><tbody>${F.fits.map(r => `<tr><td>${esc(r.label)}</td><td class="n">${fmt(r.f_t, 2)}</td><td class="n">${fmt(r.G_F, 2)}</td><td class="n">${fmt(r.E_r / 1e3, 0)}</td><td class="n">${misChip(r.rho_T)}</td><td class="n">${misChip(r.rho_B)}</td><td class="n">${hms(r.dt_s)}</td></tr>`).join("")}</tbody></table>
+      <div class="subgrid" style="margin-top:14px"><div class="chart" id="nm-t"></div><div class="chart" id="nm-b"></div></div>`;
+    const cols = ["#ef6c00", "#00838f", "#6a1b9a"];
+    for (const [kind, id] of [["tension", "nm-t"], ["bending", "nm-b"]]) { const K = KIND[kind];
+      const ser2 = F.tests[kind].map((c, i) => ({x: c.x.map(v => v * K.xs), y: c.F.map(v => v * K.Fs), color: "#b9c2ce", width: 1, label: i ? null : "tests", tip: false}));
+      ser2.push({x: F.means[kind].x.map(v => v * K.xs), y: F.means[kind].F.map(v => v * K.Fs), color: "#111", width: 2.4, label: "tests' mean"});
+      F.fits.forEach((r, i) => ser2.push({x: r[kind].x.map(v => v * K.xs), y: r[kind].F.map(v => v * K.Fs), color: cols[i], width: 1.9, dash: i ? "6 4" : null, label: r.label}));
+      chart($(id), {series: ser2, xlabel: K.x, ylabel: K.F, xname: kind === "tension" ? "ε [‰]" : "w [mm]", xd: K.xd, yd: K.Fd, height: 340, xmax: Math.max(...F.means[kind].x) * K.xs * (kind === "tension" ? 1.1 : 1.3)}); }
+  }
+}
+
+/* ---------------------------------------------------------------- the design of experiments */
+const D_ = {name: "", live: false, doc: null};
+const DF = [["a", "a [mm]"], ["b", "b [mm]"], ["c", "c [mm]"], ["e_x", "e_x [mm]"], ["e_y", "e_y [mm]"], ["gamma", "γ [rad]"], ["h", "h [mm]"]];
+function template() { const f = $("simframe"); try { return f.contentWindow && f.contentWindow.caseJSON ? JSON.parse(f.contentWindow.caseJSON()) : null; } catch (e) { return null; } }
+async function renderDOE() {
+  const box = $("doe"), T = template();
+  if (!T) { box.innerHTML = '<div class="card"><div class="empty"><b>Loading the model of the Simulation ...</b></div></div>'; return; }
+  const law = (T.analysis || {}).law || "linear", P0 = T.parameters;
+  let L = {designs: []}; try { L = await api("/sim/doe"); } catch (e) {}
+  if (!D_.name && L.designs.length) D_.name = L.designs[0];
+  box.innerHTML = `<div class="card"><div class="card-h"><h2>Template</h2><span class="sub">the model of the Simulation tab; each point changes only the factors below</span></div><div class="card-b"><div class="derived" style="margin:0"><span>Kind <b>${esc(T.kind)}</b></span><span>Assembly <b>${T.assembly && T.assembly.n_x ? T.assembly.n_x + " × " + T.assembly.n_y + " units" : "single module"}</b></span><span>Model <b>${{linear: "linear elastic", c2: "Cementitious2", m7: "M7"}[law]}</b></span><span>Mesh <b>${fmt(T.mesh_size, 0)} mm</b></span><span>Supports <b>${T.supports.length}</b></span><span>Loads <b>${T.loads.length}</b></span>${law !== "linear" ? `<span>f<sub>t</sub> <b>${fmt(T.analysis.f_t, 2)} MPa</b></span><span>G<sub>F</sub> <b>${fmt(T.analysis.G_F, 2)} N/mm</b></span><span>E<sub>r</sub> <b>${fmt(T.analysis.E_r / 1000, 0)} GPa</b></span><span>f<sub>ru</sub> <b>${fmt(T.analysis.f_ru, 0)} MPa</b></span>` : ""}</div>${T.supports.length && T.loads.length ? "" : '<div class="banner warn" style="margin-top:10px">Define the supports and loads on the Simulation tab first.</div>'}</div></div>
+    <div class="card"><div class="card-h"><h2>Design</h2><span class="grow"></span><select class="sel" id="doe-method"><option value="sobol">Sobol (scrambled)</option><option value="halton">Halton (scrambled)</option><option value="lhs">Latin hypercube</option><option value="full">Full factorial</option></select>
+       <div class="ig" style="width:110px" id="doe-nbox"><input type="number" id="doe-n" value="20" min="2"><span>points</span></div>
+       <label class="toggle" style="font-size:12.5px"><input type="checkbox" id="doe-flat" ${Math.abs(P0.c - P0.a * (1 - Math.sin(P0.gamma)) / Math.cos(P0.gamma) ** 2) < 0.01 ? "checked" : ""}><span class="sw"></span>keep flat (c follows a, γ)</label>
+       <div class="ig" style="width:190px"><input type="text" id="doe-name" value="doe_1"><span>name</span></div><button class="btn primary" id="doe-new">Create the points</button></div>
+      <div class="card-b" style="padding:6px 18px;overflow:auto"><table class="t doe"><thead><tr><th>Factor</th><th>Varied</th><th class="n">Template</th><th class="n">From</th><th class="n">To</th><th class="n">Levels</th></tr></thead><tbody>
+      ${DF.map(([k, l]) => `<tr><td>${l}</td><td><input type="checkbox" data-df="${k}" style="width:auto"></td><td class="n">${fmt(P0[k], k === "gamma" ? 3 : 1)}</td><td class="n"><input class="inp" type="number" step="any" data-fr="${k}" value="${+(+P0[k]).toFixed(3)}"></td><td class="n"><input class="inp" type="number" step="any" data-to="${k}" value="${+(+P0[k]).toFixed(3)}"></td><td class="n"><input class="inp" type="number" data-lv="${k}" min="1" value="3"></td></tr>`).join("")}</tbody></table>
+      <div class="muted" id="doe-count" style="padding:8px 0"></div></div></div>
+    <div id="doe-res"></div>`;
+  const factors = () => DF.filter(([k]) => box.querySelector(`[data-df=${k}]`).checked).map(([k]) => ({name: k, min: +box.querySelector(`[data-fr=${k}]`).value, max: +box.querySelector(`[data-to=${k}]`).value, levels: +box.querySelector(`[data-lv=${k}]`).value}));
+  const count = () => { const f = factors(), m = $("doe-method").value, smp = m !== "full"; const n = smp ? +$("doe-n").value : f.reduce((a, q) => a * Math.max(1, q.levels), f.length ? 1 : 0); $("doe-nbox").style.display = smp ? "" : "none";
+    box.querySelectorAll("[data-lv]").forEach(i => { i.disabled = smp; i.style.opacity = smp ? 0.35 : 1; });
+    const p2 = m === "sobol" && n > 1 && (n & (n - 1)) ? ` Sobol is evenly balanced at a power of two (${2 ** Math.floor(Math.log2(n))} or ${2 ** Math.ceil(Math.log2(n))}).` : "";
+    $("doe-count").textContent = `${n} points; every point is checked by the geometry, a module the constraints refuse is listed and not run.${p2}`; };
+  box.querySelectorAll("input,select").forEach(i => i.addEventListener("change", count)); count();
+  $("doe-new").onclick = async () => { const f = factors(); if (!f.length) { toast("Tick at least one factor"); return; } const name = $("doe-name").value.trim() || "doe";
+    $("doe-new").disabled = true; try { const d = await api("/sim/doe", {method: "POST", body: JSON.stringify({name, case: template(), method: $("doe-method").value, n: +$("doe-n").value, flat: $("doe-flat").checked, factors: f})}); D_.name = name; D_.doc = d; drawDesign(); toast(`${d.points.length} points`); } catch (e) { toast(e.message); } $("doe-new").disabled = false; };
+  if (D_.name) loadDesign(D_.name);
+}
+async function loadDesign(n) { try { D_.doc = await api("/sim/doe/" + encodeURIComponent(n)); drawDesign(); } catch (e) {} }
+// the label of a factor or an output with its indices as <sub> (e_x -> e<sub>x</sub>, gamma -> γ, F_max -> F<sub>max</sub>): typeset by the page around
+const DLAB = k => { const g = {gamma: "γ", alpha: "α", beta: "β", delta: "δ", kappa: "κ", sigma: "σ", eps: "ε", theta: "θ"};
+  const [h, ...r] = String(k).split("_"); return esc(g[h] || h) + (r.length ? `<sub>${esc(r.join(","))}</sub>` : ""); };
+// the points the filter lets through: the state, and a range [from, to] on every factor and output (an empty bound is open)
+function doeShown(d) { const F = D_.flt || {};
+  return d.points.filter(r => { if (F.status && (F.status === "unrun" ? !["queued", "failed", "stopped"].includes(r.status) : r.status !== F.status)) return false;
+    for (const [k, [lo, hi]] of Object.entries(F.rng || {})) { const v = k in (r.values || {}) ? r.values[k] : (r.outputs || {})[k];
+      if ((lo !== "" && lo != null) || (hi !== "" && hi != null)) { if (v == null) return false; if (lo !== "" && lo != null && v < +lo) return false; if (hi !== "" && hi != null && v > +hi) return false; } }
+    return true; }); }
+function drawDesign() {
+  const d = D_.doc, box = $("doe-res"); if (!d || !box) return;
+  D_.sel = D_.sel && D_.sel.doe === d.name ? D_.sel : Object.assign(new Set(), {doe: d.name});            // the selected points (their numbers)
+  D_.flt = D_.flt && D_.flt.doe === d.name ? D_.flt : {doe: d.name, status: "", rng: {}};
+  const keys = d.factors.map(f => f.name), outs = [...new Set(d.points.flatMap(r => Object.keys(r.outputs || {})))].filter(k => !["equilibrium", "moment", "residual", "symmetry", "steps"].includes(k));
+  const n = st => d.points.filter(r => r.status === st).length, u = {}; d.points.forEach(r => Object.assign(u, r.units || {}));
+  const yk = D_.y && outs.includes(D_.y) ? D_.y : outs[0], xk = D_.x && keys.includes(D_.x) ? D_.x : keys[0];
+  const shown = doeShown(d), sel = D_.sel, nsel = d.points.filter(r => sel.has(r.point)).length;
+  D_.shown = shown.map(r => r.point);
+  // the progress of the whole design: the points computed (done, failed or stopped) and the share of the running ones, over the points that run
+  const runnable = d.points.filter(r => r.status !== "invalid"), ended = runnable.filter(r => ["done", "failed", "stopped"].includes(r.status)).length;
+  const run = runnable.filter(r => r.status === "running"), frac = runnable.length ? (ended + run.reduce((a, r) => a + (r.percent || 0) / 100, 0)) / runnable.length : 0;
+  const secs = runnable.filter(r => r.status === "done" && r.seconds).map(r => r.seconds), left = runnable.length - ended - run.reduce((a, r) => a + (r.percent || 0) / 100, 0);
+  const eta = secs.length && (run.length || n("queued")) ? secs.reduce((a, b) => a + b, 0) / secs.length * left / Math.max(1, Math.min(D_.par || 4, run.length || 1)) : null;
+  // keep the typing and the scroll across the redraws of the poll
+  const ae = document.activeElement, focus = ae && box.contains(ae) && ae.dataset && (ae.dataset.fk ? `[data-fk="${ae.dataset.fk}"][data-fb="${ae.dataset.fb}"]` : ae.id ? "#" + ae.id : null), caret = focus && ae.selectionStart;
+  const scroll = (box.querySelector(".doe-scroll") || {}).scrollTop || 0;
+  const fin = (k, b) => `<input class="inp" type="number" step="any" data-fk="${esc(k)}" data-fb="${b}" placeholder="${b ? "to" : "from"}" value="${esc(((D_.flt.rng[k] || [])[b]) ?? "")}" style="width:62px">`;
+  const isOn = r => sel.has(r.point), allShown = shown.length && shown.every(isOn);
+  box.innerHTML = `<div class="card"><div class="card-h"><h2>${esc(d.name)}</h2><span class="sub">${d.points.length} points · ${n("done")} done · ${n("running")} running · ${n("queued")} queued · ${n("invalid")} refused · ${n("failed")} failed</span><span class="grow"></span>
+      <a class="btn sm" id="doe-csv" href="/sim/doe/${encodeURIComponent(d.name)}/csv${nsel ? "?points=" + [...sel].join(",") : ""}" download="${esc(d.name)}${nsel ? "_selected" : ""}.csv" title="${nsel ? "the selected points" : "every point"}">CSV${nsel ? ` (${nsel})` : ""}</a><div class="ig" style="width:120px" title="nonlinear runs at once; linear runs go one by one"><input type="number" id="doe-par" min="1" max="12" value="${D_.par || 4}"><span>at once</span></div>
+      ${nsel ? `<button class="btn primary" id="doe-run" title="the selected points that are queued, failed or stopped">Run the ${nsel} selected</button>` : `<button class="btn primary" id="doe-run" ${n("queued") ? "" : "disabled"}>Run the queued points</button>`}</div>
+      <div class="card-b" style="padding:10px 18px 4px"><div class="case-bar" title="points computed (done, failed, stopped) and the share of the running ones, over the ${runnable.length} points that run"><div class="bar big"><div style="width:${(100 * frac).toFixed(1)}%"></div></div>
+        <span class="muted" style="white-space:nowrap;font-variant-numeric:tabular-nums">${(100 * frac).toFixed(0)} % · ${ended} of ${runnable.length} computed${run.length ? ` · ${run.length} running` : ""}${n("queued") ? ` · ${n("queued")} queued` : ""}${eta != null ? ` · about ${hms(eta)} left` : ""}</span></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 2px;font-size:12.5px"><b>Select</b><button class="btn sm" id="doe-sall">all ${d.points.length}</button><button class="btn sm" id="doe-sshown" title="the points the filter shows">shown ${shown.length}</button><button class="btn sm" id="doe-snone">none</button>
+        <span class="muted">${nsel} selected${shown.length < d.points.length ? ` · ${shown.length} of ${d.points.length} shown` : ""}</span><span class="grow"></span>
+        <b>Filter</b><select class="sel" id="doe-fst" title="the state of the points">${[["", "every state"], ["done", "done"], ["running", "running"], ["queued", "queued"], ["failed", "failed"], ["invalid", "refused"], ["unrun", "to run (queued, failed, stopped)"]].map(([v, l]) => `<option value="${v}" ${D_.flt.status === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <button class="btn sm" id="doe-fclr" title="every point again">clear</button></div></div>
+      <div class="card-b doe-scroll" style="padding:0;max-height:420px;overflow:auto"><table class="t doe"><thead><tr><th><input type="checkbox" class="cb" id="doe-sh" title="select the shown points" ${allShown ? "checked" : ""}></th><th class="n">#</th><th>State</th>${keys.map(k => `<th class="n">${DLAB(k)}</th>`).join("")}${outs.map(k => `<th class="n">${DLAB(k)}${u[k] ? ` [${esc(u[k])}]` : ""}</th>`).join("")}<th class="n">Computed in</th><th></th></tr>
+      <tr class="frow"><th></th><th></th><th></th>${[...keys, ...outs].map(k => `<th class="n" style="padding:4px 6px">${fin(k, 0)} ${fin(k, 1)}</th>`).join("")}<th></th><th></th></tr></thead><tbody>
+      ${shown.map(r => `<tr${isOn(r) ? ' style="background:#f3f7ff"' : ""}><td><input type="checkbox" class="cb" data-pt="${r.point}" ${isOn(r) ? "checked" : ""}></td><td class="n">${r.point}</td><td style="min-width:150px">${r.status === "running" ? `<div class="case-bar"><div class="bar"><div style="width:${r.percent || 0}%"></div></div><span class="muted">${fmt(r.percent, 0)} %</span></div>` : r.status === "queued" ? `<div class="case-bar" title="queued: waits for a free slot"><div class="bar"><div style="width:0%"></div></div><span class="muted">queued</span></div>` : esc(r.status || "")}${r.error ? ` <span class="muted" title="${esc(r.error)}">why?</span>` : ""}</td>${keys.map(k => `<td class="n">${fmt(r.values[k], k === "gamma" ? 3 : 1)}</td>`).join("")}${outs.map(k => `<td class="n">${r.outputs && r.outputs[k] != null ? fmt(r.outputs[k], 3) : "–"}</td>`).join("")}<td class="n">${r.seconds ? hms(r.seconds) : "–"}</td><td>${r.results_url ? `<button class="btn sm" data-open="${esc(r.job_name)}">Open</button>` : ""}</td></tr>`).join("")}
+      ${shown.length ? "" : `<tr><td colspan="${5 + keys.length + outs.length}" class="muted" style="padding:14px">No point passes the filter.</td></tr>`}</tbody></table></div></div>
+    ${outs.length && keys.length ? `<div class="card"><div class="card-h"><h2>Effect</h2><span class="sub">the shown points; the selected ones in orange</span><span class="grow"></span><select class="sel" id="doe-y">${outs.map(k => `<option value="${esc(k)}" ${k === yk ? "selected" : ""}>${esc(k)}</option>`).join("")}</select><span class="muted">against</span><select class="sel" id="doe-x">${keys.map(k => `<option value="${esc(k)}" ${k === xk ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></div><div class="card-b"><div class="chart" id="doe-ch"></div></div></div>` : ""}`;
+  const redraw = () => drawDesign();
+  $("doe-par").onchange = e => { D_.par = +e.target.value; };
+  $("doe-run").onclick = async () => { D_.live = true; D_.par = +$("doe-par").value; const body = {parallel: D_.par}; if (sel.size) body.points = [...sel];
+    D_.doc = await api(`/sim/doe/${encodeURIComponent(d.name)}/run`, {method: "POST", body: JSON.stringify(body)}); drawDesign(); };
+  $("doe-sall").onclick = () => { d.points.forEach(r => sel.add(r.point)); redraw(); };
+  $("doe-sshown").onclick = () => { shown.forEach(r => sel.add(r.point)); redraw(); };
+  $("doe-snone").onclick = () => { sel.clear(); redraw(); };
+  $("doe-sh").onchange = e => { shown.forEach(r => e.target.checked ? sel.add(r.point) : sel.delete(r.point)); redraw(); };
+  box.querySelectorAll("[data-pt]").forEach(c => c.onchange = () => { c.checked ? sel.add(+c.dataset.pt) : sel.delete(+c.dataset.pt); redraw(); });
+  $("doe-fst").onchange = e => { D_.flt.status = e.target.value; redraw(); };
+  $("doe-fclr").onclick = () => { D_.flt.status = ""; D_.flt.rng = {}; redraw(); };
+  box.querySelectorAll("[data-fk]").forEach(i => i.oninput = () => { const k = i.dataset.fk, r = D_.flt.rng[k] || ["", ""]; r[+i.dataset.fb] = i.value; D_.flt.rng[k] = r;
+    clearTimeout(D_.ft); D_.ft = setTimeout(redraw, 350); });
+  box.querySelectorAll("[data-open]").forEach(b => b.onclick = async () => { const f = $("simframe"); appTab("post"); if (f.contentWindow.__openRun) await f.contentWindow.__openRun(b.dataset.open); });
+  const sc = box.querySelector(".doe-scroll"); if (sc) sc.scrollTop = scroll;
+  if (focus) { const el = box.querySelector(focus); if (el) { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} } }
+  if ($("doe-ch")) { const pts = shown.filter(r => r.outputs && r.outputs[yk] != null).map(r => ({x: r.values[xk], y: r.outputs[yk], color: isOn(r) ? "#d55e00" : "#0b57d0", fill: isOn(r) ? "#d55e00" : "#0b57d0", r: isOn(r) ? 5.5 : 4.5}));
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    if (pts.length) { const dx = (Math.max(...xs) - Math.min(...xs)) || Math.abs(xs[0]) * 0.1 || 1; chart($("doe-ch"), {series: [{x: [Math.min(...xs) - .05 * dx, Math.max(...xs) + .05 * dx], y: [0, 0], color: "#e3e8ef", width: 1}], xlabel: xk, ylabel: yk + (u[yk] ? ` [${u[yk]}]` : ""), xname: xk, xd: 3, yd: 3, height: 300, xmin: Math.min(...xs) - .05 * dx, xmax: Math.max(...xs) + .05 * dx, ymin: 0, ymax: Math.max(...ys) * 1.1 || 1, points: pts}); } else $("doe-ch").innerHTML = '<div class="muted">No results yet.</div>';
+    $("doe-y").onchange = e => { D_.y = e.target.value; drawDesign(); }; $("doe-x").onchange = e => { D_.x = e.target.value; drawDesign(); }; }
+}
+
+window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz = setTimeout(() => { if (S.step === "experiments" && S.tests) renderTests(); if (S.step === "jobs" && J.doc) { J.shown = null; loadJob(); } }, 200); });
+// the WB1.0 module in the post-processing: #tab=post&view=wb10&run=<c2|m7|...>&field=<w_cr|sigma_1|...>&k=<step>&show=<concrete|textile|composite>&scale=<times>
+// a link to a view: #tab=<calibration|simulation|doe|post>&project=<name>&step=<experiments|specimens|nm|new|jobs|runs|results>&job=<id>&run=<law>/<run>
+const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+S.pv = H.view === "wb10" ? "wb10" : store.get("pv") || "sim";      // the view of the post-processing: the runs of the Simulation, or the WB1.0 module
+document.querySelectorAll("#postbox button").forEach(b => b.onclick = () => { S.pv = b.dataset.pv; store.set("pv", S.pv); appTab("post"); });
+appTab(H.tab || store.get("tab") || "calibration");
+(async () => {
+  try {
+    if (H.project) store.set("project", H.project);
+    if (H.project && H.step) store.set("step." + H.project, H.step);
+    await loadProjects(H.project);
+    if (H.project && !S.projects.some(p => p.name === H.project)) {          // a hidden project (name starting with _) opened by its link
+      $("project").insertAdjacentHTML("beforeend", `<option value="${esc(H.project)}">${esc(H.project)}</option>`); $("project").value = H.project; await openProject(H.project); }
+    if (H.job) { J.sel = H.job; J.shown = null; }
+    if (H.step) showStep(H.step);
+    if (H.run) { const [l, n] = H.run.split("/"); await openRun(l, n); }
+  } catch (e) { toast(e.message); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+{
+ "name": "m7cmp_wb10q_consistent",
+ "kind": "TMS",
+ "parameters": {
+  "a": 250.0,
+  "b": 403.75,
+  "c": 161.23510165213114,
+  "e_x": 71.5,
+  "e_y": 0.0,
+  "gamma": 0.583,
+  "h": 15.0
+ },
+ "assembly": [],
+ "module_quarter": true,
+ "web": {
+  "t_xz": 15.0,
+  "z_top": 144.6
+ },
+ "symmetry": {
+  "x": 0.0,
+  "y": 0.0,
+  "factor": 4
+ },
+ "mesh_size": 40.0,
+ "tie": "nts",
+ "self_weight": true,
+ "material": {
+  "E_c": 24000.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 2,
+  "include": true
+ },
+ "supports": [
+  {
+   "module": 0,
+   "facet": 0,
+   "line": [
+    [
+     0.0,
+     286.40848960875877,
+     101.27602938641779
+    ],
+    [
+     259.6025322337116,
+     286.4069803497879,
+     101.27549570197255
+    ]
+   ],
+   "directions": [
+    "z"
+   ],
+   "rel": [
+    {
+     "edge": [
+      3,
+      0
+     ],
+     "t": 0.7524140938582417
+    },
+    {
+     "edge": [
+      1,
+      4
+     ],
+     "t": 0.24758987106515357
+    }
+   ]
+  },
+  {
+   "module": 0,
+   "edge": [
+    3,
+    4
+   ],
+   "directions": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 8,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 9,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 10,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 15,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 2,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 3,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 7,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -12.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     6
+    ]
+   ],
+   "edges": [],
+   "lines": [
+    [
+     0,
+     7,
+     [
+      165.0,
+      2.6827,
+      148.6651
+     ],
+     [
+      350.0,
+      2.6827,
+      148.6651
+     ]
+    ]
+   ],
+   "scale": "f_ct",
+   "lines_rel": [
+    [
+     {
+      "tri": [
+       13,
+       14,
+       15
+      ],
+      "w": [
+       0.9852973572256836,
+       0.00765487340224892,
+       0.007047769372067548
+      ]
+     },
+     {
+      "tri": [
+       13,
+       14,
+       15
+      ],
+      "w": [
+       0.40986967448851397,
+       0.5830825561394185,
+       0.007047769372067548
+      ]
+     }
+    ]
+   ]
+  }
+ ],
+ "analysis": {
+  "law": "m7",
+  "n_steps": 30,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "WB1.0 ATENA deck",
+  "E": 24000.0,
+  "nu": 0.2,
+  "f_t": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "band_max": 26.5,
+  "solver": {
+   "tangent": "consistent",
+   "consistent": {
+    "reg": 0.0
+   }
+  }
+ },
+ "facts": {
+  "symmetry_facets": 7
+ },
+ "mesh_profile": "tailored",
+ "preset": "wb10_module_quarter_tailored",
+ "title": "WB1.0 \u00b7 module quarter, tailored Hex27, M7, consistent tangent",
+ "note": "M7 secant vs consistent tangent (user, 29 Nov 2026: \"we can compare m7 secant and tangent\"): from sens_wb10q_le40_p0.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the forward-mode M7 tangent (fesolver/m7_tangent.py), LU of the reduced non-symmetric matrix.",
+ "source": "as wb10_module_quarter; mesh: fesolver/tailored_mesh.py (28 Nov 2026)"
+}

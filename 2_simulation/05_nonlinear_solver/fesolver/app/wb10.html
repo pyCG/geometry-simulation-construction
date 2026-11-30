@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WB1.0 module</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--line:#e3e8ef;--line2:#cfd7e2;--text:#16202c;--muted:#5d6979;--faint:#8b96a5;--brand:#0b57d0;--brandw:#e9f1ff;
+  --ok:#15803d;--okw:#e8f6ed;--warn:#b45309;--warnw:#fdf4e3;--bad:#c0262d;--badw:#fdeced;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar b.t{font-size:14px;font-weight:600;margin-right:4px;white-space:nowrap}
+.bar label{display:flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap}
+.sel,.num{border:1px solid var(--line2);border-radius:6px;background:#fff;padding:4px 7px;color:var(--text)} #field{max-width:215px}
+.num{width:74px}
+.btn{border:1px solid var(--line2);border-radius:6px;background:#fff;padding:4px 10px;cursor:pointer}
+.btn:hover{background:#f5f8fd}
+.grow{flex:1}
+.chip{display:inline-block;border-radius:10px;padding:1px 9px;font-size:11.5px;font-weight:500;background:#eef1f5;color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--okw);color:var(--ok)} .chip.run{background:var(--brandw);color:var(--brand)} .chip.warn{background:var(--warnw);color:var(--warn)} .chip.bad{background:var(--badw);color:var(--bad)}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);gap:12px;padding:12px 16px;min-height:0}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);min-height:0}
+#v3d{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#fbfcfe,#eef2f7);cursor:grab}
+#v3d:active{cursor:grabbing}
+#v3d canvas{display:block}
+.legend{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:11px;line-height:1.35;max-width:190px}
+.legend .ttl{font-weight:600;margin-bottom:8px}
+.bands{display:grid;grid-template-columns:16px auto;column-gap:7px}
+.bands i{display:block;height:15px}
+.bands span{height:15px;position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bands span em{position:absolute;top:-7px;left:0;font-style:normal}
+.bands span em.last{top:auto;bottom:-7px}
+.legend .rv{margin-top:12px;color:var(--muted)}
+.help{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--faint)}
+.vopt{position:absolute;left:10px;top:10px;display:flex;gap:12px;align-items:center;font-size:12px;color:var(--muted)} .vopt label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.bcleg{position:absolute;left:10px;bottom:28px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:11px;line-height:1.35;max-width:330px}
+.bcleg b{display:block;margin-bottom:3px} .bcleg div{display:flex;gap:7px;align-items:flex-start;margin-top:2px} .bcleg svg{flex:none;margin-top:2px}
+.stepbar{display:flex;align-items:center;gap:10px;padding:7px 12px}
+.stepbar input[type=range]{flex:1;accent-color:var(--brand)}
+#stepinfo{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)} #eq{white-space:nowrap}
+#chartcard{flex:1 1 55%;display:flex;flex-direction:column;padding:8px 10px 4px}
+#chart{flex:1;min-height:0;position:relative}
+#chart svg{display:block;width:100%;height:100%}
+.cleg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:11.5px;color:var(--muted);padding:0 2px 2px}
+.cleg i{display:inline-block;width:16px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:5px}
+#infocard{flex:0 0 auto;padding:6px 12px 10px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs button{border:0;background:none;padding:6px 10px 5px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:12px}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:900px){.main{grid-template-columns:1fr}body{overflow:auto;height:auto}#v3d{min-height:420px}}
+</style>
+<script src="/vendor/three.min.js"></script>
+</head>
+<body>
+<div class="bar">
+  <b class="t" id="ttl">WB1.0 module</b>
+  <label>Run<select class="sel" id="run"></select></label><span class="chip" id="state"></span>
+  <label>Field<select class="sel" id="field"></select></label>
+  <label title="the largest value of the colours; empty: the range of the step">Limit<input class="num" id="limit" type="number" min="0" step="any" placeholder="auto" style="width:64px"></label>
+  <label title="the colours span the range of all steps"><input type="checkbox" id="allsteps">all steps</label>
+  <label title="the displacements drawn this many times larger">Scale<input class="num" id="scale" type="number" min="0" step="1" value="1" style="width:52px">×</label>
+</div>
+<div class="main" id="main">
+  <div class="col">
+    <div class="card" id="v3d"><div class="legend" id="legend"></div><div class="help">drag: rotate · shift-drag: pan · wheel: zoom</div><div class="bcleg" id="bcleg"></div><div class="vopt"><button class="btn" id="reset" style="font-size:12px">Reset view</button><label title="the concrete alone, the textile alone, or both: the concrete translucent with the rovings inside">Show<select class="sel" id="show" style="padding:2px 5px"><option value="concrete">concrete</option><option value="textile">textile</option><option value="composite">composite</option></select></label><label><input type="checkbox" id="mesh" checked>mesh</label><label title="the supports and the load as arrows"><input type="checkbox" id="bc" checked>boundary conditions</label></div></div>
+    <div class="card stepbar"><button class="btn" id="play" title="play the steps">▶</button><span style="color:var(--muted)">Step</span>
+      <input type="range" id="step" min="0" max="0" value="0"><span id="stepinfo"></span><span id="eq"></span></div>
+  </div>
+  <div class="col">
+    <div class="card" id="chartcard"><div class="cleg" id="cleg"></div><div id="chart"></div></div>
+    <div class="card" id="infocard"><div class="tabs" id="tabs"></div><dl class="kv" id="info"></dl></div>
+  </div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const api = async u => { const r = await fetch(u); if (!r.ok) { let m = r.statusText; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); } return r.json(); };
+const hms = s => { s = Math.round(s); return `${Math.floor(s / 3600)}h${String(Math.floor(s / 60) % 60).padStart(2, "0")}m${String(s % 60).padStart(2, "0")}s`; };
+const sig = v => { if (!isFinite(v)) return "–"; if (v === 0) return "0"; const a = Math.abs(v); return a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : a >= 0.01 ? v.toFixed(3) : v.toExponential(1); };
+const COL = {c2: "#ef6c00", m7: "#00838f"}, NB = 12, BC = {roller: 0x00549f, held: 0x6a1b9a, load: 0xc0262d};
+const S = {runs: [], run: null, D: null, C: null, k: 0, cache: new Map(), timer: null, play: null, tab: "material"};
+const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+let CW = [];
+function cw(t) {                                                  // coolwarm, t in 0..1 -> [r, g, b] in 0..255
+  t = Math.min(1, Math.max(0, t)); const x = t * (CW.length - 1), i = Math.min(CW.length - 2, Math.floor(x)), f = x - i;
+  return CW[i].map((v, j) => v + f * (CW[i + 1][j] - v));
+}
+const lin = c => { const q = new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace); return [q.r, q.g, q.b]; };
+
+/* ---------------------------------------------------------------- the scene */
+const V = {};
+function initView() {
+  const el = $("v3d");
+  V.renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); V.renderer.setPixelRatio(window.devicePixelRatio || 1);
+  el.insertBefore(V.renderer.domElement, el.firstChild);
+  V.scene = new THREE.Scene(); V.camera = new THREE.PerspectiveCamera(28, 1, 5, 40000); V.camera.up.set(0, 0, 1);
+  V.scene.add(new THREE.AmbientLight(0xffffff, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(0.4, -0.8, 1); V.scene.add(dl);
+  V.orb = {th: -1.0, ph: 1.0, r: 2000, tg: new THREE.Vector3()};
+  let drag = null;
+  el.addEventListener("mousedown", e => { drag = {x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2}; e.preventDefault(); });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+  window.addEventListener("mouseup", () => drag = null);
+  window.addEventListener("mousemove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) { const s = V.orb.r / 1300, right = new THREE.Vector3().setFromMatrixColumn(V.camera.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(V.camera.matrix, 1);
+      V.orb.tg.addScaledVector(right, -dx * s).addScaledVector(up, dy * s); }
+    else { V.orb.th -= dx * 0.008; V.orb.ph = Math.min(Math.PI - 0.05, Math.max(0.05, V.orb.ph - dy * 0.008)); }
+    render(); });
+  el.addEventListener("wheel", e => { e.preventDefault(); V.orb.r *= Math.exp(e.deltaY * 0.0012); render(); }, {passive: false});
+  new ResizeObserver(() => { render(); drawChart(); }).observe($("main"));
+  V.tex = new THREE.DataTexture(new Uint8Array(4 * NB), NB, 1, THREE.RGBAFormat); V.tex.magFilter = V.tex.minFilter = THREE.NearestFilter; V.tex.colorSpace = THREE.SRGBColorSpace;
+  for (let i = 0; i < NB; i++) { const c = cw((i + 0.5) / NB); V.tex.image.data.set([Math.round(c[0]), Math.round(c[1]), Math.round(c[2]), 255], 4 * i); }
+  V.tex.needsUpdate = true;
+  V.matField = new THREE.MeshBasicMaterial({map: V.tex, side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+  V.matPlain = new THREE.MeshLambertMaterial({color: 0xd9dee5, side: THREE.DoubleSide, flatShading: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+}
+function render() {
+  if (!V.renderer) return;
+  const el = $("v3d"), W = el.clientWidth, Hh = el.clientHeight; if (!W || !Hh) return;
+  V.renderer.setSize(W, Hh); V.camera.aspect = W / Hh; V.camera.updateProjectionMatrix();
+  const o = V.orb; V.camera.position.set(o.tg.x + o.r * Math.sin(o.ph) * Math.cos(o.th), o.tg.y + o.r * Math.sin(o.ph) * Math.sin(o.th), o.tg.z + o.r * Math.cos(o.ph));
+  V.camera.lookAt(o.tg); V.renderer.render(V.scene, V.camera);
+}
+function buildScene(D) {
+  for (const o of [...V.scene.children]) if (!o.isLight) V.scene.remove(o);
+  const N = D.n, P = D.pieces_n;
+  V.pos = new THREE.BufferAttribute(new Float32Array(D.nodes), 3); V.uv = new THREE.BufferAttribute(new Float32Array(2 * N).fill(0.5), 2);
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", V.pos); g.setAttribute("uv", V.uv); g.setIndex(D.tris);
+  V.surf = new THREE.Mesh(g, V.matField);
+  const line = (idx, color, opacity) => { const q = new THREE.BufferGeometry(); q.setAttribute("position", V.pos); q.setIndex(idx); return new THREE.LineSegments(q, new THREE.LineBasicMaterial({color, transparent: true, opacity})); };
+  V.meshLines = line(D.mesh_edges, 0x3d4756, 0.22); V.featLines = line(D.edges, 0x16202c, 0.95);
+  const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(D.pieces), 3)); rg.setAttribute("color", new THREE.BufferAttribute(new Float32Array(6 * P), 3));
+  V.rov = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, depthTest: false})); V.rov.renderOrder = 10;
+  V.scene.add(V.surf, V.meshLines, V.featLines, V.rov);
+  const bb = new THREE.Box3().setFromBufferAttribute(V.pos), sz = bb.getSize(new THREE.Vector3());
+  // the boundary conditions: an arrow at the node, along the displacement it concerns, its tip on the node (it follows the deformed node)
+  V.bcLen = 0.062 * sz.x; V.bc = new THREE.Group(); V.bcArrows = [];
+  for (const a of D.bc.arrows) { const d = new THREE.Vector3(...a.dir), L = a.kind === "held" ? 0.7 * V.bcLen : V.bcLen;
+    const ar = new THREE.ArrowHelper(d, new THREE.Vector3(), L, BC[a.kind], 0.34 * L, 0.17 * L); for (const o of [ar.line, ar.cone]) { o.material.depthTest = false; o.material.transparent = true; o.renderOrder = 20; }     // drawn last, over the module
+    V.bc.add(ar); V.bcArrows.push({ar, node: a.node, d, L}); }
+  V.scene.add(V.bc);
+  $("bcleg").innerHTML = `<b>Boundary conditions</b>` + D.bc.legend.map(q => `<div><svg width="26" height="10" viewBox="0 0 26 10"><path d="M1 5H18" stroke="${"#" + BC[q.kind].toString(16).padStart(6, "0")}" stroke-width="2"/><path d="M17 1 25 5 17 9z" fill="${"#" + BC[q.kind].toString(16).padStart(6, "0")}"/></svg><span>${esc(q.text)}</span></div>`).join("");
+  V.orb = {tg: bb.getCenter(new THREE.Vector3()), r: 1.02 * 0.5 * sz.length() / Math.sin(0.5 * V.camera.fov * Math.PI / 180), th: -1.0, ph: 1.0}; V.home = {...V.orb, tg: V.orb.tg.clone()};
+}
+
+/* ---------------------------------------------------------------- one step */
+async function stepData(k) {
+  const key = S.run + "/" + k; let a = S.cache.get(key);
+  if (!a) { const r = await fetch(`/api/wb10/runs/${S.run}/step/${k}`); if (!r.ok) throw new Error("step " + (k + 1) + " is not saved"); a = new Float32Array(await r.arrayBuffer());
+    S.cache.set(key, a); if (S.cache.size > 40) S.cache.delete(S.cache.keys().next().value); }
+  return a;
+}
+function rangeOf(f, k) {                                          // [low, high] of the colours: the step, all steps, or the limit typed in
+  const R = S.C.range[f.key] || [], lim = parseFloat($("limit").value);
+  let lo, hi;
+  if ($("allsteps").checked) { lo = Math.min(...R.map(q => q[0])); hi = Math.max(...R.map(q => q[1])); } else { [lo, hi] = R[k] || [0, 1]; }
+  if (lim > 0) { hi = lim; lo = -lim; }
+  if (!f.signed) lo = 0;
+  return [Math.min(lo, -1e-12), Math.max(hi, 1e-12)];
+}
+async function showStep(k) {
+  const D = S.D, C = S.C; if (!D || !C || !C.steps) return;
+  k = Math.max(0, Math.min(k, C.steps - 1)); S.k = k; $("step").value = k;
+  let a; try { a = await stepData(k); } catch (e) { $("stepinfo").textContent = e.message; return; }
+  if (S.k !== k) return;                                          // a later step was asked for meanwhile
+  const N = D.n, P = D.pieces_n, s = Math.max(0, parseFloat($("scale").value) || 0), X = D.nodes, pos = V.pos.array;
+  for (let i = 0; i < 3 * N; i++) pos[i] = X[i] + s * a[i];
+  V.pos.needsUpdate = true; V.surf.geometry.computeBoundingSphere();
+  for (const q of V.bcArrows) q.ar.position.set(pos[3 * q.node] - q.L * q.d.x, pos[3 * q.node + 1] - q.L * q.d.y, pos[3 * q.node + 2] - q.L * q.d.z);
+  V.bc.visible = $("bc").checked; $("bcleg").style.display = $("bc").checked ? "" : "none";
+  const show = $("show").value, rovOn = show !== "concrete", concOn = show !== "textile";      // the concrete, the textile, or both
+  const f = concOn ? D.fields.find(q => q.key === $("field").value) : null, uv = V.uv.array; let lg = [null, 0, 0];
+  for (const id of ["field", "limit", "allsteps"]) $(id).disabled = !concOn;
+  if (f) {
+    const [lo, hi] = rangeOf(f, k), j = D.layout.indexOf(f.key), o = j > 0 ? 3 * N + (j - 1) * N : -1;
+    for (let i = 0; i < N; i++) {
+      const v = o >= 0 ? a[o + i] : f.key === "u_z" ? a[3 * i + 2] : Math.hypot(a[3 * i], a[3 * i + 1], a[3 * i + 2]);
+      const t = f.signed ? (v >= 0 ? 0.5 + 0.5 * v / hi : 0.5 - 0.5 * v / lo) : v / hi;
+      uv[2 * i] = Math.min(0.9995, Math.max(0.0005, t));
+    }
+    V.uv.needsUpdate = true; lg = [f, lo, hi];
+  }
+  legend(...lg, show);
+  V.surf.visible = concOn; V.surf.material = f ? V.matField : V.matPlain; V.surf.material.opacity = show === "composite" ? 0.5 : 1; V.surf.material.depthWrite = show !== "composite";
+  V.rov.visible = rovOn; V.rov.material.depthTest = show === "textile";                         // inside the concrete the rovings are drawn through it
+  V.meshLines.visible = concOn && $("mesh").checked; V.featLines.material.opacity = concOn ? 0.95 : 0.3;
+  if (rovOn) {
+    const rp = V.rov.geometry.attributes.position.array, rc = V.rov.geometry.attributes.color.array, pc = D.pieces, o1 = 8 * N, o2 = o1 + 6 * P, o3 = o2 + P;
+    for (let i = 0; i < 6 * P; i++) rp[i] = pc[i] + s * a[o1 + i];
+    for (let p = 0; p < P; p++) { const c = a[o3 + p] > 0.5 ? [0.02, 0.02, 0.02] : S.rovcol[Math.min(NB - 1, Math.max(0, Math.floor(NB * a[o2 + p] / D.eps_ru)))];
+      for (let e = 0; e < 2; e++) { rc[6 * p + 3 * e] = c[0]; rc[6 * p + 3 * e + 1] = c[1]; rc[6 * p + 3 * e + 2] = c[2]; } }
+    V.rov.geometry.attributes.position.needsUpdate = true; V.rov.geometry.attributes.color.needsUpdate = true;
+  }
+  $("stepinfo").innerHTML = `${k + 1} of ${C.steps} · w ${C.w[k].toFixed(2)} mm · F ${C.F[k].toFixed(2)} kN · ${C.broken[k]} pieces broken`;
+  $("eq").innerHTML = C.ok[k] ? `<span class="chip ok">residual ${(100 * C.resid[k]).toFixed(1)} %</span>` : `<span class="chip bad" title="the residual of the step stayed over ${(100 * C.tol).toFixed(0)} %: this state is the best iterate, not an equilibrium">residual ${(100 * C.resid[k]).toFixed(1)} %, best iterate</span>`;
+  history.replaceState(null, "", `#run=${S.run}&field=${$("field").value}&k=${k + 1}` + (rovOn ? "&show=" + show : "") + (s !== 1 ? "&scale=" + s : ""));
+  render(); drawChart();
+}
+function legend(f, lo, hi, show) {
+  let h = "";
+  const bands = b => { let q = `<div class="bands">`;
+    for (let i = NB - 1; i >= 0; i--) { const c = cw((i + 0.5) / NB).map(Math.round);
+      q += `<i style="background:rgb(${c})"></i><span><em>${sig(b(i + 1))}</em>${i === 0 ? `<em class="last">${sig(b(0))}</em>` : ""}</span>`; }
+    return q + "</div>"; };
+  if (show === "textile") h = `<div class="ttl">strain of the rovings [‰]</div>` + bands(i => 1e3 * S.D.eps_ru * i / NB) + `<div class="rv">rupture at ${(1e3 * S.D.eps_ru).toFixed(1)} ‰, broken pieces ■</div>`;
+  if (f) {
+    const b = i => f.signed ? (i <= NB / 2 ? lo * (1 - 2 * i / NB) : hi * (2 * i / NB - 1)) : hi * i / NB;
+    h = `<div class="ttl">${esc(f.label)} [${esc(f.unit)}]</div><div class="bands">`;
+    for (let i = NB - 1; i >= 0; i--) { const c = cw((i + 0.5) / NB).map(Math.round);
+      h += `<i style="background:rgb(${c})"></i><span><em>${sig(b(i + 1))}</em>${i === 0 ? `<em class="last">${sig(b(0))}</em>` : ""}</span>`; }
+    h += "</div>";
+  }
+  if (show === "composite") h += `<div class="rv"${f ? "" : ' style="margin-top:0"'}><b>rovings</b> strain 0 <span style="color:rgb(${cw(0).map(Math.round)})">■</span> to rupture ${(1e3 * S.D.eps_ru).toFixed(1)} ‰ <span style="color:rgb(${cw(1).map(Math.round)})">■</span>, broken ■</div>`;
+  $("legend").innerHTML = h; $("legend").style.display = h ? "" : "none";
+}
+
+/* ---------------------------------------------------------------- the force against the deflection */
+function nice(a, b, n = 6) { const st = (b - a) / n, p = Math.pow(10, Math.floor(Math.log10(st))), q = [1, 2, 2.5, 5, 10].find(m => m * p >= st) * p, out = []; for (let v = Math.ceil(a / q) * q; v <= b + 1e-9; v += q) out.push(+v.toFixed(9)); return out; }
+function drawChart() {
+  const D = S.D, C = S.C, el = $("chart"); if (!D || !C) return;
+  const W = el.clientWidth, Hh = el.clientHeight; if (W < 80 || Hh < 80) return;
+  const m = {l: 44, r: 12, t: 8, b: 36}, Rf = D.references, col = COL[D.law];
+  const xmax = Math.max(12.5, ...C.w) , ymax = 1.06 * Math.max(...C.F, ...Rf.atena.F, ...Object.values(Rf.tests).map(t => t.F_R));
+  const Xp = v => m.l + v / xmax * (W - m.l - m.r), Yp = v => Hh - m.b - v / ymax * (Hh - m.t - m.b);
+  const path = (x, y) => x.map((v, i) => (i ? "L" : "M") + Xp(v).toFixed(1) + " " + Yp(y[i]).toFixed(1)).join("");
+  let g = `<svg viewBox="0 0 ${W} ${Hh}" font-family="Inter,system-ui" font-size="11">`;
+  for (const v of nice(0, ymax, 5)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="#edf0f4"/><text x="${m.l - 6}" y="${Yp(v) + 3.5}" text-anchor="end" fill="#6b7686">${v}</text>`;
+  for (const v of nice(0, xmax)) g += `<text x="${Xp(v)}" y="${Hh - m.b + 14}" text-anchor="middle" fill="#6b7686">${v}</text>`;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Hh - m.b}" y2="${Hh - m.b}" stroke="#9aa5b4"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${Hh - m.b}" stroke="#9aa5b4"/>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${Hh - 6}" text-anchor="middle" fill="#3d4756" font-size="11.5">midspan deflection w [mm]</text><text transform="translate(12 ${(m.t + Hh - m.b) / 2}) rotate(-90)" text-anchor="middle" fill="#3d4756" font-size="11.5">load F [kN]</text>`;
+  for (const [name, t] of Object.entries(Rf.tests)) g += `<path d="${path(t.w, t.F)}" fill="none" stroke="#9aa0a8" stroke-width="1"/><circle cx="${Xp(t.w_R)}" cy="${Yp(t.F_R)}" r="2.5" fill="#6b7280"/><text x="${Xp(t.w_R) + 4}" y="${Yp(t.F_R) - 4}" fill="#6b7280" font-size="10">${esc(name)}</text>`;
+  g += `<path d="${path(Rf.atena.w, Rf.atena.F)}" fill="none" stroke="#111" stroke-width="1.8"/>` + Rf.atena.w.slice(1).map((w, i) => `<rect x="${Xp(w) - 2}" y="${Yp(Rf.atena.F[i + 1]) - 2}" width="4" height="4" fill="#111"/>`).join("");
+  g += `<path d="${path([0, ...C.w], [0, ...C.F])}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  g += C.w.map((w, i) => `<circle cx="${Xp(w).toFixed(1)}" cy="${Yp(C.F[i]).toFixed(1)}" r="${C.steps > 60 ? 1.8 : 2.6}" fill="${C.ok[i] ? col : "#fff"}" stroke="${col}" stroke-width="0.9"/>`).join("");
+  g += `<circle cx="${Xp(C.w[S.k])}" cy="${Yp(C.F[S.k])}" r="6.5" fill="none" stroke="${col}" stroke-width="2.2"/><line x1="${Xp(C.w[S.k])}" x2="${Xp(C.w[S.k])}" y1="${Yp(C.F[S.k]) + 7}" y2="${Hh - m.b}" stroke="${col}" stroke-dasharray="3 3" opacity=".6"/>`;
+  g += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${Hh - m.t - m.b}" fill="transparent" style="cursor:pointer" id="hit"/></svg>`;
+  el.innerHTML = g;
+  el.querySelector("#hit").onclick = ev => { const r = el.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top; let best = 0, d = 1e18;
+    C.w.forEach((w, i) => { const q = (Xp(w) - px) ** 2 + (Yp(C.F[i]) - py) ** 2; if (q < d) { d = q; best = i; } }); stop(); showStep(best); };
+  $("cleg").innerHTML = `<span><i style="border-color:#9aa0a8"></i>tests WB1, WB2, WB3</span><span><i style="border-color:#111"></i>ATENA</span><span><i style="border-color:${col}"></i>${esc(D.name)}, this solver</span><span style="white-space:nowrap"><span style="color:${col}">○</span> residual over ${(100 * C.tol).toFixed(0)} %</span>`;
+}
+
+/* ---------------------------------------------------------------- the runs */
+const label = r => `${r.name} · ${r.n_steps} steps`;
+function stateChip() { const C = S.C; if (!C) return;
+  $("state").className = "chip " + ({done: "ok", running: "run", stopped: "warn"}[C.state] || "");
+  $("state").textContent = C.state === "running" ? `running · step ${C.steps} of ${C.n_steps} · ${hms(C.seconds)}` : C.state === "done" ? `${C.steps} steps · ${hms(C.seconds)}` : `stopped at step ${C.steps} of ${C.n_steps}`; }
+function showInfo() { const I = S.D.info, names = {material: "Material", model: "Model", bc: "Supports, load, steps"};
+  $("tabs").innerHTML = Object.keys(names).map(k => `<button data-k="${k}" class="${k === S.tab ? "on" : ""}">${names[k]}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { S.tab = b.dataset.k; showInfo(); });
+  const sub = k => esc(k).replace(/_(\w+)/, "<sub>$1</sub>");
+  $("info").innerHTML = Object.entries(I[S.tab]).map(([k, v]) => `<dt>${sub(k)}</dt><dd>${esc(v)}</dd>`).join(""); }
+async function openRun(run, k) {
+  stop(); clearInterval(S.timer); S.run = run; $("run").value = run;
+  $("stepinfo").textContent = "loading the model …";
+  [S.D, S.C] = await Promise.all([api(`/api/wb10/runs/${run}`), api(`/api/wb10/runs/${run}/curve`)]);
+  const fsel = $("field"), keep = fsel.value || H.field || "w_cr";
+  fsel.innerHTML = S.D.fields.map(f => `<option value="${f.key}">${esc(f.label)} [${esc(f.unit)}]</option>`).join("") + `<option value="none">none</option>`; fsel.value = keep; if (!fsel.value) fsel.value = "w_cr";
+  buildScene(S.D); $("step").max = Math.max(0, S.C.steps - 1); stateChip(); showInfo();
+  await showStep(k != null ? k : S.C.steps - 1);
+  if (S.C.state === "running") S.timer = setInterval(follow, 5000);
+}
+async function follow() {                                         // a run in progress: its new steps
+  if (document.hidden) return; const last = S.k >= S.C.steps - 1; let C; try { C = await api(`/api/wb10/runs/${S.run}/curve`); } catch (e) { return; }
+  if (C.steps === S.C.steps && C.state === S.C.state) { S.C.seconds = C.seconds; stateChip(); return; }
+  S.C = C; $("step").max = Math.max(0, C.steps - 1); stateChip(); if (C.state !== "running") clearInterval(S.timer);
+  if (last && !S.play) showStep(C.steps - 1); else drawChart();
+}
+function stop() { clearInterval(S.play); S.play = null; $("play").textContent = "▶"; }
+$("play").onclick = () => { if (S.play) return stop(); if (S.k >= S.C.steps - 1) S.k = -1; $("play").textContent = "❚❚";
+  let busy = false; S.play = setInterval(async () => { if (busy) return; if (S.k >= S.C.steps - 1) return stop(); busy = true; await showStep(S.k + 1); busy = false; }, 220); };
+let stepT = null;
+$("step").oninput = e => { stop(); clearTimeout(stepT); const k = +e.target.value; stepT = setTimeout(() => showStep(k), 40); };
+for (const id of ["field", "scale", "show", "mesh", "bc", "allsteps", "limit"]) $(id).onchange = () => { if (id === "field") $("limit").value = ""; showStep(S.k); };
+$("reset").onclick = () => { if (V.home) { V.orb = {...V.home, tg: V.home.tg.clone()}; render(); } };
+$("run").onchange = e => openRun(e.target.value).catch(err => $("stepinfo").textContent = err.message);
+
+if (new URLSearchParams(location.search).get("app")) $("ttl").style.display = "none";      // inside the app the tab names the page
+if (["concrete", "textile", "composite"].includes(H.show)) $("show").value = H.show; else if (H.rov) $("show").value = "composite";
+if (H.scale) $("scale").value = H.scale;
+(async () => {
+  let L; try { L = await api("/api/wb10/runs"); } catch (e) { $("main").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  CW = L.coolwarm.map(h => h.match(/\w\w/g).map(x => parseInt(x, 16))); S.rovcol = Array.from({length: NB}, (_, i) => lin(cw((i + 0.5) / NB))); S.runs = L.runs;
+  if (!L.runs.length) { $("main").innerHTML = `<div class="empty"><b>No run has kept its states yet.</b><br>python outputs/wb10_module.py c2 &nbsp;·&nbsp; python outputs/wb10_module.py m7</div>`; return; }
+  $("run").innerHTML = L.runs.map(r => `<option value="${r.run}">${esc(label(r))}</option>`).join("");
+  initView();
+  const first = L.runs.find(r => r.run === H.run) || L.runs[0];
+  openRun(first.run, H.k ? +H.k - 1 : null).catch(e => $("stepinfo").textContent = e.message);
+})();
+</script>
+</body>
+</html>

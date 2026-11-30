@@ -1,0 +1,198 @@
+{
+ "name": "WB1.0_module_quarter_Cem2_tailored",
+ "kind": "TMS",
+ "parameters": {
+  "a": 250.0,
+  "b": 403.75,
+  "c": 161.25,
+  "e_x": 71.5,
+  "e_y": 0.0,
+  "gamma": 0.583,
+  "h": 15.0
+ },
+ "assembly": [],
+ "module_quarter": true,
+ "web": {
+  "t_xz": 15.0,
+  "z_top": 144.6
+ },
+ "symmetry": {
+  "x": 0.0,
+  "y": 0.0,
+  "factor": 4
+ },
+ "mesh_size": 20.0,
+ "tie": "nts",
+ "self_weight": true,
+ "material": {
+  "E_c": 24000.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 2,
+  "include": true
+ },
+ "supports": [
+  {
+   "module": 0,
+   "facet": 0,
+   "line": [
+    [
+     0.0,
+     286.4085,
+     101.276
+    ],
+    [
+     259.6025,
+     286.407,
+     101.2755
+    ]
+   ],
+   "directions": [
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "edge": [
+    3,
+    4
+   ],
+   "directions": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 8,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 9,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 10,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 0,
+   "facet": 15,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 2,
+   "directions": [
+    "x"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 3,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  },
+  {
+   "module": 1,
+   "facet": 7,
+   "directions": [
+    "y"
+   ],
+   "symmetry": true
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -12.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     6
+    ]
+   ],
+   "edges": [],
+   "lines": [
+    [
+     0,
+     7,
+     [
+      165.0,
+      2.6827,
+      148.6651
+     ],
+     [
+      350.0,
+      2.6827,
+      148.6651
+     ]
+    ]
+   ],
+   "scale": "f_ct"
+  }
+ ],
+ "analysis": {
+  "law": "c2",
+  "n_steps": 30,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "WB1.0 ATENA deck",
+  "E": 24000.0,
+  "nu": 0.2,
+  "f_t": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67
+ },
+ "facts": {
+  "symmetry_facets": 7
+ },
+ "mesh_profile": "tailored",
+ "preset": "wb10_module_quarter_tailored",
+ "title": "WB1.0 \u00b7 module quarter, tailored Hex27 mesh",
+ "note": "the perfect module quarter with its web on the tailored mesh: Hex27, wedge tips, node planes at the textile layer, l_e 25.4 mm (2 x the roving spacing), Cementitious2, 30 steps to 12 mm",
+ "source": "as wb10_module_quarter; mesh: fesolver/tailored_mesh.py (28 Nov 2026)"
+}
