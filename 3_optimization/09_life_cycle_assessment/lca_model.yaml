@@ -107,21 +107,12 @@ price:   # EUR per unit, net, materials only
     high: 5700.0
     seen: "high = 5.7 EUR/L typed in 12_MDO, no source, looks like a small-batch lab price; low and central assumed for a series mix"
 
-lc3_mix:   # kg per m3, 90_Papers/06_JP_ManExp/tables/mix_design.tex
-  CEM_I_52_5_R: 381.0
-  calcined_clay: 224.0
-  limestone: 119.0
-  gypsum: 22.0
-  aggregate: 1171.0    # sand F38 260 + 0.1-0.5 247 + 0.5-1.0 287 + 1.0-2.0 377
-  water: 256.0
-  admixture: 10.0      # MasterSuna SBS 6080 7 + MasterGlenium ACE 460 3
-
-textile:   # one layer, 06_Manufacturing/README.md and 06_JP_ManExp/sections/impregnation.tex
+textile:   # one layer of the impregnated carbon textile
   warp_tex: 3200.0
   weft_tex: 800.0
   spacing_mm: 12.7
   rho_fibre_kg_m3: 1730.0   # 3200 tex over the warp roving area 1.85 mm2 of the dataset (user, 2026-11-06), the A_warp of the section model
-  fibre_volume_fraction: 0.55   # calibrated on the measured WB 2.0 strands, 06_Manufacturing/README.md
+  fibre_volume_fraction: 0.55   # calibrated on the measured WB 2.0 strands
   rho_resin_kg_m3: 1150.0   # assumed
 
 fasteners:   # one bolt set, mass in kg; assumed for M10 x 60 with nut, 2 washers, 3 mm inlay

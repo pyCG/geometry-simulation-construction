@@ -21,6 +21,9 @@ What they show: moving the whole Newton loop to the GPU gives 5.5×, and the rov
 operator matches the assembled one; the direct solve beats the iterative ones at this size; algebraic multigrid does not
 converge on the tangent with interface elements, which makes a preconditioner robust across interfaces the open problem.
 
+Raw files (the case, every run's `nl_meta.json` and log, the combination table) and the script that rebuilds this table:
+[`../../benchmarks/gpu_solver`](../../benchmarks/gpu_solver), `python benchmarks/make_tables.py`.
+
 ## GPU path of the solver (`../05_nonlinear_solver/fesolver`)
 
 | Part | Where |
@@ -44,7 +47,7 @@ A finite element library built step by step, Python → C++ → CUDA → matrix-
 | Geometric multigrid, Chebyshev smoother, FP32 levels | `gpufem/src/gpufem/multigrid.py` |
 | Pipelined and s-step Krylov | `gpufem/src/gpufem/krylov.py` |
 | Multi-GPU: distributed Jacobi-PCG and pipelined CG over the GPUs of one node with NCCL | `gpufem/src/gpufem/multigpu.py` |
-| Benchmarks (roofline, strong/weak scaling, CPU vs GPU) | `gpufem/benchmarks/` |
+| Benchmark scripts (roofline, strong/weak scaling, CPU vs GPU) | `gpufem/benchmarks/`; results in [`../../benchmarks`](../../benchmarks) |
 
 ### Multi-GPU scaling (NVIDIA H100, elasticity on a Hex8 box, Jacobi-PCG)
 
@@ -57,11 +60,15 @@ A finite element library built step by step, Python → C++ → CUDA → matrix-
 | weak | 2,709,792 per GPU | 4 | 987 | 0h00m01.6s | 0.97 |
 
 Weak-scaling efficiency is per iteration: the iteration count grows with the problem, the time per iteration stays nearly flat.
+Raw files (every row of the run, the job log and the job script): [`../../benchmarks/multigpu`](../../benchmarks/multigpu).
 
 ```bash
 cd gpufem
-cmake -S . -B build && cmake --build build -j      # the C++ core, into src/gpufem/
+cmake -S . -B build -DPython_EXECUTABLE=$(which python) && cmake --build build -j   # the C++ core, into src/gpufem/ (needs pybind11)
 pytest                                            # GPU tests skip without CUDA
 ```
+
+On macOS, Apple clang has no OpenMP: CMake uses Homebrew's `libomp` when it is installed and builds the core serial otherwise
+(`-DGPUFEM_OPENMP=OFF` forces serial). Apple M1 Pro, Python 3.12, pybind11 3.1.0, libomp found: `78 passed`.
 
 **Takes from:** 05 (the solver). **Hands on to:** 07 (fast runs for training data), 14 (cluster runs).

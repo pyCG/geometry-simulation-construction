@@ -41,11 +41,14 @@ A run writes `platform/14_workflow_orchestration/runs/<name>/` (not tracked): `g
 JSON per design and solver version) and `solver/fields/`, `mdo/` (dataset, cross-validation, surrogate, front), `web/index.html`
 with one data file per design, `report/report.pdf`, `manifest.json`.
 
-Smoke run (`config/smoke.yaml`, Apple M1 Pro, 3 processes, cold start): 0h00m37s in all; geometry 0h00m02s, solver
-0h00m28s (6 of 6 designs, F_cr 0.310–0.458 kN, the same values to the last digit as in the thesis tree), MDO 0h00m01s, web
-0h00m03s, report 0h00m02s.
+Smoke run (`config/smoke.yaml`, Apple M1 Pro, 3 processes, cold start, measured 29 Nov 2026): 0h00m37s on a quiet machine
+(solver 0h00m28s) and 0h01m00s under a load average of 40 (geometry 0h00m02s, solver 0h00m49s, MDO 0h00m01s, web 0h00m03s,
+report 0h00m02s); a second run finds every stamp up to date and computes nothing (0h00m02s). 6 of 6 designs solved, F_cr
+0.310–0.458 kN, the same values to the last digit as in the thesis tree.
 
-Tests: TESTLINE
+Tests (`pytest` in this folder, 0h04m16s): `49 passed, 3 skipped, 2 deselected`. Skipped: the GWP/cost coefficients against
+the MDO scripts of the thesis (not in this repository yet) and the two headless-Chrome renders of the page (no Chrome on the
+machine); deselected: the two slow golden runs (`pytest -m slow`).
 
 **Not in this repository:** the runs of the thesis (`runs/`, 27 GB) and the solver's finished simulations, so the page of a run
 shows its own designs only; the MDO scripts of the thesis (12_MDO, coming with stage 08): the MDO tab and the MDO-to-FE cases of

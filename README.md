@@ -75,23 +75,23 @@ flowchart LR
 | [01 Differentiable geometry](1_geometry/01_differentiable_geometry) | 7 parameters → folded module with exact parameter derivatives; STEP import, STL and Grasshopper export; symmetric and semi-symmetric families | Available |
 | [02 Assembly design](1_geometry/02_assembly_design) | Modules → slabs, vaults and façades that fit a given footprint | Available |
 | **2 Simulation** | | |
-| [03 Material calibration](2_simulation/03_material_calibration) | Coupon tests → parameters of the concrete and roving laws | Being added |
-| [04 Mesh generation](2_simulation/04_mesh_generation) | Structure-aware swept hexahedral meshes (Hex20R, Hex27) and TET10, element quality | Available |
+| [03 Material calibration](2_simulation/03_material_calibration) | Inverse calibration of the crack-band and microplane laws on tension coupons, bending predicted blind from the N–M section (lab data not published; 3-D coupon runs being added) | Available |
+| [04 Mesh generation](2_simulation/04_mesh_generation) | Structure-aware hexahedral meshes (Hex20R, Hex20W, Hex27) and TET10 from the closed-form geometry: interval assignment by integer program, conforming node-to-node assemblies, parametric mesh X(p) with fixed connectivity, element quality; [mesh benchmarks](benchmarks/mesh) | Available |
 | [05 Nonlinear solver](2_simulation/05_nonlinear_solver) | CPU path: Newton with line search and arc length, microplane M7, interface elements, embedded reinforcement, CHOLMOD | Available |
 | [06 GPU numerical algorithms](2_simulation/06_gpu_numerical_algorithms) | GPU path (Warp, CuPy, cuDSS) and a C++/CUDA library: matrix-free, multigrid, Krylov, mixed precision, multi-GPU | Available |
 | **3 Optimization** | | |
-| [07 Surrogates](3_optimization/07_surrogates) | Gaussian-process and neural surrogates trained on the FE runs | Being added |
-| [08 Design optimization](3_optimization/08_design_optimization) | Bayesian and multidisciplinary design optimization of the geometry | Being added |
-| [09 Life-cycle assessment](3_optimization/09_life_cycle_assessment) | Global warming potential and cost per design | Planned |
+| [07 Surrogates](3_optimization/07_surrogates) | Graph network (MeshGraphNet, PhysicsNeMo backend) and mirror-equivariant U-Net on the FE meshes, smoke scale; Gaussian-process surrogates live in stage 14 | Available |
+| [08 Design optimization](3_optimization/08_design_optimization) | NSGA-II, GA and constrained Bayesian optimization of folded floors on an M-κ section model against an EN 1992 RC reference slab | Available |
+| [09 Life-cycle assessment](3_optimization/09_life_cycle_assessment) | Cradle-to-gate (A1–A3) GWP and material cost per m², sourced and assumed coefficients | Available |
 | **4 Experiments** | | |
-| [10 Laboratory tests](4_experiments/10_laboratory_tests) | Module and assembly load tests against the simulations | Being added |
-| [11 Scan-to-simulation](4_experiments/11_scan_to_simulation) | 3-D scans of cast modules → registration → as-built geometry | Being added |
+| [10 Laboratory tests](4_experiments/10_laboratory_tests) | Simulation – test comparison: quarter-symmetry scaling, convergence-aware peaks, F–w metrics, beam-equivalence scale bridging (lab data not published) | Available |
+| [11 Scan-to-simulation](4_experiments/11_scan_to_simulation) | 3-D scans → cleaning, RANSAC floor removal, ICP registration, deviation maps, as-built parameter refit (tests on synthetic clouds; scan data not published) | Available |
 | **5 Construction** | | |
-| [12 Fabrication](5_construction/12_fabrication) | Formwork and textile reinforcement spacers | Being added |
+| [12 Fabrication](5_construction/12_fabrication) | 3-D printed casting formwork (CSG, demoulding check) and textile reinforcement spacers, STL output | Available |
 | [13 Assembly on site](5_construction/13_assembly_on_site) | Assembly sequence and bolting of the modules | Planned |
 | **Platform** | | |
-| [14 Workflow orchestration](platform/14_workflow_orchestration) | Cached stages, one command for the whole chain, SLURM on GPU clusters | Being added |
-| [15 Visualization](platform/15_visualization) | Web viewer of every design and run | Being added |
+| [14 Workflow orchestration](platform/14_workflow_orchestration) | Content-hash cached stages, one command for the whole chain, Slurm array jobs, Docker and Apptainer images | Available |
+| [15 Visualization](platform/15_visualization) | vtk.js viewer of every design and run, FastAPI app (code in the stage 14 package) | Available |
 
 **Available**: code and tests in this repository. **Being added**: developed in the PhD, moving into this repository.
 **Planned**: not started.
@@ -100,7 +100,7 @@ flowchart LR
 
 | Area | Keywords | Stages |
 |---|---|---|
-| Computational geometry and meshing | CAD-to-simulation, differentiable geometry, parameterization, B-Rep/STEP, mesh generation, hexahedral meshing, element quality | 01, 02, 04, 11 |
+| Computational geometry and meshing | CAD-to-simulation, differentiable geometry, parameterization, persistent correspondence, B-Rep/STEP, feature recognition, hexahedral and tetrahedral mesh generation, high-order elements, mesh quality, [mesh benchmarks](benchmarks/mesh) | 01, 02, 04, 11 |
 | GPU-native numerical algorithms | CUDA, cuDSS, Newton–Krylov, multigrid, matrix-free, mixed precision, H100 benchmarks | 05, 06, [benchmarks](benchmarks) |
 | Nonlinear mechanics | Finite elements, microplane concrete model, interface elements, embedded reinforcement, calibration | 03, 05, 10 |
 | Design optimization | Gaussian processes, Bayesian optimization, MDO, life-cycle assessment | 07, 08, 09 |
@@ -111,16 +111,25 @@ flowchart LR
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e "1_geometry/01_differentiable_geometry[viz,dev]"
+pip install -e "1_geometry/01_differentiable_geometry[viz,dev,scan]" -e "platform/14_workflow_orchestration[serve,dev]"
 pytest 1_geometry/01_differentiable_geometry 1_geometry/02_assembly_design
 pytest 2_simulation/05_nonlinear_solver/tests        # GPU tests skip without CUDA
+pytest 3_optimization/07_surrogates/tests 3_optimization/08_design_optimization/tests 3_optimization/09_life_cycle_assessment/tests
+pytest 2_simulation/03_material_calibration 4_experiments/10_laboratory_tests   # lab-data tests skip
+pytest 4_experiments/11_scan_to_simulation 5_construction/12_fabrication
+(cd platform/14_workflow_orchestration && pytest)
 
 # C++ core of the GPU library
 cd 2_simulation/06_gpu_numerical_algorithms/gpufem
-pip install pybind11 && cmake -S . -B build && cmake --build build -j && pytest
+pip install pybind11 && cmake -S . -B build -DPython_EXECUTABLE=$(which python) && cmake --build build -j && pytest
 ```
 
-The whole chain in one command (`config/smoke.yaml`) arrives with stage 14.
+The whole chain in one command, geometry → mesh → solver → surrogate → optimization → web page and report
+(0h00m37s on an Apple M1 Pro; output in `platform/14_workflow_orchestration/runs/`):
+
+```bash
+python -m wbpipe run config/smoke.yaml
+```
 
 ## Units
 

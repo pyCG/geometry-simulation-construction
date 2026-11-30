@@ -127,6 +127,15 @@ def solver_impact():
         print(f"| {el} | {sv[el]['retained']} | {sv[el]['nnz_Kr']} | {lin[f'{el}_le20']['nnz_L']} | "
               f"{s['CHOLMOD supernodal metis']['seconds']:.2f} s | {a['iterations']} it, {a['seconds']:.2f} s | "
               f"{j['iterations']} it, {j['seconds']:.2f} s |")
+    bench = js(ES / "solver_bench.json")
+    print(f"\nRepeated timing ({bench['machine']['cpu']}; warm-up discarded, median and min-max of the repeats, solver_bench.py):\n")
+    print("| element | CHOLMOD supernodal METIS factor | solve | flops of the factorisation |")
+    print("|---|---|---|---|")
+    for el in EL:
+        v = bench["bench"][f"{el}_le20_chol_sn_metis"]
+        f, so = v["factor"], v["solve"]
+        print(f"| {el} | {f['median']:.3f} s ({f['min']:.3f}-{f['max']:.3f}, n {f['n']}) | {so['median'] * 1e3:.1f} ms | "
+              f"{v['flops_factor']:.3g} |")
     nl = js(ES / "nonlinear.json")
     print("\nNonlinear runs of the quarter (same machine, one after the other):\n")
     print("| element | law | l_e [mm] | unknowns | steps in equilibrium | F_max [kN] | run time |")
@@ -140,8 +149,22 @@ def solver_impact():
     print()
 
 
+def end_to_end():
+    lin = js(ES / "linear.json")
+    print("## 6 Geometry -> mesh -> solution, linear quarter, l_e 20 mm (M1 CPU, one process)\n")
+    print("| element | unknowns | geometry | mesh | assembly | constraints | factor | solve | total |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    parts = ("geometry", "mesh", "assembly", "constraints", "factor", "solve")
+    for el in EL:
+        v = lin[f"{el}_le20"]
+        t = v["times"]
+        print(f"| {el} | {v['dofs']} | " + " | ".join(f"{t[p]:.3f} s" for p in parts) + f" | {sum(t[p] for p in parts):.2f} s |")
+    print()
+
+
 if __name__ == "__main__":
     quality()
     verification()
     convergence()
     solver_impact()
+    end_to_end()

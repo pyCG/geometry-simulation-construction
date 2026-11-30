@@ -1,6 +1,7 @@
 """The calibration on the tension coupons (outputs/tension_calibration.py): the point law, the rule that keeps the force from
 falling after the cracking, the trust-region search on a coupon of known parameters, and, with the laboratory data, the
-three sets of record (calibration/WB2.0-LC3/tension_only/result.json of the PhD, 3 Nov 2026)."""
+sets of record of the PhD (3 Nov 2026), read from WB_LAB_DATA: no test values in this repository."""
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -43,15 +44,21 @@ def test_search_finds_the_parameters_of_a_known_coupon():
     assert abs(R["f_t"] - true["f_t"]) <= 0.1 and abs(R["G_F"] - true["G_F"]) <= 0.05 and abs(R["E_r"] - true["E_r"]) <= 3000.0
 
 
+def _record():
+    """The sets of the PhD run of 3 Nov 2026 (calibration/WB2.0-LC3/tension_only/result.json in WB_LAB_DATA)."""
+    return json.loads((tc.FOLDER / "tension_only" / "result.json").read_text())
+
+
 @needs_lab
 def test_cementitious2_set_of_record_from_the_tests():
-    R = tc.search(tc.Tests(), ("c2",), dict(tc.START), log=lambda m: None)
-    assert (R["f_t"], R["G_F"], R["E_r"], R["f_ru"]) == (4.7, 0.88, 111000.0, 1593.0)
-    assert R["misfit"]["c2:T"] == pytest.approx(0.02737099056740205, rel=1e-9)
+    R, rec = tc.search(tc.Tests(), ("c2",), dict(tc.START), log=lambda m: None), _record()["c2"]
+    assert all(R[k] == rec[k] for k in ("f_t", "G_F", "E_r", "f_ru", "eps_u"))
+    assert R["misfit"]["c2:T"] == pytest.approx(rec["misfit"]["c2:T"], rel=1e-9) and R["misfit"]["c2:fall"] == 0.0
 
 
 @needs_lab
 def test_common_set_misfit_of_record():
-    t = tc.Tests(); r = tc.residuals(t, ("c2",), dict(f_t=4.45, G_F=0.95, E_r=110000.0))
-    assert float(np.linalg.norm(r["c2:T"])) == pytest.approx(0.02902988598580662, rel=1e-9)
-    assert round(110000.0 * t.eps_u(110000.0)[0] / 1.01, 1) == 1578.6
+    t, rec = tc.Tests(), _record()["common"]
+    r = tc.residuals(t, ("c2",), {k: rec[k] for k in ("f_t", "G_F", "E_r")})
+    assert float(np.linalg.norm(r["c2:T"])) == pytest.approx(rec["misfit"]["c2:T"], rel=1e-9)
+    assert round(rec["E_r"] * t.eps_u(rec["E_r"])[0] / 1.01, 1) == rec["f_ru"]

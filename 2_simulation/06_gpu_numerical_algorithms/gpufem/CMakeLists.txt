@@ -52,11 +52,15 @@ if(GPUFEM_CUDA)
   endif()
   enable_language(CUDA)
   message(STATUS "gpufem: CUDA ON, architectures ${CMAKE_CUDA_ARCHITECTURES}")
-  # M3: the CUDA C++ Jacobi-PCG (same program as `make` in results/M3/cuda)
-  add_executable(pcg_cuda results/M3/cuda/pcg.cu)
-  set_target_properties(pcg_cuda PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
-                        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/results/M3/cuda")
-  target_compile_options(pcg_cuda PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo>)
+  # M3: the CUDA C++ Jacobi-PCG (same program as `make` in results/M3/cuda), built only where that folder is present
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/results/M3/cuda/pcg.cu")
+    add_executable(pcg_cuda results/M3/cuda/pcg.cu)
+    set_target_properties(pcg_cuda PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
+                          RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/results/M3/cuda")
+    target_compile_options(pcg_cuda PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo>)
+  else()
+    message(STATUS "gpufem: results/M3/cuda/pcg.cu not in this tree, the standalone pcg_cuda target is skipped")
+  endif()
 endif()
 
 set_target_properties(_core PROPERTIES

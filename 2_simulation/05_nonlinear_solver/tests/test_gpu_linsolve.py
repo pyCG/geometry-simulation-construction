@@ -1,5 +1,5 @@
 """FE_LINSOLVE=cudss and the GPU solvers of fesolver/gpu_linsolve.py against the CPU paths (CHOLMOD / SuperLU, krylov.SAPrecond).
-Run on a machine with an NVIDIA GPU and cupy + nvmath-python (Engaging: ~/orcd/pool/envs/gpufe); skipped elsewhere."""
+Run on a machine with an NVIDIA GPU and cupy + nvmath-python (a CUDA environment on the cluster); skipped elsewhere."""
 import numpy as np
 import pytest
 import scipy.sparse as sp

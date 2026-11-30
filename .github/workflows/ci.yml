@@ -35,3 +35,45 @@ jobs:
           cmake -S . -B build -DPython_EXECUTABLE=$(which python) && cmake --build build -j
       - name: Tests (CUDA tests skip without a GPU)
         run: cd 2_simulation/06_gpu_numerical_algorithms/gpufem && pytest -q
+
+  scans-and-fabrication:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install stage 01 and the scan/fabrication dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgomp1
+          pip install -e "1_geometry/01_differentiable_geometry[viz,dev,scan,atena]"
+          pip install pandas manifold3d rtree fastapi httpx uvicorn anywidget ipywidgets traitlets jupyter_client ipykernel networkx
+      - name: 11 Scan-to-simulation (synthetic clouds; scan data not published)
+        run: cd 4_experiments/11_scan_to_simulation && pytest -q
+      - name: 12 Fabrication
+        run: cd 5_construction/12_fabrication && pytest -q
+
+  simulation-optimization-workflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install stage 01, the workflow package and the solver dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsuitesparse-dev libegl1 libgl1 libgomp1
+          pip install -e "1_geometry/01_differentiable_geometry[viz,dev]" -e "platform/14_workflow_orchestration[serve,dev]"
+          pip install numba shapely scikit-sparse pandas pyyaml pymoo scikit-learn matplotlib plotly anywidget traitlets networkx trimesh
+      - name: 03 Material calibration (lab-data tests skip)
+        run: cd 2_simulation/03_material_calibration && pytest -q
+      - name: 10 Laboratory tests (lab-data tests skip)
+        run: cd 4_experiments/10_laboratory_tests && pytest -q
+      - name: 07 Surrogates, 08 Design optimization, 09 Life-cycle assessment
+        run: pytest -q 3_optimization/07_surrogates/tests 3_optimization/08_design_optimization/tests 3_optimization/09_life_cycle_assessment/tests
+      - name: 14 Workflow orchestration
+        run: cd platform/14_workflow_orchestration && pytest -q
+      - name: Whole chain in one command (smoke, linear)
+        run: |
+          sed 's/build_pdf: *true/build_pdf: false/' config/smoke.yaml > config/smoke_ci.yaml
+          python -m wbpipe run config/smoke_ci.yaml

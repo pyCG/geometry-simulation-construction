@@ -1,0 +1,10 @@
+# the caches of the calibration runs, written beside the scripts as in the PhD
+outputs/*/
+outputs/*.json
+outputs/*.log
+outputs/*.png
+outputs/*.npz
+legacy/outputs/
+# the laboratory data is not published (WB_LAB_DATA points to it)
+lab_data/
+atena_data/

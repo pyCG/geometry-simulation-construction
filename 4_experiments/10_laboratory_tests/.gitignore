@@ -1,0 +1,6 @@
+# figures and summaries the comparison scripts write beside themselves
+scripts/*.json
+scripts/*.png
+scripts/figures/
+# the laboratory data is not published (WB_LAB_DATA points to it)
+lab_data/
