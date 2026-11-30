@@ -1,5 +1,5 @@
 [INFO] Module CUDA/12.9.1 loaded.
-node <node>, job 5976588, partition c23g
+node <node>, job 5976588, partition <gpu-partition>
 0, NVIDIA H100
 1, NVIDIA H100
 2, NVIDIA H100

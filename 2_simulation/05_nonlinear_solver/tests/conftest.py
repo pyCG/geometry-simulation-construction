@@ -3,10 +3,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # the fesolver package of this folder
 
-# Public repository: this test drives the coupon calibration study (stage 03 Material calibration), whose scripts and
-# laboratory data are not in this repository yet.
-collect_ignore = ["test_bending_shift.py"]
-
 # Public repository: tests that read the laboratory curves of the coupons, the ATENA reference results or the coupon
 # calibration study are skipped here; that data is not published.
 _UNPUBLISHED_DATA = {

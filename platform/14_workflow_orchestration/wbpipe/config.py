@@ -143,25 +143,26 @@ class Report(_Strict):
 
 
 class Slurm(_Strict):
-    """One Slurm array job per submission, one array task per design not on disk yet (wbpipe.slurm). Defaults: RWTH CLAIX-2023;
-    MIT ORCD Engaging through the keys of config/pilot_m7_engaging.yaml (partition, gpu_type, shell, hosts, root, image)."""
-    partition: str = "c23g"                         # GPU partition, 4 x H100 96 GB per node, 24 cores per GPU
+    """One Slurm array job per submission, one array task per design not on disk yet (wbpipe.slurm). Defaults: a GPU partition with
+    H100 nodes; a CPU partition through the keys of config/pilot_m7_slurm_cpu.yaml (partition, gpu_type, shell, hosts, root, image).
+    The host names and the tree on the cluster are placeholders: set them in the configuration (or ~/.ssh/config aliases)."""
+    partition: str = "gpu"                          # GPU partition (placeholder name), 4 x H100 96 GB per node, 24 cores per GPU
     account: str = ""                               # -A <project>; empty = the personal default quota
     time: str = Field("01:00:00", pattern=r"^(\d+-)?\d{1,2}:\d{2}:\d{2}$")   # per design (= per array task), [D-]HH:MM:SS
     cpus_per_task: int = Field(24, ge=1)            # the threads of one design (NUMBA/OMP/BLAS)
     gpus: int = Field(1, ge=0)                      # --gres=gpu:N per task; 0 on a CPU partition
-    gpu_type: str = Field("", pattern=r"^[a-z0-9_]*$")   # --gres=gpu:<type>:N (Engaging: b200, h200, h100); empty = any GPU of the partition (CLAIX)
+    gpu_type: str = Field("", pattern=r"^[a-z0-9_]*$")   # --gres=gpu:<type>:N (e.g. h100); empty = any GPU of the partition
     mem: str = ""                                   # --mem per task (e.g. 64G); empty = the partition default
     max_parallel: int = Field(0, ge=0)              # array throttle %N; 0 = no limit
-    root: str = "$HPCWORK/Parametrization/PhD"      # PhD/ on the cluster (shell variables expand in the job)
-    image: str = ""                                 # Apptainer image (.sif on $HPCWORK); empty = the Python of `python` with `setup`
+    root: str = "$WORK/geometry-simulation-construction"   # the repository on the cluster (shell variables expand in the job)
+    image: str = ""                                 # Apptainer image (.sif on $WORK); empty = the Python of `python` with `setup`
     bind_tree: bool = True                          # the image gives the environment, the synced tree the code (bound over /phd)
     python: str = "python"                          # interpreter without an image
     modules: tuple[str, ...] = ()                   # module load ... before the run (e.g. CUDA)
     setup: tuple[str, ...] = ()                     # further shell lines before the run (e.g. a Miniforge activate)
     shell: str = "/usr/bin/zsh"
-    ssh_host: str = "claix"                         # ~/.ssh/config alias of the login node (printed commands only)
-    copy_host: str = "claix-copy"                   # alias of the file transfer node (rsync lines)
+    ssh_host: str = "cluster-login"                 # ~/.ssh/config alias of the login node (printed commands only)
+    copy_host: str = "cluster-copy"                 # alias of the file transfer node (rsync lines)
 
     @model_validator(mode="after")
     def _limits(self):

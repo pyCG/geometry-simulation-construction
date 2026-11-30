@@ -1,4 +1,4 @@
-"""Stage 2 on a Slurm cluster (plan J1; RWTH CLAIX-2023 by default, MIT Engaging by config/pilot_m7_engaging.yaml): the designs not on disk yet become one Slurm array job, one task per design.
+"""Stage 2 on a Slurm cluster (plan J1; a GPU partition by default, a CPU partition by config/pilot_m7_slurm_cpu.yaml): the designs not on disk yet become one Slurm array job, one task per design.
 
 Every array task runs what the local executor runs for one design (solver.run_design, then solver.record) and writes the result file
 of that design into the batch (runs/<run>/slurm/<batch>/out/<uid>_<key>.json), its fields where the local executor puts them
@@ -10,9 +10,9 @@ solver and material): a design on disk is never submitted, nor one that waits in
 A task checks that the code it runs has the fesolver hash and case rule of the submit; if not, it stops without a result (the tree
 on the cluster, or the image, is another version).
 
-    python -m wbpipe submit config/pilot_m7_claix.yaml              # writes runs/<run>/slurm/<batch>/, prints sbatch and rsync lines
+    python -m wbpipe submit config/pilot_m7_slurm_gpu.yaml           # writes runs/<run>/slurm/<batch>/, prints sbatch and rsync lines
     python -m wbpipe submit config/smoke.yaml --fake                # the array tasks here, one after the other (SLURM_ARRAY_TASK_ID set)
-    python -m wbpipe submit config/pilot_m7_claix.yaml --no-dry-run # on the login node: sbatch it
+    python -m wbpipe submit config/pilot_m7_slurm_gpu.yaml --no-dry-run # on the login node: sbatch it
     python -m wbpipe task runs/<run>/slurm/<batch>/tasks.json       # one array task (what the job script calls)
     python -m wbpipe collect runs/<run> [--finish]                  # results into solver/results/ [and the rest of the chain]
 
@@ -33,13 +33,13 @@ from pathlib import Path
 
 from .config import PipelineConfig, Solver
 from .design import Design
-from .paths import PHD, PROD, RUNS
+from .paths import PHD, PROD, PROD_REL, RUNS
 
 #: what the job needs of the tree (the Dockerfile's COPY list): the packages the stages call and the pipeline
-TREE = ("01_Symmetric_Waterbomb/pyproject.toml", "01_Symmetric_Waterbomb/waterbomb", "10_Modeling/fesolver",
-        "10_Modeling/outputs/module_calibration.py", "10_Modeling/outputs/material_equivalence.json",
-        "10_Modeling/outputs/module_calibration_m7.json", "10_Modeling/outputs/point_identification.json",
-        "12_MDO/scripts/0000_MAIN_CONTROL.py", "14_Production/pyproject.toml", "14_Production/wbpipe", "14_Production/config")
+#: (this repository's layout; the calibration caches of stage 05, outputs/*.json, are rebuilt by the solver when missing)
+TREE = ("1_geometry/01_differentiable_geometry/pyproject.toml", "1_geometry/01_differentiable_geometry/waterbomb",
+        "2_simulation/05_nonlinear_solver/fesolver", "2_simulation/05_nonlinear_solver/outputs/module_calibration.py",
+        f"{PROD_REL}/pyproject.toml", f"{PROD_REL}/wbpipe", f"{PROD_REL}/config", "config")
 
 
 class SolverPending(RuntimeError):
@@ -83,12 +83,12 @@ def job_script(cfg: PipelineConfig, run_dir: Path, batch: str, n: int, local: bo
     s = cfg.executor.slurm
     bdir = run_dir / "slurm" / batch
     if local:
-        root, base = str(PHD), str(bdir)                            # absolute: the run may live outside 14_Production/runs
+        root, base = str(PHD), str(bdir)                            # absolute: the run may live outside the stage's runs/
     else:
         root, base = s.root.rstrip("/"), f"{_rel(run_dir)}/slurm/{batch}"
     L = [f"#!{s.shell}",
          f"### wbpipe solver stage: run {cfg.name}, batch {batch}, {n} designs, one array task each (law {cfg.solver.law}, "
-         f"l_e {cfg.solver.mesh_size:g} mm). Written by python -m wbpipe submit; submit from {root}/14_Production.",
+         f"l_e {cfg.solver.mesh_size:g} mm). Written by python -m wbpipe submit; submit from {root}/{PROD_REL}.",
          f"#SBATCH --job-name=wbpipe-{cfg.name}-{batch}",
          f"#SBATCH --array=0-{n - 1}" + (f"%{s.max_parallel}" if s.max_parallel else ""),
          f"#SBATCH --partition={s.partition}"]
@@ -109,15 +109,15 @@ def job_script(cfg: PipelineConfig, run_dir: Path, batch: str, n: int, local: bo
         for m in s.modules:
             L.append(f"module load {m}")
         L += list(s.setup)
-    L += [f'cd "{root}/14_Production"',
+    L += [f'cd "{root}/{PROD_REL}"',
           f'echo "wbpipe {cfg.name} batch {batch}: task $TASK of {n} on $(hostname), $NT threads, $(date)"']
     tasks = f"{base}/tasks.json"
     if local:
         L.append(f'"{sys.executable}" -m wbpipe task "{tasks}"')
     elif s.image:
-        binds = f'--bind "{root}:/phd"' if s.bind_tree else f'--bind "{root}/14_Production/runs:/phd/14_Production/runs"'
+        binds = f'--bind "{root}:/phd"' if s.bind_tree else f'--bind "{root}/{PROD_REL}/runs:/phd/{PROD_REL}/runs"'
         L += ["export APPTAINERENV_NUMBA_CACHE_DIR=/numba_cache",
-              f'apptainer run{" --nv" if s.gpus else ""} {binds} --bind "{root}/.numba_cache:/numba_cache" --pwd /phd/14_Production '
+              f'apptainer run{" --nv" if s.gpus else ""} {binds} --bind "{root}/.numba_cache:/numba_cache" --pwd /phd/{PROD_REL} '
               f'"{s.image}" task "{tasks}"']
     else:
         L += [f'export NUMBA_CACHE_DIR="{root}/.numba_cache"', f'{s.python} -m wbpipe task "{tasks}"']
@@ -128,22 +128,21 @@ def transfer_lines(cfg: PipelineConfig, run_dir: Path, batch: str) -> str:
     """rsync lines for the copy node: the tree and the batch up, the results and fields down."""
     s = cfg.executor.slurm
     rel = _rel(run_dir)
-    up = " ".join(TREE) + f" 14_Production/{rel}/slurm/{batch}"
+    up = " ".join(TREE) + f" {PROD_REL}/{rel}/slurm/{batch}"
     L = ["#!/bin/sh",
-         f"# run {cfg.name}, batch {batch}: rsync over {s.copy_host}"
-         + (" (copy23-1.hpc.itc.rwth-aachen.de)" if s.copy_host == "claix-copy" else "") + f". Run from {PHD}.",
+         f"# run {cfg.name}, batch {batch}: rsync over {s.copy_host}. Run from {PHD}.",
          f"R=$(ssh {s.copy_host} 'echo {s.root}')        # PhD/ on the cluster, its variables expanded there",
          f'ssh {s.copy_host} "mkdir -p $R"',
          "# 1. the code and the batch up (the job runs this tree; with an image and bind_tree the image gives only the environment)",
          f'cd "{PHD}" && rsync -azR --exclude __pycache__ --exclude "*.pyc" {up} {s.copy_host}:"$R"/',
          "# 2. submit on the login node; the job id kept here (job.json: the batch counts as in flight, its designs are not sent again)",
-         f"J=$(ssh {s.ssh_host} 'cd {s.root}/14_Production && sbatch --parsable {rel}/slurm/{batch}/job.sh') && "
+         f"J=$(ssh {s.ssh_host} 'cd {s.root}/{PROD_REL} && sbatch --parsable {rel}/slurm/{batch}/job.sh') && "
          f"echo \"{{\\\"job_id\\\": \\\"$J\\\"}}\" > \"{PROD}/{rel}/slurm/{batch}/job.json\" && echo \"job $J\"",
          f"ssh {s.ssh_host} 'squeue --me'                     # its state; sacct -j <jobid> once it ran",
          "# 3. the results back (the batch: logs and result files; the fields of the designs)",
-         f'cd "{PROD}" && rsync -az {s.copy_host}:"$R"/14_Production/{rel}/slurm/{batch}/ {rel}/slurm/{batch}/']
+         f'cd "{PROD}" && rsync -az {s.copy_host}:"$R"/{PROD_REL}/{rel}/slurm/{batch}/ {rel}/slurm/{batch}/']
     if cfg.solver.fields:
-        L.append(f'cd "{PROD}" && rsync -az {s.copy_host}:"$R"/14_Production/{rel}/solver/fields/ {rel}/solver/fields/')
+        L.append(f'cd "{PROD}" && rsync -az {s.copy_host}:"$R"/{PROD_REL}/{rel}/solver/fields/ {rel}/solver/fields/')
     L += ["# 4. here: the results into solver/results/, then the rest of the chain",
           f'cd "{PROD}" && python -m wbpipe collect {rel} --finish']
     return "\n".join(L) + "\n"
@@ -333,8 +332,8 @@ def submit(cfg: PipelineConfig, out_root: Path = RUNS, mode: str = "dry", resubm
         remote = f"{_rel(run_dir)}/slurm/{bdir.name}/job.sh"                 # where the job script lies on the cluster
         here = run_dir.absolute().relative_to(PROD) if run_dir.absolute().is_relative_to(PROD) else run_dir
         log(f"submit (dry run): batch {bdir.name}, {n} designs = one array job 0-{n - 1}, written to {bdir}")
-        log(f"  on the login node:  cd {s.root}/14_Production && sbatch {remote}")
-        log(f"  from here:          ssh {s.ssh_host} 'cd {s.root}/14_Production && sbatch {remote}'")
+        log(f"  on the login node:  cd {s.root}/{PROD_REL} && sbatch {remote}")
+        log(f"  from here:          ssh {s.ssh_host} 'cd {s.root}/{PROD_REL} && sbatch {remote}'")
         log(f"  copy up and back:   {bdir / 'transfer.sh'} (rsync over {s.copy_host})")
         log(f"  afterwards:         python -m wbpipe collect {here} --finish")
     return out

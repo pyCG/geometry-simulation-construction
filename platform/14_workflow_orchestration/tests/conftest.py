@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]                          # platform/14_workflow_orchestration
+REPO = ROOT.parents[1]                                              # the repository root (config/smoke.yaml)
 sys.path.insert(0, str(ROOT))
 
 from wbpipe.config import PipelineConfig  # noqa: E402

@@ -1,0 +1,40 @@
+# The pilot (config/pilot_m7.yaml) with the solver stage on a Slurm cluster with H100 nodes: the same run folder runs/pilot_m7, so
+# the designs solved here are not sent again (the executor is not part of any stamp). Partition, hosts and the tree on the cluster
+# are placeholders: set them for your cluster.
+#   python -m wbpipe submit config/pilot_m7_slurm_gpu.yaml    # writes runs/pilot_m7/slurm/<batch>/ and prints sbatch + rsync lines
+#   sh runs/pilot_m7/slurm/<batch>/transfer.sh                # or its lines one by one: up, sbatch, back, collect
+name: pilot_m7
+description: Pilot of the production pipeline. WB2.0 and 11 Sobol designs around it, microplane M7 with the embedded rovings of the LC3 coupon calibration, the test of the WB2.0 module (support lines at the end ridges, imposed deflection of the central strip).
+design:
+  a: {lo: 100.0, hi: 160.0}
+  b: {lo: 280.0, hi: 380.0}
+  gamma: {lo: 0.48, hi: 0.60}
+  n_designs: 5
+  seed: 1
+solver:
+  law: m7
+  mesh_size: 22.5
+  n_steps: 60
+  w_imposed: 36.0
+  max_iter: 80
+  stop_drop: 0.8
+  processes: 5
+mdo:
+  folds: 6
+  pop_size: 60
+  n_gen: 60
+executor:
+  kind: slurm
+  slurm:
+    partition: gpu                  # 4 x H100 per node, 24 cores per GPU; fesolver runs on the CPU cores until the GPU path (plan G1-G3)
+    account: ""                     # -A <project>; empty = personal quota
+    time: "02:00:00"                # per design: an M7 pilot design takes 0h20m-0h40m on 10 cores of the Mac
+    cpus_per_task: 24
+    gpus: 1
+    max_parallel: 4
+    root: $WORK/geometry-simulation-construction
+    image: $WORK/wbpipe/wbpipe_0.1.0.sif
+    ssh_host: cluster-login         # ~/.ssh/config alias of the login node
+    copy_host: cluster-copy         # alias of the file transfer node
+    bind_tree: true                 # the image gives Python and the libraries, the synced tree the code (fesolver changes daily)
+    modules: [CUDA]

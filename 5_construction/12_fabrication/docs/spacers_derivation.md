@@ -4,7 +4,7 @@ The textile of a module has to stay at the height of its reinforcement layer in 
 
 Each cone is an open frame. A ring at its base bears on the four rovings around the mesh opening, four ribs run along the surface at 45° to the axes, a solid tip carries the point, and on the axis the pin continues to the tip of the lower cone and the housing of the socket stands in the upper one. The concrete fills the cones through the bore of the ring and the windows between the ribs. The two sectors across the warp direction stay closed as plates and carry the names of the facets the clip belongs to, engraved as Roman numerals.
 
-Code in `scripts/`: `textile_clip.py` the geometry, `spacer_page.py` the page and the lengths that depend on its inputs, `clip_steps.py` the steps of this notebook. Figures and STL files in `outputs/`, the Grasshopper definition in `GH-Rhino/`, the data sheets in `references/`. All lengths in mm.
+Code in `scripts/`: `textile_clip.py` the geometry, `spacer_page.py` the page and the lengths that depend on its inputs, `clip_steps.py` the steps of this notebook. The figures of this page are in `docs/figures/`, the STL files are written to `outputs/`; the Grasshopper definition and the textile data sheets are not in this repository. All lengths in mm.
 
 ## 1. The page
 
@@ -49,7 +49,7 @@ Table: `steps.facet_table()` in `scripts/clip_steps.py`.
 
 Where the seven thicknesses are. The facets are coloured on the upper face of the module and in the plan of the quarter. The vertical extrusion keeps $h$ along $z$ on every facet, so the slab is thinner across its slope, $t = h\cos\varphi$, 14.67 mm on the 12° facets IV and VII and 7.34 mm on the 61° facets V and VI.
 
-![steps.facets_figure()](../outputs/textile_clip_facets.png)
+![steps.facets_figure()](figures/textile_clip_facets.png)
 
 Three clip sizes are in use. Facet IV is 14.67 mm thick, VII 11.73 mm with the tolerance, and the triangular facets V and VI at the ridge 7.34 mm. The strips I, II and III are $e_y = 20$ mm wide, narrower than a clip base, and get no clip.
 
@@ -88,13 +88,13 @@ Table: `steps.clip_table()` in `scripts/clip_steps.py`.
 
 The clip of VII with the tolerance. (a) and (b) are the two pieces in section at twice the scale of (c), the clicked clip between the lower and the upper formwork, section A–A through a mesh opening with the weft rovings cut and a warp roving behind the plane. (d) is the plan of the textile at a clip with the section line, the base circle, the ring bore, the four ribs and the marks of the socket piece. The socket of (b) stands on its fins and plates, and its cavity ends in the conical roof of Sec. 8. The PDF lies beside the PNG.
 
-![steps.section_figure()](../outputs/textile_clip_section.png)
+![steps.section_figure()](figures/textile_clip_section.png)
 
 ## 6. Rendered view
 
 The pin piece (orange) and the socket piece (blue) of the same clip on the four rovings around the opening, the 3200 tex warp strands along $y$ and the 800 tex weft strands along $x$ at their measured width and height, exploded and clicked, the marks on the $+y$ faces towards the camera. The page of Sec. 1 turns the pieces.
 
-![steps.render_figure()](../outputs/textile_clip_render.png)
+![steps.render_figure()](figures/textile_clip_render.png)
 
 ## 7. Clips on the WB 2.0 module
 
@@ -102,9 +102,9 @@ The reinforcement grid of `compute_TMSE_LR` is laid out flat with warp lines at 
 
 Table: `steps.placement_table()` in `scripts/clip_steps.py`.
 
-![steps.module_figure()](../outputs/textile_clip_wb20_module.png)
+![steps.module_figure()](figures/textile_clip_wb20_module.png)
 
-![steps.module_figure(part=1, file="textile_clip_wb20_quarter.png", size=20.0)](../outputs/textile_clip_wb20_quarter.png)
+![steps.module_figure(part=1, file="textile_clip_wb20_quarter.png", size=20.0)](figures/textile_clip_wb20_quarter.png)
 
 ## 8. STL files and printing
 

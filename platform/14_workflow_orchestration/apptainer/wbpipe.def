@@ -1,10 +1,11 @@
-# Apptainer image of the pipeline: the environment of 14_Production/Dockerfile (same base, same system packages, same pip
-# installs, same files), for RWTH CLAIX-2023, where Docker is not allowed. Build from PhD/ (the %files paths are relative to it):
+# Apptainer image of the pipeline: the environment of platform/14_workflow_orchestration/Dockerfile (same base, same system packages,
+# same pip installs, same files), for clusters where Docker is not allowed. Build from the repository root (the %files paths are
+# relative to it):
 #
-#   cd $HPCWORK/Parametrization/PhD && zsh 14_Production/apptainer/build.sh     # on the cluster (see build.sh for the three ways)
+#   cd $WORK/geometry-simulation-construction && zsh platform/14_workflow_orchestration/apptainer/build.sh     # on the cluster (see build.sh)
 #
 # Run (what the Slurm job of `python -m wbpipe submit` does with executor.slurm.image set):
-#   apptainer run --nv --bind $HPCWORK/Parametrization/PhD:/phd --pwd /phd/14_Production wbpipe_0.1.0.sif task runs/<run>/slurm/<batch>/tasks.json
+#   apptainer run --nv --bind $WORK/geometry-simulation-construction:/phd --pwd /phd/platform/14_workflow_orchestration wbpipe_0.1.0.sif task runs/<run>/slurm/<batch>/tasks.json
 # With the tree bound over /phd (bind_tree: true) the image gives Python and the libraries, the synced tree the code: the editable
 # installs point at /phd. Without the bind the code is the copy below, frozen at build time.
 Bootstrap: docker
@@ -13,21 +14,18 @@ From: python:3.12-slim
 %labels
     org.opencontainers.image.title wbpipe
     org.opencontainers.image.version 0.1.0
-    org.opencontainers.image.description Production pipeline of the PhD (Geometry, Solver, MDO, ParaView, Reports)
+    org.opencontainers.image.description Workflow of the folded shells (Geometry, Solver, MDO, web page, Reports)
 
 %files
-    01_Symmetric_Waterbomb/pyproject.toml /phd/01_Symmetric_Waterbomb/pyproject.toml
-    01_Symmetric_Waterbomb/waterbomb /phd/01_Symmetric_Waterbomb/waterbomb
-    10_Modeling/fesolver /phd/10_Modeling/fesolver
-    10_Modeling/outputs/module_calibration.py /phd/10_Modeling/outputs/module_calibration.py
-    10_Modeling/outputs/material_equivalence.json /phd/10_Modeling/outputs/material_equivalence.json
-    10_Modeling/outputs/module_calibration_m7.json /phd/10_Modeling/outputs/module_calibration_m7.json
-    10_Modeling/outputs/point_identification.json /phd/10_Modeling/outputs/point_identification.json
-    12_MDO/scripts/0000_MAIN_CONTROL.py /phd/12_MDO/scripts/0000_MAIN_CONTROL.py
-    14_Production/pyproject.toml /phd/14_Production/pyproject.toml
-    14_Production/wbpipe /phd/14_Production/wbpipe
-    14_Production/config /phd/14_Production/config
-    14_Production/tests /phd/14_Production/tests
+    1_geometry/01_differentiable_geometry/pyproject.toml /phd/1_geometry/01_differentiable_geometry/pyproject.toml
+    1_geometry/01_differentiable_geometry/waterbomb /phd/1_geometry/01_differentiable_geometry/waterbomb
+    2_simulation/05_nonlinear_solver/fesolver /phd/2_simulation/05_nonlinear_solver/fesolver
+    2_simulation/05_nonlinear_solver/outputs/module_calibration.py /phd/2_simulation/05_nonlinear_solver/outputs/module_calibration.py
+    platform/14_workflow_orchestration/pyproject.toml /phd/platform/14_workflow_orchestration/pyproject.toml
+    platform/14_workflow_orchestration/wbpipe /phd/platform/14_workflow_orchestration/wbpipe
+    platform/14_workflow_orchestration/config /phd/platform/14_workflow_orchestration/config
+    platform/14_workflow_orchestration/tests /phd/platform/14_workflow_orchestration/tests
+    config /phd/config
 
 %post
     # gmsh needs the X and GL client libraries even without a display; latexmk builds the report (as the Dockerfile)
@@ -35,8 +33,8 @@ From: python:3.12-slim
         libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1 libxi6 \
         latexmk texlive-latex-recommended texlive-latex-extra git \
     && rm -rf /var/lib/apt/lists/*
-    pip install --no-cache-dir -e /phd/01_Symmetric_Waterbomb
-    pip install --no-cache-dir -e "/phd/14_Production[serve,dev]"
+    pip install --no-cache-dir -e /phd/1_geometry/01_differentiable_geometry
+    pip install --no-cache-dir -e "/phd/platform/14_workflow_orchestration[serve,dev]"
     find /phd -name __pycache__ -prune -exec rm -rf {} +
     mkdir -p /numba_cache                       # bind point of the shared Numba cache of the jobs
 
@@ -50,5 +48,5 @@ From: python:3.12-slim
     exec python -m wbpipe "$@"
 
 %test
-    cd /phd/14_Production && python -m wbpipe check config/smoke.yaml
-    python -c "import sys; sys.path[:0] = ['/phd/10_Modeling', '/phd/10_Modeling/outputs']; import fesolver, waterbomb, wbpipe, gmsh, numba; print('wbpipe image ok')"
+    cd /phd && python -m wbpipe check config/smoke.yaml
+    python -c "import sys; sys.path[:0] = ['/phd/2_simulation/05_nonlinear_solver', '/phd/2_simulation/05_nonlinear_solver/outputs']; import fesolver, waterbomb, wbpipe, gmsh, numba; print('wbpipe image ok')"

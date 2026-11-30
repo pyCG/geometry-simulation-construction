@@ -38,7 +38,7 @@ import pandas as pd
 from scipy.stats import qmc
 
 from .design import Design, c_from_a_gamma
-from .paths import PHD
+from .paths import MDO_SCRIPTS
 from .timing import hms
 
 
@@ -97,7 +97,7 @@ def table() -> pd.DataFrame:
 
 
 def _mdo():
-    p = str(PHD / "12_MDO" / "scripts")
+    p = str(MDO_SCRIPTS)                                   # 12_MDO of the thesis: stage 08 here (optional)
     if p not in sys.path:
         sys.path.insert(0, p)
     import slab_capacity as sc

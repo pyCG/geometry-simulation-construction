@@ -13,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROD = HERE.parent                                                   # platform/14_workflow_orchestration
 REPO = PROD.parents[1]                                               # the repository root
+PROD_REL = PROD.relative_to(REPO).as_posix()                         # the stage folder inside the tree (the jobs cd there)
 PHD = REPO                                                           # the tree the workflow runs in (PhD/ in the thesis tree)
 WATERBOMB = REPO / "1_geometry" / "01_differentiable_geometry"       # package waterbomb (geometry)
 GEO_SCRIPTS = REPO / "1_geometry" / "02_assembly_design" / "scripts" # the backward pages: assembly finder, façade
@@ -20,11 +21,11 @@ MODELING = REPO / "2_simulation" / "05_nonlinear_solver"             # package f
 MDO = REPO / "3_optimization" / "08_design_optimization"             # optional: the MDO of the thesis (slab_app, mdo_surrogate)
 MDO_SCRIPTS = MDO / "scripts"
 SCANS = REPO / "4_experiments" / "11_scan_to_simulation"             # optional: the scan app
-RUNS = REPO / "runs"                                                 # default output root, one folder per run (not tracked by git)
+RUNS = PROD / "runs"                                                 # default output root, one folder per run (not tracked by git)
 
 #: the folders whose source a run's manifest checks for uncommitted changes (relative to PHD)
-TRACKED = ("1_geometry/01_differentiable_geometry/waterbomb", "2_simulation/05_nonlinear_solver/fesolver",
-           "platform/14_workflow_orchestration/wbpipe")
+TRACKED = (WATERBOMB.relative_to(REPO).as_posix() + "/waterbomb", MODELING.relative_to(REPO).as_posix() + "/fesolver",
+           PROD_REL + "/wbpipe")
 
 
 def modeling() -> Path:

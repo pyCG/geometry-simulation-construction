@@ -51,8 +51,10 @@ def _keep_minus():
     if not _latex_ready():
         return
     import sys
-    from .paths import PHD
-    p = str(PHD / "12_MDO" / "scripts")
+    from .paths import mdo_scripts
+    if mdo_scripts() is None:                           # the MDO scripts (stage 08) not in this repository: no fix
+        return
+    p = str(mdo_scripts())
     if p not in sys.path:
         sys.path.insert(0, p)
     backend = matplotlib.get_backend()

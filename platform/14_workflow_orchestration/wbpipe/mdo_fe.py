@@ -25,9 +25,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .paths import MODELING, PHD, add_thesis_packages
+from .paths import MDO_SCRIPTS, MODELING, PHD, add_thesis_packages
 
-SLAB = PHD / "12_MDO" / "scripts"
+SLAB = MDO_SCRIPTS                                          # 12_MDO of the thesis: stage 08 here (optional)
 
 
 def slab():

@@ -2,13 +2,16 @@ import math
 import runpy
 
 import numpy as np
+import pytest
 
 from wbpipe.mdo import COST_CARBON_PER_M2, COST_CONCRETE_PER_L, GWP_CARBON_PER_M2, GWP_CONCRETE_PER_L, Surrogate, conformal_q
-from wbpipe.paths import PHD
+from wbpipe.paths import mdo_scripts
 
 
+@pytest.mark.skipif(mdo_scripts() is None or not (mdo_scripts() / "0000_MAIN_CONTROL.py").exists(),
+                    reason="needs the MDO scripts of the thesis (12_MDO, stage 08), not in this repository yet")
 def test_coefficients_are_those_of_12_MDO():
-    C = runpy.run_path(str(PHD / "12_MDO" / "scripts" / "0000_MAIN_CONTROL.py"))
+    C = runpy.run_path(str(mdo_scripts() / "0000_MAIN_CONTROL.py"))
     assert (C["GWP_CONCRETE_PER_L"], C["GWP_CARBON_PER_M2"], C["COST_CONCRETE_PER_L"], C["COST_CARBON_PER_M2"]) == \
         (GWP_CONCRETE_PER_L, GWP_CARBON_PER_M2, COST_CONCRETE_PER_L, COST_CARBON_PER_M2)
 

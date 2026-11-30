@@ -18,12 +18,12 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from conftest import ROOT
+from conftest import REPO, ROOT
 from wbpipe.config import PipelineConfig, load_config
 from wbpipe.pipeline import run
 from wbpipe.slurm import collect, job_script, run_task, submit
 
-SMOKE = ROOT / "config" / "smoke.yaml"
+SMOKE = REPO / "config" / "smoke.yaml"
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -64,34 +64,34 @@ def slurm_cfg(cfg: PipelineConfig, **slurm) -> PipelineConfig:
 
 def test_executor_config():
     cfg = load_config(SMOKE)
-    assert cfg.executor.kind == "local" and cfg.executor.slurm.partition == "c23g"          # local stays the default
+    assert cfg.executor.kind == "local" and cfg.executor.slurm.partition == "gpu"          # local stays the default
     assert slurm_cfg(cfg, time="7-00:00:00").executor.slurm.time == "7-00:00:00"
     for bad in (dict(time="8-00:00:00"), dict(time="90 min"), dict(gpus=-1), dict(queue="x")):
         with pytest.raises(ValidationError):
             slurm_cfg(cfg, **bad)
-    c = load_config(ROOT / "config" / "pilot_m7_claix.yaml")                                 # the example: the pilot's run, same stamps
+    c = load_config(ROOT / "config" / "pilot_m7_slurm_gpu.yaml")                              # the example: the pilot's run, same stamps
     p = load_config(ROOT / "config" / "pilot_m7.yaml")
     assert c.executor.kind == "slurm" and c.name == p.name and c.section_hash("solver", "material") == p.section_hash("solver", "material")
-    e = load_config(ROOT / "config" / "pilot_m7_engaging.yaml")                              # MIT Engaging: same run, same stamps
+    e = load_config(ROOT / "config" / "pilot_m7_slurm_cpu.yaml")                              # the CPU partition: same run, same stamps
     assert e.executor.kind == "slurm" and e.name == p.name and e.section_hash("solver", "material") == p.section_hash("solver", "material")
-    assert e.executor.slurm.shell == "/bin/bash" and e.executor.slurm.gpus == 0 and e.executor.slurm.copy_host == "engaging"
+    assert e.executor.slurm.shell == "/bin/bash" and e.executor.slurm.gpus == 0 and e.executor.slurm.copy_host == "cluster-login"
     with pytest.raises(ValidationError):
         slurm_cfg(cfg, gpu_type="B200:1")                                                     # a type name only, the count is gpus
 
 
 def test_job_script():
-    cfg = slurm_cfg(load_config(SMOKE), account="rwth1234", max_parallel=4, image="$HPCWORK/wbpipe/wbpipe_0.1.0.sif", modules=("CUDA",))
+    cfg = slurm_cfg(load_config(SMOKE), account="project1234", max_parallel=4, image="$WORK/wbpipe/wbpipe_0.1.0.sif", modules=("CUDA",))
     s = job_script(cfg, Path("runs/smoke"), "abcd1234", 6)
-    for line in ("#!/usr/bin/zsh", "#SBATCH --array=0-5%4", "#SBATCH --partition=c23g", "#SBATCH --account=rwth1234", "#SBATCH --gres=gpu:1",
+    for line in ("#!/usr/bin/zsh", "#SBATCH --array=0-5%4", "#SBATCH --partition=gpu", "#SBATCH --account=project1234", "#SBATCH --gres=gpu:1",
                  "#SBATCH --cpus-per-task=24", "#SBATCH --time=01:00:00", "#SBATCH --output=runs/smoke/slurm/abcd1234/logs/%A_%a.out",
-                 "module load CUDA", 'cd "$HPCWORK/Parametrization/PhD/14_Production"'):
+                 "module load CUDA", 'cd "$WORK/geometry-simulation-construction/platform/14_workflow_orchestration"'):
         assert line in s.splitlines(), line
-    assert 'apptainer run --nv --bind "$HPCWORK/Parametrization/PhD:/phd"' in s and 'task "runs/smoke/slurm/abcd1234/tasks.json"' in s
-    s = job_script(slurm_cfg(load_config(SMOKE), gpus=0, partition="c23ms", bind_tree=False, image="/hpcwork/x/w.sif"), Path("runs/smoke"), "b", 1)
+    assert 'apptainer run --nv --bind "$WORK/geometry-simulation-construction:/phd"' in s and 'task "runs/smoke/slurm/abcd1234/tasks.json"' in s
+    s = job_script(slurm_cfg(load_config(SMOKE), gpus=0, partition="cpu", bind_tree=False, image="/work/x/w.sif"), Path("runs/smoke"), "b", 1)
     assert "--account" not in s and "--gres" not in s and "--nv" not in s and "#SBATCH --array=0-0" in s
-    assert '--bind "$HPCWORK/Parametrization/PhD/14_Production/runs:/phd/14_Production/runs"' in s
-    s = job_script(slurm_cfg(load_config(SMOKE), partition="mit_normal_gpu", gpu_type="b200", shell="/bin/bash"), Path("runs/smoke"), "b", 2)
-    assert "#!/bin/bash" in s.splitlines() and "#SBATCH --gres=gpu:b200:1" in s.splitlines()     # Engaging: a typed GPU, bash
+    assert '--bind "$WORK/geometry-simulation-construction/platform/14_workflow_orchestration/runs:/phd/platform/14_workflow_orchestration/runs"' in s
+    s = job_script(slurm_cfg(load_config(SMOKE), partition="gpu", gpu_type="h100", shell="/bin/bash"), Path("runs/smoke"), "b", 2)
+    assert "#!/bin/bash" in s.splitlines() and "#SBATCH --gres=gpu:h100:1" in s.splitlines()     # a typed GPU, bash
     s = job_script(load_config(SMOKE), Path("runs/smoke"), "b", 2)                           # no image: the tree's Python
     assert "apptainer" not in s and 'python -m wbpipe task "runs/smoke/slurm/b/tasks.json"' in s
 
@@ -176,7 +176,7 @@ def test_cached_designs_are_never_resubmitted(both, no_new_batches):
     b = Path(o["batch"])
     T = json.loads((b / "tasks.json").read_text())
     assert len(T["tasks"]) == 1 and "#SBATCH --array=0-0" in (b / "job.sh").read_text() and (b / "transfer.sh").exists()
-    assert "rsync" in (b / "transfer.sh").read_text() and "claix-copy" in (b / "transfer.sh").read_text()
+    assert "rsync" in (b / "transfer.sh").read_text() and "cluster-copy" in (b / "transfer.sh").read_text()
     # run with executor slurm: the chain stops at the solver stage and says why
     logs = []
     m = run(more, out_root, log=logs.append)
@@ -234,7 +234,7 @@ def test_apptainer_def_has_the_files_of_the_dockerfile():
     files = set(re.findall(r"^\s{4}(\S+) /phd/(\S+)$", deff.split("\n%files\n")[1].split("\n%post\n")[0], re.M))
     assert all(src == dst for src, dst in files)                       # the same place under /phd as under WORKDIR /phd
     assert {src for src, _ in files} == srcs, {src for src, _ in files} ^ srcs
-    assert set(TREE) == srcs - {"14_Production/tests"}
+    assert set(TREE) == srcs - {"platform/14_workflow_orchestration/tests"}
     assert re.search(r"^FROM (\S+)", dock, re.M).group(1) == re.search(r"^From: (\S+)", deff, re.M).group(1)
-    for pkg in ("libglu1-mesa", "latexmk", "pip install --no-cache-dir -e /phd/01_Symmetric_Waterbomb", '"/phd/14_Production[serve,dev]"'):
+    for pkg in ("libglu1-mesa", "latexmk", "pip install --no-cache-dir -e /phd/1_geometry/01_differentiable_geometry", '"/phd/platform/14_workflow_orchestration[serve,dev]"'):
         assert pkg in deff

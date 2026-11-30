@@ -10,6 +10,7 @@ jobs:
           python-version: "3.12"
       - name: Install stage 01 and test dependencies
         run: |
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgomp1
           pip install -e "1_geometry/01_differentiable_geometry[viz,dev,scan]"
           pip install scipy shapely trimesh networkx pandas plotly fastapi uvicorn ipywidgets anywidget
       - name: 01 Differentiable geometry

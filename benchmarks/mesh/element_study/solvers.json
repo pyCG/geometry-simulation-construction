@@ -1,0 +1,192 @@
+{
+ "TET10": {
+  "retained": 50282,
+  "nnz_Kr": 3622771,
+  "solvers": {
+   "CHOLMOD supernodal metis": {
+    "seconds": 0.8257827089983039,
+    "residual": 2.0969267694642837e-14
+   },
+   "CHOLMOD supernodal amd": {
+    "seconds": 0.3107978330226615,
+    "residual": 1.9623015401328996e-14
+   },
+   "CHOLMOD simplicial metis": {
+    "seconds": 2.896891041978961,
+    "residual": 3.3516015432659476e-14
+   },
+   "CHOLMOD simplicial amd": {
+    "seconds": 3.8474918749998324,
+    "residual": 4.0653589287817725e-14
+   },
+   "SuperLU (scipy)": {
+    "seconds": 4.269347166991793,
+    "residual": 1.7688444300372684e-14
+   },
+   "PCG + SA-AMG (rigid-body modes)": {
+    "seconds": 5.586213458998827,
+    "residual": 9.673648505558002e-09,
+    "iterations": 155,
+    "levels": 2
+   },
+   "PCG + Jacobi": {
+    "seconds": 22.355741374980425,
+    "residual": 9.815469787245265e-09,
+    "iterations": 9798,
+    "converged": true
+   }
+  }
+ },
+ "Hex20R": {
+  "retained": 28025,
+  "nnz_Kr": 3692460,
+  "solvers": {
+   "CHOLMOD supernodal metis": {
+    "seconds": 0.2773559999768622,
+    "residual": 9.796604595612022e-15
+   },
+   "CHOLMOD supernodal amd": {
+    "seconds": 0.18358533299760893,
+    "residual": 8.245374993510504e-15
+   },
+   "CHOLMOD simplicial metis": {
+    "seconds": 1.4714265840011649,
+    "residual": 1.8746521566427368e-14
+   },
+   "CHOLMOD simplicial amd": {
+    "seconds": 1.4064870419970248,
+    "residual": 1.7261346167940167e-14
+   },
+   "SuperLU (scipy)": {
+    "seconds": 2.4411392910114955,
+    "residual": 7.898503685667487e-15
+   },
+   "PCG + SA-AMG (rigid-body modes)": {
+    "seconds": 6.500203207979212,
+    "residual": 9.608575181279335e-09,
+    "iterations": 206,
+    "levels": 2
+   },
+   "PCG + Jacobi": {
+    "seconds": 23.12308308298816,
+    "residual": 9.97300499483379e-09,
+    "iterations": 10534,
+    "converged": true
+   }
+  }
+ },
+ "Hex20": {
+  "retained": 28025,
+  "nnz_Kr": 3692176,
+  "solvers": {
+   "CHOLMOD supernodal metis": {
+    "seconds": 0.2843199170019943,
+    "residual": 1.0452028719756194e-14
+   },
+   "CHOLMOD supernodal amd": {
+    "seconds": 0.1945959159929771,
+    "residual": 9.619433697023797e-15
+   },
+   "CHOLMOD simplicial metis": {
+    "seconds": 1.4627548329881392,
+    "residual": 1.8998585637632673e-14
+   },
+   "CHOLMOD simplicial amd": {
+    "seconds": 1.909050832997309,
+    "residual": 1.8803069234091327e-14
+   },
+   "SuperLU (scipy)": {
+    "seconds": 2.349622875015484,
+    "residual": 8.078680021788933e-15
+   },
+   "PCG + SA-AMG (rigid-body modes)": {
+    "seconds": 5.854710208979668,
+    "residual": 9.752338585602015e-09,
+    "iterations": 182,
+    "levels": 2
+   },
+   "PCG + Jacobi": {
+    "seconds": 22.777861875016242,
+    "residual": 9.912971789540154e-09,
+    "iterations": 10304,
+    "converged": true
+   }
+  }
+ },
+ "Hex20W": {
+  "retained": 31772,
+  "nnz_Kr": 4236301,
+  "solvers": {
+   "CHOLMOD supernodal metis": {
+    "seconds": 0.305401207995601,
+    "residual": 1.6834669523828785e-14
+   },
+   "CHOLMOD supernodal amd": {
+    "seconds": 0.23832204099744558,
+    "residual": 1.5488395440027614e-14
+   },
+   "CHOLMOD simplicial metis": {
+    "seconds": 1.8071959580120165,
+    "residual": 2.9757418717161024e-14
+   },
+   "CHOLMOD simplicial amd": {
+    "seconds": 2.20870983300847,
+    "residual": 3.001835689301431e-14
+   },
+   "SuperLU (scipy)": {
+    "seconds": 2.5976932080229744,
+    "residual": 1.3761211474872083e-14
+   },
+   "PCG + SA-AMG (rigid-body modes)": {
+    "seconds": 10.074363209016155,
+    "residual": 9.843335339675535e-09,
+    "iterations": 288,
+    "levels": 2
+   },
+   "PCG + Jacobi": {
+    "seconds": 27.909767542005284,
+    "residual": 9.670125930128985e-09,
+    "iterations": 11134,
+    "converged": true
+   }
+  }
+ },
+ "Hex27": {
+  "retained": 50602,
+  "nnz_Kr": 7845013,
+  "solvers": {
+   "CHOLMOD supernodal metis": {
+    "seconds": 0.46669183400808834,
+    "residual": 1.6832880014784763e-14
+   },
+   "CHOLMOD supernodal amd": {
+    "seconds": 0.3758619999862276,
+    "residual": 1.619806971258565e-14
+   },
+   "CHOLMOD simplicial metis": {
+    "seconds": 2.847258250025334,
+    "residual": 2.5769423134408888e-14
+   },
+   "CHOLMOD simplicial amd": {
+    "seconds": 3.7323034580040257,
+    "residual": 2.611320723520486e-14
+   },
+   "SuperLU (scipy)": {
+    "seconds": 6.7273021249857266,
+    "residual": 1.2595955420815151e-14
+   },
+   "PCG + SA-AMG (rigid-body modes)": {
+    "seconds": 14.277597499982221,
+    "residual": 9.531619132233048e-09,
+    "iterations": 207,
+    "levels": 2
+   },
+   "PCG + Jacobi": {
+    "seconds": 42.55792883300455,
+    "residual": 9.93610601670878e-09,
+    "iterations": 9308,
+    "converged": true
+   }
+  }
+ }
+}

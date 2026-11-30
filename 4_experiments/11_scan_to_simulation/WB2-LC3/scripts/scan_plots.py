@@ -13,7 +13,7 @@ campaign:
 - all scatter plots pass rasterized=True (vector export of the full point
   sets is what made the notebook slow, never remove it);
 - figures land in Output/ (png+svg+pdf); the paper figures are ALSO
-  copied to "PhD/90_Papers/03_JP_Scan/old/figures/" so paper and notebook stay in sync;
+  copied to Output/paper_figures/ (PAPER_FIG_DIR; the paper itself is not in this repository);
 - every figure takes a scan set (`modules`: None = sp.MODULES, a group name
   "M"/"E"/"EK", or a list). Only the paper set M1-M4 reaches the paper
   folder; any other set is saved to Output/ with the set name appended

@@ -1,0 +1,270 @@
+{
+ "name": "WB1.0_module_Hex20R_M7_fast",
+ "kind": "TMS",
+ "parameters": {
+  "a": 250.0,
+  "b": 403.75,
+  "c": 161.25,
+  "e_x": 71.5,
+  "e_y": 0.0,
+  "gamma": 0.583,
+  "h": 15.0
+ },
+ "assembly": [],
+ "web": {
+  "t_xz": 15.0,
+  "z_top": 144.6
+ },
+ "mesh_size": 20.0,
+ "tie": "nts",
+ "self_weight": true,
+ "material": {
+  "E_c": 24000.0,
+  "nu_c": 0.2,
+  "rho_c": 2.4e-06,
+  "f_ct": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "l_x": 12.7,
+  "l_y": 12.7,
+  "n_layers": 2,
+  "include": true
+ },
+ "supports": [
+  {
+   "module": 0,
+   "facet": 0,
+   "line": [
+    [
+     0.0,
+     286.4084896087589,
+     101.27602938641786
+    ],
+    [
+     259.60253223371166,
+     286.40698034978783,
+     101.27549570197255
+    ]
+   ],
+   "directions": [
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 16,
+   "line": [
+    [
+     -259.6025322337118,
+     286.40698034978806,
+     101.27549570197263
+    ],
+    [
+     0.0,
+     286.4084896087587,
+     101.27602938641779
+    ]
+   ],
+   "directions": [
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 32,
+   "line": [
+    [
+     0.0,
+     -286.4084896087587,
+     101.27602938641779
+    ],
+    [
+     259.6025322337118,
+     -286.40698034978806,
+     101.27549570197263
+    ]
+   ],
+   "directions": [
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "facet": 48,
+   "line": [
+    [
+     -259.60253223371166,
+     -286.40698034978783,
+     101.27549570197255
+    ],
+    [
+     0.0,
+     -286.4084896087589,
+     101.27602938641786
+    ]
+   ],
+   "directions": [
+    "z"
+   ]
+  },
+  {
+   "module": 0,
+   "edge": [
+    25,
+    3
+   ],
+   "directions": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "module": 0,
+   "edge": [
+    3,
+    4
+   ],
+   "directions": [
+    "x",
+    "y"
+   ]
+  }
+ ],
+ "loads": [
+  {
+   "type": "displacement",
+   "u": [
+    0,
+    0,
+    -12.0
+   ],
+   "directions": [
+    "z"
+   ],
+   "facets": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     22
+    ]
+   ],
+   "edges": [],
+   "lines": [
+    [
+     0,
+     7,
+     [
+      165.0,
+      2.6827,
+      148.6651
+     ],
+     [
+      350.0,
+      2.6827,
+      148.6651
+     ]
+    ],
+    [
+     0,
+     23,
+     [
+      -350.0,
+      2.6827,
+      148.6651
+     ],
+     [
+      -165.0,
+      2.6827,
+      148.6651
+     ]
+    ],
+    [
+     0,
+     39,
+     [
+      165.0,
+      -2.6827,
+      148.6651
+     ],
+     [
+      350.0,
+      -2.6827,
+      148.6651
+     ]
+    ],
+    [
+     0,
+     55,
+     [
+      -350.0,
+      -2.6827,
+      148.6651
+     ],
+     [
+      -165.0,
+      -2.6827,
+      148.6651
+     ]
+    ]
+   ],
+   "scale": "f_ct"
+  }
+ ],
+ "analysis": {
+  "law": "m7",
+  "n_steps": 30,
+  "tol": 0.05,
+  "max_iter": 40,
+  "piece": 10,
+  "rupture": true,
+  "set": "WB1.0 ATENA deck",
+  "E": 24000.0,
+  "nu": 0.2,
+  "f_t": 2.03,
+  "f_c": 68.2,
+  "G_F": 0.142,
+  "E_r": 123880.0,
+  "f_ru": 1150.0,
+  "A_warp": 1.85,
+  "A_weft": 0.67,
+  "roving_pieces": "host"
+ },
+ "preset": "wb10_module",
+ "title": "WB1.0 \u00b7 one module with its web, test FOLD-S-24",
+ "note": "TMS module and its web as in the ATENA deck, the deck's supports and plate load on the web top and the ridges, M7 on the swept Hex20R mesh, web sharing the module's nodes, roving pieces cut at the faces of the mesh (both ends in one element), compiled host search (2 layers, 2x2x2 Gauss), 30 steps to 12 mm",
+ "source": "geometry WB1.0.stp and the web of the ATENA deck 10_Modeling/WB1.0/wb_module.gid; supports, load, concrete and rovings: the deck; tests FOLD-S-24 WB301/303/304 (F_R 29.9-31.1 kN at w_R 6.9-10.8 mm)",
+ "mesher": "swept",
+ "layers": 2,
+ "web_mesh": "conforming"
+}

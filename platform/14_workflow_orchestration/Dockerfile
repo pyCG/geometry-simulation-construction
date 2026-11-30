@@ -1,9 +1,9 @@
-# One environment for laptop, cluster and CI. Build from PhD/ (the stages read 01, 10 and 12):
-#   docker build -f 14_Production/Dockerfile -t wbpipe:0.1.0 .
-#   docker run --rm -v "$PWD/14_Production/runs:/phd/14_Production/runs" wbpipe:0.1.0 run config/smoke.yaml
-#   docker run --rm -p 8790:8790 -v "$PWD/14_Production/runs:/phd/14_Production/runs" wbpipe:0.1.0 serve runs/smoke --host 0.0.0.0
+# One environment for laptop, cluster and CI. Build from the repository root (the stages read 01, 05 and this folder):
+#   docker build -f platform/14_workflow_orchestration/Dockerfile -t wbpipe:0.1.0 .
+#   docker run --rm -v "$PWD/platform/14_workflow_orchestration/runs:/phd/platform/14_workflow_orchestration/runs" wbpipe:0.1.0 run ../../config/smoke.yaml
+#   docker run --rm -p 8790:8790 -v "$PWD/platform/14_workflow_orchestration/runs:/phd/platform/14_workflow_orchestration/runs" wbpipe:0.1.0 serve runs/smoke --host 0.0.0.0
 # On the cluster (no Docker there): apptainer/wbpipe.def is this environment for Apptainer; apptainer/build.sh builds it on
-# CLAIX from the def, from `docker save` of this image (build with --platform linux/amd64 on Apple Silicon) or from a registry.
+# the cluster from the def, from `docker save` of this image (build with --platform linux/amd64 on Apple Silicon) or from a registry.
 # Keep the COPY list and apptainer/wbpipe.def %files equal (tests/test_slurm.py checks it).
 FROM python:3.12-slim
 
@@ -14,22 +14,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /phd
-# the thesis packages the stages call, unchanged
-COPY 01_Symmetric_Waterbomb/pyproject.toml 01_Symmetric_Waterbomb/
-COPY 01_Symmetric_Waterbomb/waterbomb 01_Symmetric_Waterbomb/waterbomb
-COPY 10_Modeling/fesolver 10_Modeling/fesolver
-COPY 10_Modeling/outputs/module_calibration.py 10_Modeling/outputs/material_equivalence.json \
-     10_Modeling/outputs/module_calibration_m7.json 10_Modeling/outputs/point_identification.json 10_Modeling/outputs/
-COPY 12_MDO/scripts/0000_MAIN_CONTROL.py 12_MDO/scripts/
+# the packages the stages call, unchanged
+COPY 1_geometry/01_differentiable_geometry/pyproject.toml 1_geometry/01_differentiable_geometry/
+COPY 1_geometry/01_differentiable_geometry/waterbomb 1_geometry/01_differentiable_geometry/waterbomb
+COPY 2_simulation/05_nonlinear_solver/fesolver 2_simulation/05_nonlinear_solver/fesolver
+COPY 2_simulation/05_nonlinear_solver/outputs/module_calibration.py 2_simulation/05_nonlinear_solver/outputs/
 # the pipeline
-COPY 14_Production/pyproject.toml 14_Production/
-COPY 14_Production/wbpipe 14_Production/wbpipe
-COPY 14_Production/config 14_Production/config
-COPY 14_Production/tests 14_Production/tests
+COPY platform/14_workflow_orchestration/pyproject.toml platform/14_workflow_orchestration/
+COPY platform/14_workflow_orchestration/wbpipe platform/14_workflow_orchestration/wbpipe
+COPY platform/14_workflow_orchestration/config platform/14_workflow_orchestration/config
+COPY platform/14_workflow_orchestration/tests platform/14_workflow_orchestration/tests
+COPY config config
 
-RUN pip install --no-cache-dir -e 01_Symmetric_Waterbomb \
- && pip install --no-cache-dir -e "14_Production[serve,dev]"
+RUN pip install --no-cache-dir -e 1_geometry/01_differentiable_geometry \
+ && pip install --no-cache-dir -e "platform/14_workflow_orchestration[serve,dev]"
 
-WORKDIR /phd/14_Production
+WORKDIR /phd/platform/14_workflow_orchestration
 ENTRYPOINT ["python", "-m", "wbpipe"]
 CMD ["--help"]

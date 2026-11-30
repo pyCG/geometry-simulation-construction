@@ -1,0 +1,131 @@
+# LCA and material-cost coefficients of the slab comparison, 6 x 6 m residential floor.
+# Boundary: cradle to gate A1-A3, materials only. No formwork, moulds, labour, transport or end of life.
+# The coefficients are ASSUMED (user decision, 2026-11-04). "seen" names a value found in a search result
+# that supports the assumption; it was read from the result text, not from the primary document.
+# central is used for the headline, low and high for the band. Read by scripts/slab_lca.py (stage 09), used by the MDO of stage 08.
+# The constants in 12_MDO/scripts/0000_MAIN_CONTROL.py are not replaced: the papers depend on them.
+
+meta:
+  version: 2026-11-04
+  boundary: A1-A3
+  scope: materials only
+  status: assumed coefficients, no EPD checked
+
+gwp:   # kg CO2-eq per unit
+  rc_concrete_C30_37:
+    unit: m3
+    low: 196.0
+    central: 227.0
+    high: 258.0
+    seen: "OEKOBAUDAT 2024-I via Climatiq, two ready-mix C30/37 records, 196 and 257.7; central is their midpoint"
+  lc3_concrete:
+    unit: m3
+    low: 136.2
+    central: 136.2
+    high: 136.2
+    seen: "own input since 2026-11-06 (user), not a function of C30/37; start value 136.2, the earlier 0.6 x C30/37"
+  rc_concrete_low_carbon:
+    unit: m3
+    low: 162.0
+    central: 170.0
+    high: 177.0
+    seen: "OEKOBAUDAT 2024-I via Climatiq, plant recipes C30/37, 162 to 177; sensitivity only"
+  rebar_B500:
+    unit: kg
+    low: 0.30
+    central: 0.50
+    high: 0.90
+    seen: "EAF rebar EPDs via OneClickLCA and environdec, 0.30, 0.339, 0.373 and an older 0.90; central assumed above the renewable-power end"
+  fasteners_steel:
+    unit: kg
+    low: 1.5
+    central: 2.5
+    high: 3.5
+    seen: "none; assumed for galvanised bolts, nuts, washers"
+  rubber_inlay:
+    unit: kg
+    low: 2.0
+    central: 3.0
+    high: 4.0
+    seen: "none; assumed"
+  carbon_fibre:
+    unit: kg
+    low: 17.0
+    central: 26.4
+    high: 49.1
+    seen: "meta-analysis 17 to 154, median 31; Stoiber et al. CFRP study uses 26.4 and 49.1. 26.4 x 0.315 kg/m2 = 8.3, close to the 8.34 kg/m2 typed in 12_MDO"
+  epoxy_resin:
+    unit: kg
+    low: 4.0
+    central: 6.0
+    high: 8.0
+    seen: "none; assumed, resin + hardener"
+  lc3_constituents:   # per kg
+    CEM_I_52_5_R: {low: 0.84, central: 0.90, high: 0.93, seen: "0.84 and 0.93 in search results"}
+    calcined_clay: {low: 0.08, central: 0.25, high: 0.34, seen: "Climatiq 0.08 to 0.25; California study 0.046 to 0.34 by fuel"}
+    limestone: {low: 0.01, central: 0.02, high: 0.05, seen: "none; assumed"}
+    gypsum: {low: 0.01, central: 0.02, high: 0.05, seen: "none; assumed"}
+    aggregate: {low: 0.003, central: 0.006, high: 0.012, seen: "none; assumed"}
+    water: {low: 0.0, central: 0.0005, high: 0.001, seen: "none; assumed"}
+    admixture: {low: 1.0, central: 1.5, high: 2.0, seen: "none; assumed"}
+
+price:   # EUR per unit, net, materials only
+  rc_concrete_C30_37:
+    unit: m3
+    low: 172.0
+    central: 197.0
+    high: 240.0
+    seen: "2025-26 German list prices delivered: Schwenk 172, Heidelberg Werner 197, Heidelberg NRW 220 to 240"
+  rebar_B500:
+    unit: kg
+    low: 1.0
+    central: 1.3
+    high: 2.0
+    seen: "Swiss base price CHF 1155 per t from July 2026; no German price found; assumed"
+  fasteners_steel:
+    unit: kg
+    low: 3.0
+    central: 5.0
+    high: 8.0
+    seen: "none; assumed"
+  rubber_inlay:
+    unit: kg
+    low: 3.0
+    central: 5.0
+    high: 10.0
+    seen: "none; assumed"
+  carbon_textile_impregnated:
+    unit: m2 per layer
+    low: 20.0
+    central: 30.0
+    high: 60.0
+    seen: "30 typed in 12_MDO 0000_MAIN_CONTROL.py, no source; band assumed"
+  lc3_concrete:
+    unit: m3
+    low: 400.0
+    central: 800.0
+    high: 5700.0
+    seen: "high = 5.7 EUR/L typed in 12_MDO, no source, looks like a small-batch lab price; low and central assumed for a series mix"
+
+lc3_mix:   # kg per m3, 90_Papers/06_JP_ManExp/tables/mix_design.tex
+  CEM_I_52_5_R: 381.0
+  calcined_clay: 224.0
+  limestone: 119.0
+  gypsum: 22.0
+  aggregate: 1171.0    # sand F38 260 + 0.1-0.5 247 + 0.5-1.0 287 + 1.0-2.0 377
+  water: 256.0
+  admixture: 10.0      # MasterSuna SBS 6080 7 + MasterGlenium ACE 460 3
+
+textile:   # one layer, 06_Manufacturing/README.md and 06_JP_ManExp/sections/impregnation.tex
+  warp_tex: 3200.0
+  weft_tex: 800.0
+  spacing_mm: 12.7
+  rho_fibre_kg_m3: 1730.0   # 3200 tex over the warp roving area 1.85 mm2 of the dataset (user, 2026-11-06), the A_warp of the section model
+  fibre_volume_fraction: 0.55   # calibrated on the measured WB 2.0 strands, 06_Manufacturing/README.md
+  rho_resin_kg_m3: 1150.0   # assumed
+
+fasteners:   # one bolt set, mass in kg; assumed for M10 x 60 with nut, 2 washers, 3 mm inlay
+  bolt_kg: 0.045
+  nut_kg: 0.011
+  washers_kg: 0.009
+  inlay_kg: 0.003

@@ -8,9 +8,9 @@
     python -m wbpipe view runs/pilot_m7 --design 93bf65ec7c      # one design in the browser (vtk.js page)
     python -m wbpipe record <case.json> --out <dir>             # a solver case with rovings, cracks and interface recorded
     python -m wbpipe doe --sets reference,screening,validation --processes 4   # the FE campaign of the module surrogate (wbpipe.doe_fe)
-    python -m wbpipe submit config/pilot_m7_claix.yaml          # solver stage as a Slurm array job: scripts in runs/<run>/slurm/ (dry run)
+    python -m wbpipe submit config/pilot_m7_slurm_gpu.yaml       # solver stage as a Slurm array job: scripts in runs/<run>/slurm/ (dry run)
     python -m wbpipe submit config/smoke.yaml --fake            # the array tasks here, one after the other, then collect
-    python -m wbpipe submit config/pilot_m7_claix.yaml --no-dry-run   # on the cluster login node: sbatch
+    python -m wbpipe submit config/pilot_m7_slurm_gpu.yaml --no-dry-run   # on the cluster login node: sbatch
     python -m wbpipe collect runs/pilot_m7 [--finish]          # the Slurm results into solver/results/ [and MDO, web page, report]
     python -m wbpipe task runs/<run>/slurm/<batch>/tasks.json  # one array task (the job script calls it)
 """

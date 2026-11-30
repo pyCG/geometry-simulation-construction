@@ -5,7 +5,8 @@ from pydantic import ValidationError
 
 from wbpipe.config import PipelineConfig, load_config
 
-CONFIGS = sorted((Path(__file__).resolve().parents[1] / "config").glob("*.yaml"))
+_ROOT = Path(__file__).resolve().parents[1]
+CONFIGS = sorted((_ROOT / "config").glob("*.yaml")) + sorted((_ROOT.parents[1] / "config").glob("*.yaml"))   # the stage's and config/ of the repository
 
 
 @pytest.mark.parametrize("path", CONFIGS, ids=[p.stem for p in CONFIGS])

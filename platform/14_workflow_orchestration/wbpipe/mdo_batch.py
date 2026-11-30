@@ -10,9 +10,11 @@ A round: a source of designs (a surrogate run of 12_MDO/scripts/mdo_surrogate.py
 of the best GWP) -> one case per buildable design: the module E with the MDO's reinforcement as it is built (the common extra layers k of the
 uniform reinforcement on their strip thickening e_h_of(k), the web thickening h_t, the tuned s_F, s_W, A_f, one full layer), on the WB2.0
 module test of the DoE (wbpipe.doe_fe.doe_case), M7 on the swept Hex27 mesh, all fields, the M-k force of the same test beside it (F_MK)
--> the setup of every case checked here (dry: run_nl up to the solve) -> Engaging (mdo_sync.sh up, sharded sbatch on mit_preemptable,
-a row in the jobs ledger) -> the finished runs fetched into 10_Modeling/simulations, where the results page groups them as MDO_<round>.
-Files: 12_MDO/output/MDO_FE/MDO_<round>/{state.json, designs.csv, dry.csv, cases/, runs/, logs/}.
+-> the setup of every case checked here (dry: run_nl up to the solve) -> the cluster (mdo_sync.sh up, sharded sbatch on a preemptable
+partition, a row in the jobs ledger) -> the finished runs fetched into the solver's simulations/, where the results page groups them as MDO_<round>.
+Files: <stage 08>/output/MDO_FE/MDO_<round>/{state.json, designs.csv, dry.csv, cases/, runs/, logs/}.
+In this repository the MDO scripts (12_MDO of the thesis) belong to stage 08; without them this module is not used. The cluster is set by
+WBPIPE_CLUSTER_HOST (an ~/.ssh/config alias, placeholder cluster-login) and WBPIPE_REMOTE_TREE (the tree there, relative to home).
 """
 from __future__ import annotations
 
@@ -28,19 +30,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .paths import PROD
+from .paths import MDO, MODELING, PHD, PROD, PROD_REL, RUNS
 from .timing import hms
 
-PHD = PROD.parent
-MDO = PHD / "12_MDO"
 OUT = MDO / "output" / "MDO_FE"
 ELEMENT = dict(mesher="swept27", element="HEX27", layers=2)   # as WB1.0_module_Hex27_M7_fast (user: "use M7 Hex27")
 MESH = 30.0                                                   # [mm] (user: "run the m7 30mm hex27")
 BAND_MIN = 1.0                                                # [mm] fesolver.nlrun.laws_of: sliver cells (band ~0 at the h_t prisms) get the M7 law of 1 mm
 MESH_TOL = 0.02                                               # [mm] fesolver.run.mesh_tol: overlaps up to 0.2 mm pass (h_t prisms touch the module to ~0.16 mm)
 BO, GA = "Bayesian optimisation (GP)", "MDO optimiser on M-k"
-LEDGER = PHD / "15_GPU_FEM" / "cluster" / "jobs_ledger.md"
-HOST = "engaging"
+LEDGER = RUNS / "jobs_ledger.md"                               # the thesis keeps one ledger of every cluster job; here beside the runs
+HOST = __import__("os").environ.get("WBPIPE_CLUSTER_HOST", "cluster-login")
+REMOTE = __import__("os").environ.get("WBPIPE_REMOTE_TREE", "wbpipe_mdo")    # the tree on the cluster, relative to home
+MDO_REL = MDO.relative_to(PHD).as_posix()
 
 
 def _ms():
@@ -270,34 +272,34 @@ def build(rnd: int, src: dict, mesh: float = MESH, processes: int = 4, progress=
     return s
 
 
-# --------------------------------------------------------------------------------------------------------- Engaging
+# --------------------------------------------------------------------------------------------------------- the cluster
 def _run(cmd, timeout=600, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
 
 
 def engaging_ok() -> bool:
-    """True when this machine can reach Engaging without a password (the ControlMaster of an ssh login with Duo, 4 h)."""
+    """True when this machine can reach the cluster without a password (the ControlMaster of an ssh login with two factors)."""
     try:
         return _run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", HOST, "true"], timeout=30).returncode == 0
     except Exception:
         return False
 
 
-LOGIN = "Engaging needs your login first: run  ssh engaging  in a terminal and confirm Duo (the connection then holds 4 h)."
+LOGIN = f"The cluster needs your login first: run  ssh {HOST}  in a terminal (the ControlMaster connection then holds)."
 
 
-def submit(rnd: int, shards: int = 4, par: int = 16, partition: str = "mit_preemptable", hours: int = 8) -> dict:
-    """The ready cases of a round to Engaging: the tree and the cases synced (mdo_sync.sh up), the runs that failed before cleared, one job
+def submit(rnd: int, shards: int = 4, par: int = 16, partition: str = "preemptable", hours: int = 8) -> dict:
+    """The ready cases of a round to the cluster: the tree and the cases synced (mdo_sync.sh up), the runs that failed before cleared, one job
     per shard (every shards-th case, par runs at a time, requeued when preempted; finished runs are skipped), a row in the jobs ledger."""
     if not engaging_ok():
         raise RuntimeError(LOGIN)
-    r = _run(["bash", str(PROD / "cluster" / "mdo_sync.sh"), "up"], timeout=3600, cwd=str(PHD), env=dict(__import__("os").environ, ROUND=str(rnd)))
+    r = _run(["bash", str(PROD / "cluster" / "mdo_sync.sh"), "up"], timeout=3600, cwd=str(PHD), env=dict(__import__("os").environ, ROUND=str(rnd), HOST=HOST, REMOTE=REMOTE))
     if r.returncode != 0:
-        raise RuntimeError("sync to Engaging failed: " + (r.stderr or r.stdout)[-400:])
-    Rr = f"~/orcd/pool/PhD_mdo/12_MDO/output/MDO_FE/MDO_{rnd}/runs"
+        raise RuntimeError("sync to the cluster failed: " + (r.stderr or r.stdout)[-400:])
+    Rr = f"~/{REMOTE}/{MDO_REL}/output/MDO_FE/MDO_{rnd}/runs"
     cmd = (f"mkdir -p {Rr}; for f in {Rr}/*/done.txt; do [ -f $f ] && ! grep -q '^0 ' $f && rm -rf $(dirname $f); done; "
-           f"cd ~/orcd/pool/PhD_mdo/14_Production/cluster; for k in $(seq 0 {shards - 1}); do sbatch --parsable -p {partition} --requeue -c 64 --mem=240G "
-           f"-t {hours:02d}:00:00 --export=ALL,ROUND={rnd},SHARD=$k,NSHARD={shards},PAR={par} mdo_record_engaging.sh; done")
+           f"cd ~/{REMOTE}/{PROD_REL}/cluster; for k in $(seq 0 {shards - 1}); do sbatch --parsable -p {partition} --requeue -c 64 --mem=240G "
+           f"-t {hours:02d}:00:00 --export=ALL,ROUND={rnd},SHARD=$k,NSHARD={shards},PAR={par} mdo_record.sh; done")
     r = _run(["ssh", HOST, cmd], timeout=120)
     jobs = re.findall(r"^(\d+)$", r.stdout, re.M)
     if not jobs:
@@ -305,20 +307,20 @@ def submit(rnd: int, shards: int = 4, par: int = 16, partition: str = "mit_preem
     st = state(rnd)
     with open(LEDGER, "a") as fh:
         fh.write(f"| {', '.join(jobs)} | WB-Workflow MDO tab (wbpipe.mdo_batch) | MDO_{rnd}: {st.get('ready')} single modules of {st.get('source', {}).get('id')} "
-                 f"as full WB-Workflow runs, M7 {st.get('element')} l_e {st.get('mesh')}, CPU, {shards} shards x {par} runs; tree ~/orcd/pool/PhD_mdo | "
+                 f"as full WB-Workflow runs, M7 {st.get('element')} l_e {st.get('mesh')}, CPU, {shards} shards x {par} runs; tree ~/{REMOTE} | "
                  f"{partition} 64 cores, --requeue, {hours} h | submitted {time.strftime('%d %b %Y %H:%M')} |\n")
     return _save_state(rnd, jobs=jobs, submitted=time.strftime("%Y-%m-%d %H:%M"), partition=partition)
 
 
 def status(rnd: int) -> dict:
-    """The round on Engaging: its jobs (state) and its runs (started, finished, finished well); and the runs fetched here."""
+    """The round on the cluster: its jobs (state) and its runs (started, finished, finished well); and the runs fetched here."""
     st = state(rnd)
-    here = len(list((MDO.parent / "10_Modeling" / "simulations").glob(f"MDO_{rnd}_*_nl_steps.npz")))
+    here = len(list((MODELING / "simulations").glob(f"MDO_{rnd}_*_nl_steps.npz")))
     out = dict(round=rnd, state=st, fetched=here, engaging=None)
     if not engaging_ok():
         out["engaging"] = dict(login=False, note=LOGIN)
         return out
-    Rr = f"~/orcd/pool/PhD_mdo/12_MDO/output/MDO_FE/MDO_{rnd}/runs"
+    Rr = f"~/{REMOTE}/{MDO_REL}/output/MDO_FE/MDO_{rnd}/runs"
     jobs = ",".join(st.get("jobs") or []) or "0"
     cmd = (f"echo JOBS; squeue -h -j {jobs} -o '%i %T %M' 2>/dev/null; echo RUNS; ls {Rr} 2>/dev/null | wc -l; ls {Rr}/*/done.txt 2>/dev/null | wc -l; "
            f"grep -l '^0 ' {Rr}/*/done.txt 2>/dev/null | wc -l")
@@ -331,11 +333,11 @@ def status(rnd: int) -> dict:
 
 
 def fetch(rnd: int) -> dict:
-    """The finished runs of a round from Engaging into 10_Modeling/simulations (mdo_sync.sh down: hard links, no second copy)."""
+    """The finished runs of a round from the cluster into the solver's simulations/ (mdo_sync.sh down: hard links, no second copy)."""
     if not engaging_ok():
         raise RuntimeError(LOGIN)
-    r = _run(["bash", str(PROD / "cluster" / "mdo_sync.sh"), "down"], timeout=7200, cwd=str(PHD), env=dict(__import__("os").environ, ROUND=str(rnd)))
+    r = _run(["bash", str(PROD / "cluster" / "mdo_sync.sh"), "down"], timeout=7200, cwd=str(PHD), env=dict(__import__("os").environ, ROUND=str(rnd), HOST=HOST, REMOTE=REMOTE))
     if r.returncode != 0:
-        raise RuntimeError("sync from Engaging failed: " + (r.stderr or r.stdout)[-400:])
-    n = len(list((MDO.parent / "10_Modeling" / "simulations").glob(f"MDO_{rnd}_*_nl_steps.npz")))
+        raise RuntimeError("sync from the cluster failed: " + (r.stderr or r.stdout)[-400:])
+    n = len(list((MODELING / "simulations").glob(f"MDO_{rnd}_*_nl_steps.npz")))
     return _save_state(rnd, fetched=n, fetched_at=time.strftime("%Y-%m-%d %H:%M"))

@@ -21,7 +21,7 @@ M*_hz_raw_values.npy (h_scan), M*_h_analytical.npy (paired reference,
 NaN where invalid), hz_scan_vs_analytical.json (summary).
 
 Rerun after any alignment change. Run with the project venv from the
-repo root:  ./Parametrization/bin/python 3D-Scans/WB2-LC3/raw_hz_check.py
+stage folder:  python WB2-LC3/raw_hz_check.py
 """
 import gc
 import json

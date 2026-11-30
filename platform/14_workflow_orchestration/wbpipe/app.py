@@ -52,7 +52,7 @@ from fastapi import Body, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .paths import MODELING, PHD, PROD, add_thesis_packages
+from .paths import MDO_SCRIPTS, MODELING, PHD, PROD, SCANS, add_thesis_packages
 
 
 def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
@@ -63,7 +63,8 @@ def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
 
     def cfg_of():
         from .config import load_config
-        c = Path(config) if config else PROD / "config" / f"{run_dir.name}.yaml"
+        c = Path(config) if config else next((d / f"{run_dir.name}.yaml" for d in (PROD / "config", PHD / "config")    # the stage's configs,
+                                              if (d / f"{run_dir.name}.yaml").exists()), PROD / "config" / f"{run_dir.name}.yaml")   # then config/ of the repository
         return load_config(c)
 
     @app.post("/refresh")
@@ -132,7 +133,7 @@ def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
 
     import threading
     from fastapi.responses import HTMLResponse, Response
-    SLAB = PHD / "12_MDO" / "scripts"; slab_lock = threading.Lock(); slab = {}
+    SLAB = MDO_SCRIPTS; slab_lock = threading.Lock(); slab = {}
 
     def slab_app():                                       # 12_MDO's page and its answers, imported once (its state is module-wide)
         if "m" not in slab:
@@ -183,8 +184,8 @@ def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
 
     # ---- the Geometry tab: the pages of 01_Symmetric_Waterbomb themselves, and the export of what they show
     import sys
-    from .paths import WATERBOMB
-    scripts01 = str(WATERBOMB / "scripts")
+    from .paths import GEO_SCRIPTS
+    scripts01 = str(GEO_SCRIPTS)                          # in this repository the pages of 01's scripts/ live in stage 02
     if scripts01 not in sys.path:
         sys.path.insert(0, scripts01)
     from waterbomb.symmetric import module_page as _module_page
@@ -574,7 +575,7 @@ def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
                 return False
         if up():
             return dict(url=url, started=False)
-        scans = PHD / "07_Scans"
+        scans = SCANS
         log = open(run_dir / "scan_app.log", "w")
         subprocess.Popen([sys.executable, "-m", "scanapp.app", "--port", "8772", "--no-browser"], cwd=str(scans), stdout=log, stderr=subprocess.STDOUT,
                          start_new_session=True)

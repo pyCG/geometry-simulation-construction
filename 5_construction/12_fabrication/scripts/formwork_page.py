@@ -1,6 +1,6 @@
 """
 Page of the formwork (formwork.py): a self-contained HTML page with three.js inlined (the vendor copy of
-10_Modeling), for notebooks/formwork.ipynb and as a standalone file.
+the waterbomb package), for notebooks/formwork.ipynb and as a standalone file.
 
     p = page(F)            # F = formwork.build(...)
     show(p)                # iframe in the notebook, orbit without the kernel

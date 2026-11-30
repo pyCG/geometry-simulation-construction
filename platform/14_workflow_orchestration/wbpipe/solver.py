@@ -333,7 +333,7 @@ def _keep_linear(results, case, fd: Path) -> str:
 
 
 #: the environment of fesolver for the two versions of a simulation (user, 28 Nov 2026: "complete on CPU or complete on GPU"):
-#: "gpu" = combo D1 of the H100 runs (PhD/15_GPU_FEM/cluster/tailored_job2_runs_claix.sh), FE_STRUCT_MIN_DOFS=0 so that a small model
+#: "gpu" = combo D1 of the H100 runs (the H100 benchmark jobs of stage 06), FE_STRUCT_MIN_DOFS=0 so that a small model
 #: takes the device path too; "cpu" = the switches of the device path off (CHOLMOD on the CPU)
 DEVICE_ENV = {
     "cpu": dict(FE_DEVICE="cpu", FE_LINSOLVE="direct"),

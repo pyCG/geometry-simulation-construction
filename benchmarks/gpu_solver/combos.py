@@ -1,11 +1,11 @@
 """The linear-solver combinations of the device Newton loop (fesolver/gpu_solvers.py) on the v10 module: the list, the job steps
 and the results table.
 
-    python outputs/gpu/combos.py list                         # every combination, its id, its switches, "not applicable: <reason>"
-    python outputs/gpu/combos.py steps --list first --gpu H100 --out S.sh                 # the first list: D1, D2, K01, K03, K05
-    python outputs/gpu/combos.py steps --list short --gpu H100 --out S.sh                 # CLAIX: the short list, one job
-    python outputs/gpu/combos.py steps --list full --gpu B200 --parts 2 --out S            # Engaging: S_part1.sh, S_part2.sh
-    python outputs/gpu/combos.py collect RUNS --ref RUNS/D1 --out outputs/gpu/combos_v10_h100
+    python combos.py list                         # every combination, its id, its switches, "not applicable: <reason>"
+    python combos.py steps --list first --gpu H100 --out S.sh                 # the first list: D1, D2, K01, K03, K05 + P1-P3
+    python combos.py steps --list short --gpu H100 --out S.sh                 # the short list, one job
+    python combos.py steps --list full --gpu H100 --parts 2 --out S            # two jobs side by side: S_part1.sh, S_part2.sh
+    python combos.py collect RUNS --ref RUNS/D1 --out combos_v10_h100
 
 Ids (24 Nov 2026): D1-D2 direct (assembled x fp64, mixed), D3-D4 direct with the matrix-free operator (not applicable);
 K01-K64 Krylov in the order solver > preconditioner > operator > precision with solver pcg, pipelined, sstep (s = 4), gmres
@@ -26,18 +26,18 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[2] / "2_simulation" / "05_nonlinear_solver"     # the solver package fesolver
 sys.path.insert(0, str(ROOT))
 from fesolver import gpu_solvers as gs  # noqa: E402
 
 CASE = "WB1.0_module_Hex20R_M7_fast_nl_case.json"     # the v10 module (simulations/; copied into the cluster tree's outputs/gpu/cases)
 NAME = "WB1.0_module_Hex20R_M7_fast"
 CAP_FACTOR = 3.0
-# the CLAIX short list (fits about 0.8 GPU-h with the phase profile; coordinator, 24 Nov 2026) and the full list for Engaging
+# the short list (fits about 0.8 GPU-h with the phase profile; coordinator, 24 Nov 2026) and the full list
 SHORT = ["D1", "D2", "K01", "K03", "K05", "K09", "K17", "K33", "K49", "S1"]
 # the first list (coordinator's selection from the measured evidence, outputs/gpu/selection/factorial_selection.pdf, 24 Nov 2026):
 # on v10 now D1, D2, K01, K03, K05 and the placement study; K02, K04, K06-K16 dropped (dominated or failed); K17-K64 and S1-S4 later
-# (multi-GPU, assemblies, consistent tangent), their runs deferred to Engaging
+# (multi-GPU, assemblies, consistent tangent), their runs deferred
 FIRST = ["D1", "D2", "K01", "K03", "K05"]
 # the placement runs (on the D1 configuration): P1 the profiled run (FE_PROFILE, shadows every 10th call; its own time is not a
 # benchmark time), P2 the M7 law on the CPU, P3 the rovings on the GPU; with D1 (law GPU, rovings CPU) they prove the placement
@@ -94,8 +94,8 @@ def cmd_list(a):
 
 
 # --------------------------------------------------------------------------------------------- steps
-STEPS_HEAD = """## outputs/gpu/combos.py steps: the v10 combinations, one after the other on this node (sourced by gpu_claix.sh or
-## gpu_engaging.sh, which set PY and ROOT; python -m wbpipe needs ROOT/14_Production/wbpipe in the tree)
+STEPS_HEAD = """## outputs/gpu/combos.py steps: the v10 combinations, one after the other on this node (sourced by
+## cluster/job_gpu_h100.sh, which sets PY and ROOT; python -m wbpipe needs ROOT/14_Production/wbpipe in the tree)
 CASES=%(case_dir)s
 RUNS=$HOME/gpu_fe/runs/combos_v10_%(gpu)s
 mkdir -p $RUNS
@@ -302,8 +302,8 @@ def main(argv=None):
     p = sub.add_parser("steps")
     p.add_argument("--ids", default="", help="comma-separated ids (overrides --list)")
     p.add_argument("--list", choices=["first", "short", "full"], default="first")
-    p.add_argument("--parts", type=int, default=1, help="jobs side by side (Engaging: 2 GPUs per user)")
-    p.add_argument("--gpu", default="H100", help="tag in the run names: H100 (CLAIX) or B200 (Engaging)")
+    p.add_argument("--parts", type=int, default=1, help="jobs side by side")
+    p.add_argument("--gpu", default="H100", help="tag in the run names, e.g. H100")
     p.add_argument("--case-dir", default="$ROOT/10_Modeling/outputs/gpu/cases")
     p.add_argument("--out", required=True)
     p.add_argument("--cap-factor", type=float, default=CAP_FACTOR)

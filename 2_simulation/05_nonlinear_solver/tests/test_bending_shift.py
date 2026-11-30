@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "outputs"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "03_material_calibration" / "outputs"))   # the calibration scripts of stage 03
 import bending_shift as bs  # noqa: E402
 
 
