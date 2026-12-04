@@ -78,8 +78,12 @@ def test_pcg_same_iterations_as_m1(n, amplitude):
         k = min(len(h1), len(h2))
         h1, h2 = h1[:k], h2[:k]
         assert np.allclose(h2[:10], h1[:10], rtol=1e-10, atol=0)   # rounding grows along the run
-        big = h1 > 1e-8                                             # above the rounding floor
-        assert np.allclose(h2[big], h1[big], rtol=0.05, atol=0)
+        # The rounding of the dot products grows along the run as the search directions lose their orthogonality. For n = 16 on
+        # macOS the two histories differ by 2.5e-4 down to a residual of 1e-6, by 2 % down to 1e-7 and by 5 % down to 1e-8, and
+        # another BLAS gives other values there. So the histories are compared to 1 % down to 1e-6; below, the iteration count
+        # and the solution are the check.
+        big = h1 > 1e-6
+        assert np.allclose(h2[big], h1[big], rtol=0.01, atol=0)
         if tol == 1e-12:
             assert np.linalg.norm(x2 - x1) < 1e-10 * np.linalg.norm(x1)
 

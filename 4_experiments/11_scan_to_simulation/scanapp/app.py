@@ -61,7 +61,8 @@ def _engine_alive(pid):
         os.kill(pid, 0)
     except OSError:
         return False
-    out = subprocess.run(["ps", "-o", "stat=", "-o", "command=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    # -ww: the whole command; the ps of Linux cuts it to 80 columns when it writes to a pipe
+    out = subprocess.run(["ps", "-ww", "-o", "stat=", "-o", "command=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
     return "scanapp.engine" in out and not out.startswith("Z")
 
 

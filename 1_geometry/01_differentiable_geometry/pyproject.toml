@@ -13,8 +13,9 @@ dependencies = ["numpy>=1.26"]
 viz = ["k3d", "matplotlib", "pillow"]
 scan = ["trimesh", "scipy", "open3d"]
 atena = ["shapely>=2.0"]
-web = ["fastapi", "uvicorn", "streamlit", "plotly"]
-dev = ["pytest", "jupyter", "nbconvert"]
+# opentelemetry-api 1.46 changed get_logger() and every request of FastAPI 0.165.1 fails with it; drop the bound once FastAPI follows
+web = ["fastapi", "opentelemetry-api<1.46", "uvicorn", "streamlit", "plotly"]
+dev = ["pytest", "jupyter", "nbconvert", "opentelemetry-api<1.46"]
 
 [tool.setuptools.package-data]
 "waterbomb.symmetric" = ["vendor/*.js"]
