@@ -58,8 +58,7 @@ def test_the_assembly_scene_places_every_piece_and_the_bolts():
 
 
 def test_an_invalid_module_is_not_shown_and_says_why():
-    """A module that breaks a constraint is not drawn (user, 19 Nov 2026: "non valid geometries in the forward case should not be
-    shown"): no meshes, and the reason for the note in the view."""
+    """A module that breaks a constraint is not drawn: no meshes, and the reason for the note in the view."""
     res = mp.solve(dict(a=60.0, b=100.0, bolt_config=""))
     assert not res["meshes"] and res["invalid"] and ("not valid" in res["checks"] or "no module" in res["checks"] or "not built" in res["checks"])
     ok = mp.solve(dict(mp.presets()["WB2.0"]))

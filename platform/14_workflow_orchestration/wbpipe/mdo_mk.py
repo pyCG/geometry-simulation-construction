@@ -1,9 +1,6 @@
 """The MDO of the WB-Workflow on the M-k tool: its NSGA-II run directly on M-k, against ParEGO, a surrogate of the objective that
 chooses the next M-k run.
 
-User, 24 Nov 2026: "forget the FE, focus only on the M-K", "I want to surrogate the optimizer and the objective function", "we need to
-consider the optimizer of mdo, not a generic objective function", and chose ParEGO.
-
 The MDO (wbpipe.mdo, stage 3 of the WB-Workflow) minimises three objectives with NSGA-II (pymoo, population 60, 60 generations, seed 1):
     F(x) = ( -M_R(x),  GWP(x),  cost(x) )
     M_R  = F_max L / 4 [kNm]     F_max the peak of the force-deflection curve, L the span (geometry.describe: span_m)

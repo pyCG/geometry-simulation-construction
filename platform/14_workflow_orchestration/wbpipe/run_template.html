@@ -23,7 +23,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font
 .win{display:flex;flex-direction:column;background:#fff;border:1px solid #d5dde6;border-radius:5px;font-family:KaTeX_Main,"Latin Modern Roman",Georgia,serif;font-size:13.5px;flex:none}
 .katex{font-size:1.06em;position:relative} svg text{font-family:KaTeX_Main,"Latin Modern Roman",Georgia,serif} .fo{font-family:KaTeX_Main,serif;white-space:nowrap;line-height:1.1}
 /* .katex relative: KaTeX's hidden MathML copy (position:absolute) was anchored to the body, outside the scrolling boxes, and made the page
-   taller than the window, so it scrolled down (user, 23 Nov 2026); the same rule goes into every frame (THEME, katexSheet) */
+   taller than the window, so it scrolled down; the same rule goes into every frame (THEME, katexSheet) */
 .win .wh{display:flex;align-items:center;gap:6px;padding:3px 8px;background:#eef3fa;border-bottom:1px solid #d5dde6;border-radius:5px 5px 0 0;user-select:none;
      font:600 11px Inter,system-ui,sans-serif;color:#4b5a6b;text-transform:uppercase;letter-spacing:.05em}
 .win .wh .tt{flex:1} .win .wh button{font:500 10.5px Inter,system-ui,sans-serif;padding:0 6px;border:1px solid #c9d3de;background:#fff;border-radius:3px;cursor:pointer;text-transform:none;letter-spacing:0}
@@ -312,7 +312,7 @@ body[data-sub="res"] #modbar #winmenu{display:inline-block} body[data-sub="res"]
 
 <!-- WB-COLOR start (27 Nov 2026): every menu level has its colour: main menu RWTH blue, page menu light blue, toolbars of a view grey, content white -->
 <style id="wbcolor">
-/* the colours of the first interface (user, 27 Nov 2026: "I like the blue of the old interface with the yellow"), then "remove the yellow from the menus, let it only in new simulation": navy menus, yellow only on + new simulation */
+/* the colours of the interface: navy menus, yellow only on + new simulation */
 /* level 1 · main menu: navy, the open tab marked in yellow */
 #menu{background:linear-gradient(90deg,#0d2d5e,#1a4a8a)!important;border-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #menu b{color:#fff!important}
@@ -347,8 +347,8 @@ window.WB_LAYOUT_ALL = ".wk{border:0!important;border-radius:14px!important;box-
 window.WB_LAYOUT_FRAME = {"sym": "html body #app{grid-template-columns:minmax(0,1fr) 300px} #app>#side{order:2;border-left:1px solid #d2d2d7!important;border-right:0!important} #app>#main{order:1}", "pre": "body.embed{display:grid!important;grid-template-columns:360px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100vh;overflow:hidden}body.embed>header,body.embed>nav.tabs{display:none!important}body.embed>#runlist{grid-column:1;grid-row:1;min-height:0;height:100vh!important;max-height:none!important;overflow:auto;background:#fff!important;border-right:1px solid #d2d2d7!important;border-bottom:0!important}body.embed>.tabpage{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:auto}#runlist #rltable{width:100%!important;min-width:0!important} #runlist #rltable tr>:nth-child(n+2):nth-child(-n+10){display:none!important}#runlist .rlhead{flex-wrap:wrap;gap:6px} #rlwrap{max-height:none!important;height:auto!important}#page-pre main{grid-template-columns:minmax(440px,1.5fr) minmax(360px,1fr)} #page-pre main>div.wkcol:nth-of-type(1){order:1!important;grid-column:auto!important} #page-pre main>div.wkcol:nth-of-type(2){order:2!important;grid-column:auto!important}#runlist #rltable td:first-child,#runlist #rltable th:first-child{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}", "mdo": "#tabs{display:none!important}", "scan": ".app>aside{display:none!important} .app{grid-template-columns:minmax(0,1fr)!important} main>footer#statusbar{display:none!important} .topbar{background:#fff!important;border-bottom:1px solid #d2d2d7!important}", "msh": "#top{background:#fff!important;border-bottom:1px solid #d2d2d7!important;padding:8px 14px!important;gap:10px!important}"};
 </script>
 <script>/* WB-COLOR for the pages inside the frames: their sub-menus grey, the active step blue */ window.WB_LAYOUT_ALL = (window.WB_LAYOUT_ALL || "") + "::selection{background:#1a4a8a33}" + ".wbsp{position:absolute;top:0;bottom:0;width:8px;cursor:col-resize;z-index:6;background:transparent;transition:background .15s} .wbsp:hover,.wbsp.on{background:rgba(26,74,138,.28)} #left>.box,#right>.box,#right>.charts{resize:vertical;overflow:auto;min-height:80px}" + "#subnav{background:#f5f5f7!important;border-radius:980px!important;padding:3px!important;display:flex!important;flex-wrap:wrap;gap:2px}#subnav button{border-radius:980px!important;background:transparent!important;color:#1d1d1f!important;border:0!important;padding:4px 12px!important}#subnav button:hover{background:#e8e8ed!important}#subnav button.active{background:#1a4a8a!important;color:#fff!important;font-weight:600!important;box-shadow:none!important}nav.tabs button.tab.active{color:#00549f!important;font-weight:600!important}.topbar,#top{background:#f5f5f7!important;border-bottom:1px solid #d2d2d7!important}";</script>
-<script>/* MDO: the inputs on the left */ window.WB_LAYOUT_FRAME = window.WB_LAYOUT_FRAME || {}; window.WB_LAYOUT_FRAME.mdo = (window.WB_LAYOUT_FRAME.mdo || "") + "/* MDO (user, 27 Nov 2026: \"bring the menu with the inputs to the left side\"): on the tabs with an input panel the inputs fill a left column from the top; the runs, the views and the plots stand on the right; the other tabs keep their own layout */body:has(#t_inputs.on,#t_rc.on,#t_load.on){display:grid!important;grid-template-columns:var(--mdoL,400px) minmax(0,1fr);grid-template-rows:auto minmax(0,1.4fr) minmax(0,1fr) auto;height:100vh;overflow:hidden;column-gap:10px}body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#runs{grid-column:2;grid-row:1;min-width:0}body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#banner,body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#msg{grid-column:2;grid-row:2;align-self:start;z-index:3}body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#foot{grid-column:1/3;grid-row:4}#t_inputs.on,#t_rc.on,#t_load.on{display:contents!important}#t_inputs.on>.bar{grid-column:1;grid-row:1;align-self:start;margin:6px 0 0 6px;position:relative;z-index:2}#t_inputs.on>.flex{grid-column:1;grid-row:1/4;padding-top:36px;min-height:0;overflow:auto;align-content:start;flex-direction:column!important;flex-wrap:nowrap!important;margin-left:6px}#t_inputs.on>.flex>div{max-width:100%;min-width:0}#t_inputs.on .form{max-width:100%}#t_inputs.on .form input{max-width:62px}#t_rc.on>.panel,#t_load.on>.panel{grid-column:1;grid-row:1/4;min-height:0;overflow:auto;margin:6px 0 6px 6px}#t_rc.on>#v_rc{grid-column:2;grid-row:2;min-height:0}#t_rc.on>.plots3{grid-column:2;grid-row:3;min-height:0;height:100%}#t_load.on>.w{grid-column:2;grid-row:2/4;min-height:0}";</script>
-<script>/* MDO view 4: the inputs on the left */ window.WB_LAYOUT_FRAME.mdo = (window.WB_LAYOUT_FRAME.mdo || "") + "/* MDO view 4 (waterbomb designs; user, 29 Nov 2026: \"align them in a column one row for each type of input, unless the inputs are connected such as L_z from to\", \"i like how the column of 1 rules and coefficients is structured\"): its inputs in one column from the top of the page, as view 1, the list, the design space and the 3-D view in a row on the right, the rules check and the plots under them, as before */body:has(#t_space.on){display:grid!important;grid-template-columns:var(--mdoL,400px) minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;height:100vh;overflow:hidden;gap:6px 10px}body:has(#t_space.on)>#runs{grid-column:2/5!important;grid-row:1!important;min-width:0}body:has(#t_space.on)>#banner,body:has(#t_space.on)>#msg{grid-column:2/5!important;grid-row:2!important;align-self:start;z-index:3}body:has(#t_space.on)>#foot{grid-column:1/5!important;grid-row:4!important}#t_space.on{display:contents!important}#t_space.on>#sp_inputs{grid-column:1!important;grid-row:1/4!important;align-self:stretch;overflow:auto;min-height:0;margin:6px 0 6px 6px;padding-right:4px}#t_space.on>.split{grid-column:2!important;grid-row:2!important;min-height:0;min-width:0}#t_space.on>.w{grid-column:3!important;grid-row:2!important;min-height:0;min-width:0}#t_space.on>#v_space{grid-column:4!important;grid-row:2!important;min-height:0;min-width:0}#t_space.on>.panel{grid-column:2!important;grid-row:3!important;min-height:0;min-width:0}#t_space.on>.plots3{grid-column:3/5!important;grid-row:3!important;min-height:0;min-width:0;height:100%}";</script>
+<script>/* MDO: the inputs on the left */ window.WB_LAYOUT_FRAME = window.WB_LAYOUT_FRAME || {}; window.WB_LAYOUT_FRAME.mdo = (window.WB_LAYOUT_FRAME.mdo || "") + "/* MDO: on the tabs with an input panel the inputs fill a left column from the top; the runs, the views and the plots stand on the right; the other tabs keep their own layout */body:has(#t_inputs.on,#t_rc.on,#t_load.on){display:grid!important;grid-template-columns:var(--mdoL,400px) minmax(0,1fr);grid-template-rows:auto minmax(0,1.4fr) minmax(0,1fr) auto;height:100vh;overflow:hidden;column-gap:10px}body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#runs{grid-column:2;grid-row:1;min-width:0}body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#banner,body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#msg{grid-column:2;grid-row:2;align-self:start;z-index:3}body:has(#t_inputs.on,#t_rc.on,#t_load.on)>#foot{grid-column:1/3;grid-row:4}#t_inputs.on,#t_rc.on,#t_load.on{display:contents!important}#t_inputs.on>.bar{grid-column:1;grid-row:1;align-self:start;margin:6px 0 0 6px;position:relative;z-index:2}#t_inputs.on>.flex{grid-column:1;grid-row:1/4;padding-top:36px;min-height:0;overflow:auto;align-content:start;flex-direction:column!important;flex-wrap:nowrap!important;margin-left:6px}#t_inputs.on>.flex>div{max-width:100%;min-width:0}#t_inputs.on .form{max-width:100%}#t_inputs.on .form input{max-width:62px}#t_rc.on>.panel,#t_load.on>.panel{grid-column:1;grid-row:1/4;min-height:0;overflow:auto;margin:6px 0 6px 6px}#t_rc.on>#v_rc{grid-column:2;grid-row:2;min-height:0}#t_rc.on>.plots3{grid-column:2;grid-row:3;min-height:0;height:100%}#t_load.on>.w{grid-column:2;grid-row:2/4;min-height:0}";</script>
+<script>/* MDO view 4: the inputs on the left */ window.WB_LAYOUT_FRAME.mdo = (window.WB_LAYOUT_FRAME.mdo || "") + "/* MDO view 4 (waterbomb designs): its inputs in one column from the top of the page, as view 1, the list, the design space and the 3-D view in a row on the right, the rules check and the plots under them, as before */body:has(#t_space.on){display:grid!important;grid-template-columns:var(--mdoL,400px) minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;height:100vh;overflow:hidden;gap:6px 10px}body:has(#t_space.on)>#runs{grid-column:2/5!important;grid-row:1!important;min-width:0}body:has(#t_space.on)>#banner,body:has(#t_space.on)>#msg{grid-column:2/5!important;grid-row:2!important;align-self:start;z-index:3}body:has(#t_space.on)>#foot{grid-column:1/5!important;grid-row:4!important}#t_space.on{display:contents!important}#t_space.on>#sp_inputs{grid-column:1!important;grid-row:1/4!important;align-self:stretch;overflow:auto;min-height:0;margin:6px 0 6px 6px;padding-right:4px}#t_space.on>.split{grid-column:2!important;grid-row:2!important;min-height:0;min-width:0}#t_space.on>.w{grid-column:3!important;grid-row:2!important;min-height:0;min-width:0}#t_space.on>#v_space{grid-column:4!important;grid-row:2!important;min-height:0;min-width:0}#t_space.on>.panel{grid-column:2!important;grid-row:3!important;min-height:0;min-width:0}#t_space.on>.plots3{grid-column:3/5!important;grid-row:3!important;min-height:0;min-width:0;height:100%}";</script>
 
 
 </head><body>
@@ -491,11 +491,11 @@ function progWrap(w) { if (!w || w.__progWrapped) return; const f0 = w.fetch.bin
 progWrap(window);
 const progT = s => s == null ? "" : s < 60 ? `${Math.round(s)} s` : hmsP(s);
 const hmsP = s => { s = Math.round(s); return `${Math.floor(s / 3600)}h${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m${String(s % 60).padStart(2, "0")}s`; };
-// ---- stop a run (user, 19 Nov 2026: "stop the runs that are shown in the menu", "you can do a list of runs"): every row with a stop,
+// ---- stop a run: every row with a stop,
 // a second click confirms; simulations and DoE points through the solver (/sim/jobs/stop: queued ones leave the queue, a running one keeps
 // its finished steps), the runs started outside the app by their name (/stop_run), the MDO runs through the MDO
 // the "stop?" of the first click is kept in PROG.sure, not on the button: the list is drawn again every second while a page request runs,
-// which made a new button and lost the first click, so only a lucky row could be stopped (user, 27 Nov 2026)
+// which made a new button and lost the first click, so only a lucky row could be stopped
 const stopSure = st => !!(PROG.sure && PROG.sure.key === JSON.stringify(st) && Date.now() - PROG.sure.t < 4000);
 async function stopRun(st, btn) {
   if (!stopSure(st)) { PROG.sure = {key: JSON.stringify(st), t: Date.now()}; progDraw(); setTimeout(progDraw, 4100); return; }
@@ -511,7 +511,7 @@ function progDraw() { const el = document.getElementById("prog"); if (!el) retur
   el.hidden = !rows.length; PROG.rows = rows;
   const html = rows.map((r, i) => `<div class="pi" title="${esc(r.tip || r.label)}"><span class="pl">${esc(r.label)}</span><div class="pb${r.ind ? " ind" : ""}${r.cls ? " " + r.cls : ""}"><div style="width:${r.ind ? 30 : Math.max(0, Math.min(100, r.pc || 0)).toFixed(1)}%"></div></div><span class="pt">${esc(r.text || "")}</span>${r.stop ? `<button class="pstop${stopSure(r.stop) ? " sure" : ""}" data-i="${i}" title="stop it (click twice)">${stopSure(r.stop) ? "stop?" : "■"}</button>` : ""}</div>`).join("")
     + `<button id="runsbtn" title="the list of the runs">runs (${rows.length}) &#9662;</button>`;
-  // the bar is drawn again only when it changed (user, 29 Nov 2026: "the page updates too much, so the buttons are blocked"): every
+  // the bar is drawn again only when it changed: every
   // new bar made the whole page's LaTeX and help passes run again, every 1-2.5 s while a run goes, and the clicks were lost
   const changed = el.__html !== html; if (changed) { el.__html = html; el.innerHTML = html; }
   if (!changed) { if (!$("runslist").hidden) runsList(); return; }
@@ -624,7 +624,7 @@ function texFrame(w) { const doc = w.document;                         // the so
   if (!doc.getElementById("ktx")) { const st = doc.createElement("style"); st.id = "ktx"; st.textContent = document.querySelector("style").textContent + ".katex{font-size:1.08em} label.f>span.txc{align-self:center;text-align:center}"; doc.head.appendChild(st); }
   doc.querySelectorAll("label.f > span:first-child, label.f > span:only-child").forEach(el => { if (!el.dataset.tx) { el.dataset.tx = 1; texNodes(el); }
     if (el.querySelector(".katex")) el.classList.add("txc"); }); }                   // a variable: its label centred on top of its field
-// the MDO page in LaTeX (user, 29 Nov 2026: "it is just missing the latex for the variables"): in its input columns, its form tables and the
+// the MDO page in LaTeX: in its input columns, its form tables and the
 // heads of its design list, a variable (a letter alone, with an index or with a superscript: h, e_x, L^M_x,max, M_R/m_Ed, γ, gamma) is typeset;
 // units in [...] and words stay as they are; the page renders its fields again and again, so a watcher typesets every new label
 const MVAR = /(?<![A-Za-z0-9\\])(?<!kN )([A-Za-z]|[α-ωΑ-Ω]|eta|sigma|gamma)(?:\^(\{[^}]*\}|[A-Za-z0-9]+))?(?:_(\{[^}]*\}|[A-Za-z0-9]+(?:,[A-Za-z0-9]+)*))?(?![A-Za-z0-9²³])/g;
@@ -647,10 +647,9 @@ const KEY = "wbpipe." + RUN.run;
 const store = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 store.names = store.names || {}; store.axes = store.axes || {}; delete store.exp;
-// no curve is drawn until ticked (user, 29 Nov 2026: "no curcve should be selected, i need to select individually each curve from the
-// simulations and from the experiments"): the runs (shown) and the tests (EXPON) start unticked at every visit, nothing ticks itself
+// no curve is drawn until ticked: the runs (shown) and the tests (EXPON) start unticked at every visit, nothing ticks itself
 const EXPON = {};
-// the campaigns of the list fold (user, 29 Nov 2026: "add the option to minimize the campaigns", "they should start defaul all minimized"):
+// the campaigns of the list fold:
 // store.open holds the unfolded ones, so every campaign starts folded; the one picked in the campaign list stands open
 store.open = store.open || {};
 const isOpen = g => g in store.open ? store.open[g] : (!!store.camp && store.camp === g);
@@ -671,14 +670,12 @@ function expRows() {                                                  // the exp
         `<td>${fx(Math.max(...e.F), 2)}</td><td>–</td><td>–</td></tr>`).join(""); }).join(""); }
 const nameOf = uid => store.names[uid] || BYID[uid].name;
 const GORDER = [...new Set(DES.map(d => d.group))];
-// the campaign shown in the list of runs (user, 29 Nov 2026: "add the campaings to a list, so when I select the list, it shows only the
-// campaign i want"): "" = every campaign; kept in the browser between visits
+// the campaign shown in the list of runs: "" = every campaign; kept in the browser between visits
 const inCamp = d => !store.camp || d.group === store.camp;
 function campList() {
   if (store.camp && !GORDER.includes(store.camp)) store.camp = "";
   const lab = g => (DES.find(d => d.group === g) || {}).group_label || g, n = g => DES.filter(d => d.group === g).length;
-  // a short name in the list, the whole title as its tooltip (user, 29 Nov 2026: "the list should be like a drop down, not many words
-  // written like text"): the title up to its first ":" or "(", without "Tailored mesh campaign ·", at most 48 characters
+  // a short name in the list, the whole title as its tooltip: the title up to its first ":" or "(", without "Tailored mesh campaign ·", at most 48 characters
   const short = g => { let t = lab(g).replace(/^Tailored mesh campaign · /, "tailored · ").split("(")[0].replace(/\$/g, "").trim();
     return t.length > 48 ? t.slice(0, 47).trim() + "…" : t; };
   $("campsel").innerHTML = `<option value="">all campaigns (${DES.length})</option>` +
@@ -714,8 +711,7 @@ function decode(data) {
     D.contact = {sn: u32(K.sn), sn2: K.sn2 ? u32(K.sn2) : u32(K.sn), kind: i8(K.kind), tris: u32(K.tris), btris: u32(K.btris), p: f16(K.p), ov: f16(K.ov)}; D.contact.M = D.contact.sn.length;
     D.contact.pall = robust(D.contact.p, 0.002); D.contact.oall = rngOf(D.contact.ov); }
   return D; }
-// ---- the mirror of a quarter (user, 26 Nov 2026: "a button where you activate the mirror, so we can visualize the whole module and
-// textile and all fields, just in case of visualization"): the run's quarter and its three images in the symmetry planes x = x_s and
+// ---- the mirror of a quarter: the run's quarter and its three images in the symmetry planes x = x_s and
 // y = y_s, for the view only; the curve, the numbers and the failure stay those of the run (the force of the quarter times its factor)
 const MIRRORS = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
 function mirrorPts(a, n, s) { const o = new Float32Array(12 * n);
@@ -745,7 +741,7 @@ function mirrorD(D) {
   if (D.bc && D.bc.groups) M.bc = {...D.bc, groups: D.bc.groups.map(G => mirrorBC(G, s))};
   M.supPts = undefined; M._m = undefined;
   return M; }
-// the boundary conditions with the body (user, 29 Nov 2026: "when we mirror, the boundary conditions need to mirror"): every group in the
+// the boundary conditions with the body: every group in the
 // four images; a group lying wholly in a symmetry plane (the u_x = 0 or u_y = 0 of the cut) is left out, the plane is inside the whole model
 function mirrorBC(G, s) {
   const parts = {}, pts = [];
@@ -753,8 +749,8 @@ function mirrorBC(G, s) {
   const L = G.lines ? f32(G.lines) : new Float32Array(0); pts.push(L);
   const all = parts.poly[0].length ? [parts.poly[0]] : pts.filter(a => a.length), tol = 1.0;   // the faces of the group (drawn 0.3 mm off the plane; its cones stand out of it)
   const onPlane = (c, v) => all.length && all.every(a => { for (let j = c; j < a.length; j += 3) if (Math.abs(a[j] - v) > tol) return false; return true; });
-  const E = new Float32Array(0), EI = new Uint32Array(0);           // the symmetry supports: shown only without the mirror (user, 29 Nov 2026: "the boundary
-  if (onPlane(0, s.x) || onPlane(1, s.y)) return {...G, poly: [E, EI], cone: [E, EI], lines: E, hidden: "symmetry"};   // conditions of the symmetry can be blended")
+  const E = new Float32Array(0), EI = new Uint32Array(0);           // the symmetry supports: shown only without the mirror
+  if (onPlane(0, s.x) || onPlane(1, s.y)) return {...G, poly: [E, EI], cone: [E, EI], lines: E, hidden: "symmetry"};
   const out = {...G};
   for (const part of ["poly", "cone"]) { const [P, T] = parts[part], n = P.length / 3, k = T.length / 3;
     if (!n) { out[part] = [new Float32Array(0), new Uint32Array(0)]; continue; }
@@ -881,7 +877,7 @@ class Panel {
     this.D = null; this.uid = null;
   }
   async show(uid) { this.uid = uid; this.ld.style.display = "flex"; const D = await load(uid); if (this.uid !== uid) return; this.ld.style.display = "none"; this.set(viewOf(D)); refresh();
-    nextFrame(centreView); }                                   // a new design opens centred in the view (user, 19 Nov 2026), the direction kept
+    nextFrame(centreView); }                                   // a new design opens centred in the view, the direction kept
   set(D) { this.D = D; this.bcGroups(); this.pts.setData(new Float32Array(D.X0), 3); this.surf.getPolys().setData(cells(3, D.tris)); this.mesh.getLines().setData(cells(2, D.edges));
     this.scal.setData(new Float32Array(D.N)); this.surf.getPointData().setScalars(this.scal);
     if (D.rov) { const P = D.rov.P; this.rpts.setData(new Float32Array(6 * P), 3); const rl = new Uint32Array(3 * P);
@@ -1211,7 +1207,7 @@ $("png").onclick = () => RW.captureImages()[0].then(url => { const a = document.
 new ResizeObserver(() => (GRW.resize(), draw())).observe($("views"));
 // ---- the layout: three columns (boxes | 3-D | boxes); the bars between them drag the widths, every box is made taller or
 // shorter by its handle, folded with -, shown or hidden in the menu; kept in this browser, reset layout gives the first one back
-const COLS3 = {colL: ["w-designs", "w-space", "w-run"], colR: ["w-fw", "w-sens", "w-geom", "w-step", "w-bc"]};   // the geometry of the design on the right (user, 23 Nov 2026)
+const COLS3 = {colL: ["w-designs", "w-space", "w-run"], colR: ["w-fw", "w-sens", "w-geom", "w-step", "w-bc"]};   // the geometry of the design on the right
 const HDEF = {"w-designs": 330, "w-space": 250, "w-fw": 330};
 store.win = store.win || {}; store.cols = store.cols || {};
 function widths() { const m = $("main"); m.style.setProperty("--wl", (store.cols.wl || 440) + "px"); m.style.setProperty("--wr", (store.cols.wr || 380) + "px"); GRW.resize(); draw(); }
@@ -1246,7 +1242,7 @@ function windows() {
     list.querySelectorAll("[data-w]").forEach(b => b.checked = true); widths(); fw(); space(); refresh(); };
 }
 function fitWin(el) { if (el.id === "w-fw") fw(); if (el.id === "w-space") space(); if (el.id === "w-sens") sensPanel(); }
-// the design sensitivities of the shown run (fesolver/sensitivity.py; user, 29 Nov 2026: "it should be already integrated in the workflow")
+// the design sensitivities of the shown run (fesolver/sensitivity.py)
 const SENS_COL = {a: "#1f77b4", b: "#d62728", e_x: "#2ca02c", e_y: "#8c564b", gamma: "#9467bd", h: "#ff7f0e"};
 const SENS_SYM = {a: "a", b: "b", e_x: "e_x", e_y: "e_y", gamma: "\\gamma", h: "h"};
 function sensPanel() { const d = BYID[cur], S = d && d.sens, svg = $("sensfw"), head = $("senshead"), tab = $("senstab");
@@ -1347,7 +1343,7 @@ function wbProxy(frameId, barId, itemSel, isOn, label) { const bar = $(barId); i
         b.onclick = () => { b.__src.click(); setTimeout(sync, 60); }; views.appendChild(b); }); }
     [...views.children].forEach(b => { b.classList.toggle("on", isOn(b.__src)); b.disabled = !!b.__src.disabled; }); };
   setInterval(sync, 700); setTimeout(sync, 500); }
-/* WB-LAYOUT resize (27 Nov 2026, user: "make sure that I can resize all windows ... across the workflow"): a bar between every two
+/* WB-LAYOUT resize (27 Nov 2026): a bar between every two
    side-by-side columns that has none yet; drag it to set the width of the left one (kept per page in the browser) */
 function wbSplit(doc, sel, key) { const G = doc && doc.querySelector(sel); if (!G || G.dataset.wbsplit) return; const win = doc.defaultView;
   const kids = () => [...G.children].filter(c => !c.classList.contains("wbsp") && !c.classList.contains("wksplit") && c.offsetParent !== null && win.getComputedStyle(c).position !== "absolute");
@@ -1363,8 +1359,7 @@ function wbSplit(doc, sel, key) { const G = doc && doc.querySelector(sel); if (!
       try { localStorage.setItem("wbsplit:" + key, x0); } catch (e) {} win.dispatchEvent(new Event("resize")); window.dispatchEvent(new Event("resize")); };
     sp.addEventListener("pointermove", mv); sp.addEventListener("pointerup", up); });
   new win.ResizeObserver(place).observe(G); setTimeout(place, 300); }
-// the left input column of the MDO views resizes too (user, 29 Nov 2026: "we should be able to adjust the left panel from 4 also in the
-// horizontal"): a bar at its right edge, dragged, sets its width (--mdoL) for every view with that column, kept in the browser
+// the left input column of the MDO views resizes too: a bar at its right edge, dragged, sets its width (--mdoL) for every view with that column, kept in the browser
 function mdoLeft(doc) { if (!doc || !doc.body || doc.__mdoL) return; doc.__mdoL = true; const win = doc.defaultView;
   const sp = doc.createElement("div"); sp.className = "wbsp"; sp.title = "drag to resize"; sp.style.position = "fixed"; doc.body.appendChild(sp);
   const col = () => { const t = doc.querySelector("#t_space.on,#t_inputs.on,#t_rc.on,#t_load.on"); if (!t) return null;
@@ -1432,11 +1427,10 @@ const THEME_PAGE = {
   doe: ``, cal: ``,
   mdo: `.cf-header,#tabs{background:linear-gradient(90deg,#0d2d5e,#1a4a8a)!important}`,
   scan: `aside,.side{background:#0d2d5e!important} aside{overflow-y:auto}`};
-// ---- windows in every tab (user, 19 Nov 2026: "update all windows from 1 to 7 and subwindows ... I want to move the windows like in
-// 5-modeling results"): the panels of each page become windows with a title bar: drag it to move the window (before or after another, also
+// ---- windows in every tab: the panels of each page become windows with a title bar: drag it to move the window (before or after another, also
 // into the other column), - folds it, x hides it, the corner makes it taller or shorter; where the page has two columns the bar between them
 // drags their widths; "boxes" in the bar of the tab shows or hides them and resets the layout; kept in this browser per page
-const WK = {pre: {sel: "#page-pre main section.panel", split: "#page-pre main", noclose: true, ver: 2},   // pre-processing: no window can be closed (user, 28 Nov 2026: "i dont like the option you can close the windows in pre-processing") sym: {groups: "#side"},
+const WK = {pre: {sel: "#page-pre main section.panel", split: "#page-pre main", noclose: true, ver: 2},   // pre-processing: no window can be closed sym: {groups: "#side"},
   finder: {sel: "main section.panel, main > section > .panel", split: "main"}, facade: {sel: ".panel", split: "main"}, mdo: {sel: ".panel"},
   doe: {sel: ".card", head: ".card-h"}, cal: {sel: ".card, main section.panel", head: ".card-h"}, scan: {sel: ".panel, main section"},
   exp: {sel: "#explist, #expwrap .mbox, #doelist", head: ".mh, .lh"}};
@@ -1496,8 +1490,7 @@ function winify(doc, key) { const cfg = WK[key]; if (!cfg || !doc || !doc.body |
         const up = () => { sp.classList.remove("on"); doc.removeEventListener("pointermove", mv); doc.removeEventListener("pointerup", up); wkSave(key, st); doc.defaultView.dispatchEvent(new Event("resize")); };
         doc.addEventListener("pointermove", mv); doc.addEventListener("pointerup", up); });
       new ResizeObserver(place).observe(G); setTimeout(place, 300);
-      // each column scrolls on its own, as the left and right columns of 5 · Modeling results (user, 19 Nov 2026: "all left panels
-      // in all 1-7 and subpages need to be able to scroll like 5-modeling results"): the grid fills the page down to its bottom,
+      // each column scrolls on its own, as the left and right columns of 5 · Modeling results: the grid fills the page down to its bottom,
       // what stands above it stays; a narrow page (one column, the columns stacked) scrolls as a whole as before
       const fit = () => { const c = cols(), two = c.length >= 2 && Math.abs(c[0].getBoundingClientRect().top - c[1].getBoundingClientRect().top) < 40;
         const on = G.dataset.wkfit === "1";
@@ -1524,8 +1517,7 @@ function themeFrame(f, key) { f.dataset.wkkey = key; const go = () => { let doc;
     let st = doc.getElementById("wbtheme"); if (!st) { st = doc.createElement("style"); st.id = "wbtheme"; doc.head.appendChild(st); }
     st.textContent = THEME + (THEME_PAGE[key] || "") + (window.WB_STYLE_FRAME || "") + (window.WB_LAYOUT_ALL || "") + ((window.WB_LAYOUT_FRAME || {})[key] || "");  /* WB-STYLE hook */ if (doc.readyState !== "loading") { setTimeout(() => winify(doc, key), 400); setTimeout(() => helpify(doc), 900); if (key === "mdo") setTimeout(() => texMdo(doc), 500); } };
   f.addEventListener("load", go); go(); }
-// ---- help on demand in every tab (user, 19 Nov 2026: "write as less text as possible to describe the options, you can add a ? mark button
-// near the function or button or field ... there are functions with too many descriptions"): a long description (a note, a hint, an info
+// ---- help on demand in every tab: a long description (a note, a hint, an info
 // paragraph) is hidden behind a "?" in its place, the explanation of a long heading ("title — what it is") goes into a "?" after the
 // title, a long tooltip of a button, field or label becomes a "?" next to it; a click shows the text, Esc or a click elsewhere hides it.
 // Errors stay in view (a note that shows one comes back). Tables of results, plots and the menu of the tabs are left as they are.
@@ -1536,7 +1528,7 @@ const HELPCSS = `.wbq{display:inline-flex;align-items:center;justify-content:cen
  padding:8px 11px;font:12.5px/1.45 Inter,system-ui,sans-serif;white-space:normal;text-align:left;text-transform:none;letter-spacing:0}
 .wbqpop .note,.wbqpop .muted,.wbqpop .hint{display:block!important;color:inherit;font-size:inherit}`;
 const HELP_NOTE = /(^|\s)(note|hint|info|help|vhelp|muted|sub|desc|lead|intro|banner|callout)(\s|$)/, HELP_SKIP = "table, svg, canvas, .flag, #menu, #prog, #runslist, .wkmenu, .wbqpop, .mlist, select, option";
-// the "?" info buttons off (user, 29 Nov 2026: "it is not so easy to click, remove the info buttons they are conflicting"):
+// the "?" info buttons off:
 // the notes stay as written, the tooltips as tooltips; true brings the "?" buttons of 19 Nov 2026 back
 const WB_HELP_BUTTONS = false;
 function helpify(doc) { if (!WB_HELP_BUTTONS || !doc || !doc.body) return;
@@ -1634,7 +1626,7 @@ const uni = t => String(t).replace(/\$([^$]*)\$/g, "$1").replace(/\\([A-Za-z]+)\
   .replace(/([A-Za-zα-ωΑ-Ω])_([A-Za-z0-9]+)\b/g, (m, b, x) => [...x].every(c => UNI_SUB[c]) ? b + [...x].map(c => UNI_SUB[c]).join("") : m);
 function texSelect(sel) { const doc = sel.ownerDocument, W = doc.defaultView;
   if (sel._msel || (sel.nextElementSibling && sel.nextElementSibling.classList.contains("msel")) || sel.multiple || sel.size > 1) return;
-  if (sel.dataset.notex !== undefined) return;                 // a list that stays the browser's own (the predefined cases of pre-processing, user 28 Nov 2026: "click the arrow down and the list ... be there")
+  if (sel.dataset.notex !== undefined) return;                 // a list that stays the browser's own (the predefined cases of pre-processing)
   const lab = o => /\$/.test(o.text) ? TX(o.text) : texTry(greekWords(o.text)) ?? esc(o.text);
   if (![...sel.options].some(o => lab(o) !== esc(o.text))) return;
   sel._msel = true; const host = doc.createElement("span"), btn = doc.createElement("button"), list = doc.createElement("div");
@@ -1737,7 +1729,7 @@ function texWatch(f) { f.addEventListener("load", () => { const doc = f.contentD
 // the DoE has its own tab (2 · DoE): the DoE box of the module page of 01 is hidden here (the page keeps it on its own and in the notebook)
 $("geo-sym").addEventListener("load", () => { try { const d = $("geo-sym").contentDocument, s = d.createElement("style");
   s.textContent = "#doe_box{display:none!important} #side>h3:first-child,#preset,.row:has(#preset_name),#preset_msg{display:none!important}"; d.head.appendChild(s); } catch (e) {} });
-// ---- saved geometries and reset (user, 19 Nov 2026): one list per page (wbpipe.geo_presets, GET/POST geo/presets); the forward page
+// ---- saved geometries and reset: one list per page (wbpipe.geo_presets, GET/POST geo/presets); the forward page
 // keeps its own presets (01_Symmetric_Waterbomb/presets, its own box hidden here), the backward pages theirs in 14_Production/presets.
 // Reset puts back the values the page opened with. Each page is read and set through its own globals.
 const GPRE = {list: null, def: {}};
@@ -1806,7 +1798,7 @@ $("gstl").onclick = () => geoExport("stl"); $("gstep").onclick = () => geoExport
 // ---- 1 MDO: the page of 12_MDO (scripts/slab_app.py, the one of its notebook) in a frame, served by the app at mdo/; the design selected
 // there (its row SEL) is read from the frame and sent to pre-processing
 let MDOPICK = null;
-// ---- a geometry of the Geometry tab into a simulation (user, 19 Nov 2026: "chose a geometry and send it to the simulation"): forward (its values),
+// ---- a geometry of the Geometry tab into a simulation: forward (its values),
 // backward (the design its 3D view shows), façade (its module, gamma in degrees there), drawing (the forward values)
 let GEOPICK = null;
 function geoValues() { const g = GEO.cur === "draw" ? "sym" : GEO.cur; let w = $("geo-" + g).contentWindow, v;
@@ -1833,8 +1825,7 @@ async function mdoTake(kind) { const q = mdoSel(); $("mdomsg").textContent = "";
   const r = await (await fetch("mdo_design/" + q.i)).json(); if (r.error) { $("mdomsg").textContent = r.error; return; }
   MDOPICK = {r, kind}; nsOpen(); }
 $("mdoA").onclick = () => mdoTake("mdoasm"); $("mdoM").onclick = () => mdoTake("mdo"); $("mdoT").onclick = () => mdoTake("mdotest");
-// ---- many MDO designs as FE simulations of the single module, rounds MDO_k (wbpipe.mdo_batch; user, 27 Nov 2026: "You should use the
-// WB-workflow app for that, not the tokens"): build + check here, run on Engaging, fetch the runs into the results
+// ---- many MDO designs as FE simulations of the single module, rounds MDO_k (wbpipe.mdo_batch): build + check here, run on Engaging, fetch the runs into the results
 let MB = null;
 async function mbOpen(keep) { $("mb-err").textContent = ""; $("mbdlg").hidden = false;
   const q = await (await fetch("mdo_batch/sources")).json(); if (q.error) { $("mb-err").textContent = q.error; return; }

@@ -208,7 +208,7 @@
   "load_facets": 2
  },
  "title": "WB1.0 \u00b7 periodic unit quarter, conforming Hex27, M7, consistent tangent",
- "note": "M7 secant vs consistent tangent (user, 29 Nov 2026: \"we can compare m7 secant and tangent\"): from tailoredcamp_wb10u_le40_conf_knn.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the forward-mode M7 tangent (fesolver/m7_tangent.py), LU of the reduced non-symmetric matrix. Rerun 29 Nov 2026 (user: \"yes\" to the speed-up): the consistent system by GMRES preconditioned by the secant CHOLMOD factor of the step, METIS-ordered LU as its fallback, a consistent attempt ends after 3 iterations without a new best residual; the first run with SuperLU/COLAMD (9.7 s per factorisation, 63 % of the time) stopped at step 17, log in superseded_slow_lu/. Holes: hole_mesh \"graded\" (user, 29 Nov 2026: \"they still have the O around\", asked: \"Keep hole, no ring\").",
+ "note": "M7 secant vs consistent tangent: from tailoredcamp_wb10u_le40_conf_knn.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the forward-mode M7 tangent (fesolver/m7_tangent.py), LU of the reduced non-symmetric matrix. Rerun 29 Nov 2026 for speed: the consistent system by GMRES preconditioned by the secant CHOLMOD factor of the step, METIS-ordered LU as its fallback, a consistent attempt ends after 3 iterations without a new best residual; the first run with SuperLU/COLAMD (9.7 s per factorisation, 63 % of the time) stopped at step 17, log in superseded_slow_lu/. Holes: hole_mesh \"graded\".",
  "mesh_profile": "tailored",
  "joint": "conforming",
  "conforming_plan": [

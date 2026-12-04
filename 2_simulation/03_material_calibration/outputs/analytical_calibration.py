@@ -1,6 +1,4 @@
-"""The coupons and their N-M interaction from the section, without the FE (user, 1 Nov 2026: "is there a way to calibrate
-analytically? and the N-M interaction of textile with the parabol and the triangular relation"; "the textile is in the
-middle"; "the parabola N-M is simplified as a triangle, search at literature from Scholzen and Hawkins").
+"""The coupons and their N-M interaction from the section, without the FE.
 
 The N-M interaction of a textile-reinforced section has three forms in the literature. All are per coupon here:
 triangle(s): the bi-linear envelope of [Scholzen et al. 2015], a triangle through the three strengths in pure tension,

@@ -201,7 +201,7 @@
   "load_facets": 2
  },
  "title": "WB1.0 \u00b7 periodic unit quarter, conforming Hex27, M7, secant matrix, triangle patches at the bolt holes",
- "note": "Hex-dominant hole mesh (user, 29 Nov 2026: \"the mesh does not look good because of this O ring, I dont think we need that\" and \"you can do an hexa dominated mesh and near the holes you can add triangles\"): m7cmp_wb10u_secant with \"hole_mesh\": \"tri\" (no O-grid squares in the module plan; per bolt one ring of quads from the hole r to the washer circle r_head and wedges out to a cavity of the plain quad mesh, conforming_mesh.tri_patches); everything else as m7cmp_wb10u_secant. Holes: hole_mesh \"graded\" (user, 29 Nov 2026: \"they still have the O around\", asked: \"Keep hole, no ring\").",
+ "note": "Hex-dominant hole mesh: m7cmp_wb10u_secant with \"hole_mesh\": \"tri\" (no O-grid squares in the module plan; per bolt one ring of quads from the hole r to the washer circle r_head and wedges out to a cavity of the plain quad mesh, conforming_mesh.tri_patches); everything else as m7cmp_wb10u_secant. Holes: hole_mesh \"graded\".",
  "mesh_profile": "tailored",
  "joint": "conforming",
  "conforming_plan": [

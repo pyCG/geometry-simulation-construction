@@ -49,7 +49,7 @@ class Material(_Strict):
 
 
 class Sensitivity(_Strict):
-    """The design sensitivities of every design (user, 29 Nov 2026: "use it", "it should be already integrated in the workflow"):
+    """The design sensitivities of every design:
     the response differentiated along the fixed-topology mesh X(p) (fesolver/param_mesh.py) with the base roving pieces moved with
     the mesh (fesolver/param_rovings.py). "ddm": the elastic stiffness k, the first step F_1 and the first-cracking force F_cr by
     direct differentiation (fesolver/sensitivity.py: one solve per parameter with the base factor, cheap); "fd": the whole F-w
@@ -82,29 +82,25 @@ class Solver(_Strict):
     max_iter: int = Field(40, ge=5)                 # iterations per step before the best iterate is kept (nlrun: 40)
     stop_drop: float = Field(0.8, ge=0.0, lt=1.0)   # the run ends at failure: the force in equilibrium below this share of its peak (0: run to w)
     w_max: float = Field(0.0, ge=0.0)               # a design that has not failed at w_imposed is solved again with more w, up to w_max (0: never)
-    w_growth: float = Field(1.1, gt=1.0)            # the factor on w of each new attempt (user: "increase 10% until it fails"); the step size stays
+    w_growth: float = Field(1.1, gt=1.0)            # the factor on w of each new attempt; the step size stays
     mesh_profile: Literal["default", "tailored"] = "default"   # "tailored": Hex27, wedge tips, textile node planes, l_e = k x roving spacing (fesolver/tailored_mesh.py, 28 Nov 2026)
-    # the path following and the crack band of the tailored campaign (user, 28 Nov 2026: "for all points from 1 to 16 do it"):
+    # the path following and the crack band of the tailored campaign:
     # analysis.control of fesolver.nonlinear.solve ("indirect": on the dissipated energy, past snap-backs) and analysis.band
     # ("point": the crack band of every Gauss point, Hex27 on the CPU only)
     control: Literal["displacement", "arclength", "indirect"] = "displacement"
     band: Literal["element", "point"] = "element"
-    # the textile layers through the thickness (user, 28 Nov 2026: "I need to be able to define the height of the reinforcement
-    # along the cross-section" and "define more than one layer along the thickness"): heights z [mm] above the underside of the
+    # the textile layers through the thickness: heights z [mm] above the underside of the
     # plate, one per layer, e.g. [5.0, 10.0]; empty = the recorded layers (scaled with h). Every z must lie inside 0 < z < h of a
     # design (checked in the geometry stage); the tailored mesh puts a node plane at every z.
     layers: list[float] = Field(default_factory=list)
-    # the two versions of every simulation (user, 28 Nov 2026: "the whole simulation need to run on two versions, complete on CPU or
-    # complete on GPU"): "cpu" = the CPU path (CHOLMOD, no device code); "gpu" = the GPU-only path, combo D1 (law, rovings, forces,
-    # tangent and cuDSS on the device; the one-time setup, geometry and mesh on the CPU of the node: user, 28 Nov 2026: "you can let
-    # geometry and mesh out at this point")
+    # the two versions of every simulation: "cpu" = the CPU path (CHOLMOD, no device code); "gpu" = the GPU-only path, combo D1 (law, rovings, forces,
+    # tangent and cuDSS on the device; the one-time setup, geometry and mesh on the CPU of the node)
     device: Literal["cpu", "gpu"] = "cpu"
-    # the design sensitivities (user, 29 Nov 2026: "it should be already integrated in the workflow"), off by default
+    # the design sensitivities, off by default
     sensitivity: Sensitivity = Field(default_factory=Sensitivity)
-    # the joint of an assembly (user, 29 Nov 2026: "i want conforming mesh all across the symmetric waterbomb"): "interface" (node to
+    # the joint of an assembly: "interface" (node to
     # surface, as before), "matched" (joint_matched.py) or "conforming" (conforming_mesh.py, one module plan placed by the module maps),
-    # with the law of the paired faces "frictionless" (the 3-D interface layer, default since the user dropped the AL, 29 Nov 2026:
-    # "drop the AL"), "mohr_coulomb" (interface3d.py) or "rigid" (the augmented Lagrangian, not used). The designs of the pipeline
+    # with the law of the paired faces "frictionless" (the 3-D interface layer, default since 29 Nov 2026), "mohr_coulomb" (interface3d.py) or "rigid" (the augmented Lagrangian, not used). The designs of the pipeline
     # are single modules (no joint): the keys reach a case only when it has an assembly
     joint: Literal["interface", "matched", "conforming"] = "interface"
     interface_law: Literal["rigid", "frictionless", "mohr_coulomb"] = "frictionless"

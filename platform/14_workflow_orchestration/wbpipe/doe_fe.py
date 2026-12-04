@@ -1,7 +1,6 @@
 """The FE campaign of the module surrogate: every row of the DoE (wbpipe.doe) solved with the model of the run WB1.0_module_Hex20R_M7_fast
 (version 10 of the WB1.0 module runs, 10_Modeling/simulations: M7 on the swept Hex20R mesh, support lines held in z, imposed displacement,
-peak 28.56 kN over its converged steps against 29.9-31.1 kN in the tests FOLD-S-24). User, 19 Nov 2026: "run the DoE for the modules for
-the first GP Surrogate"; 22 Nov 2026: "the best one is the Hex20R M7 v10 line held in z imposed with the max F 28.56, run the DOE on it".
+peak 28.56 kN over its converged steps against 29.9-31.1 kN in the tests FOLD-S-24).
 The campaigns before it are kept aside: runs/surrogate/fe_Cem2_Hex20W1 (Cem2, Hex20W, one layer); the M7 TET10 one was deleted.
 
 A row is the module E with the reinforcement and the thickenings of 12_MDO (wbpipe.mdo_fe.build_case: n_L full layers on s_W, the strip
@@ -45,8 +44,7 @@ MESH_SIZE = 20.0
 #: the name of the model, in the log
 MODEL = "M7 Hex20R (v10)"
 STAGE = PROD / "runs" / "surrogate" / "fe"
-#: the linear DoE (user, 23 Nov 2026: "add the option to run the DOE with concrete linear, everything linear", then "the roving should
-#: rupture"): the same rows, mesh, supports, load band and rovings, the concrete linear elastic, the rovings elastic up to f_ru and
+#: the linear DoE: the same rows, mesh, supports, load band and rovings, the concrete linear elastic, the rovings elastic up to f_ru and
 #: then broken, small displacements (wbpipe.elastic): k, F_cr, the first rupture F_ru, and the run past it to F_max. Its own folder,
 #: so it never mixes with the M7 results.
 STAGES = {"m7": STAGE, "elastic": PROD / "runs" / "surrogate" / "fe_elastic"}
@@ -61,7 +59,7 @@ class _Row:
 
 
 def doe_case(row: dict, solver, name: str, folder: str | None = None, self_weight: bool = True) -> dict:
-    """The FE case of one DoE row (see the module docstring). self_weight False: no gravity load (user, 23 Nov 2026, geometry DoE
+    """The FE case of one DoE row (see the module docstring). self_weight False: no gravity load (geometry DoE
     "without self-weight", wbpipe.doe_geo)."""
     from .paths import add_thesis_packages
     add_thesis_packages()

@@ -1,7 +1,6 @@
 """The discrete bolts of a nonlinear run (fesolver.nlrun.bolt_config, discrete_shanks, shank_weights; fesolver.mesh.head_annuli):
 the shank is a beam from the head to the nut whose bending line the hole-wall rows follow, and the circle under the head and
-the nut is imprinted in the mesh (user, 19 Nov 2026: "add the bolts discretely with the interface model ... the head of the
-bolt has an interface with the modules and you need to consider it for the conforming mesh")."""
+the nut is imprinted in the mesh."""
 import numpy as np
 
 from boxes import box, facet_with_normal

@@ -55,7 +55,7 @@ class _Factor:
             except _cholmod.CholmodError:
                 pass
         if order == "metis" and _cholmod is not None:
-            # (user, 29 Nov 2026: "yes" to the speed-up of the consistent tangent): the non-symmetric matrix keeps the pattern of
+            # Speed-up of the consistent tangent: the non-symmetric matrix keeps the pattern of
             # the symmetric one, so the METIS nested dissection of |K| + |K|^T (as CHOLMOD orders the secant matrix) replaces
             # SuperLU's COLAMD column ordering; partial pivoting relaxed to 0.1 on the diagonal. Hex27 plate of 32,940 dofs (M1):
             # factor 0.65 s against 1.98 s with COLAMD, nnz(L+U) 16.5 M against 36.9 M, same residual.
@@ -83,7 +83,7 @@ def _factor(K, sym=True, order=None):
 
 def _ct_gmres(A, b, M, rtol, maxiter):
     """The consistent system A du = b by GMRES, preconditioned by ``M`` (the CHOLMOD factor of the secant matrix of the step);
-    returns (du, iterations, converged). No LU of the non-symmetric matrix (user, 29 Nov 2026: "yes")."""
+    returns (du, iterations, converged). No LU of the non-symmetric matrix."""
     it = [0]
     op = spla.LinearOperator(A.shape, M, dtype=float)
     try:
@@ -263,7 +263,7 @@ BANDS = ("element", "point")
 
 def point_bands(V, W):
     """The crack band of every Gauss point, (T, ngp): the cube root of the point's own volume, its weight times det J,
-    h_g = (w_g det J_g)^(1/3) (user, 28 Nov 2026: "crack band per Gauss point for Hex27"). ``V``, ``W`` as _gp_B gives them
+    h_g = (w_g det J_g)^(1/3). ``V``, ``W`` as _gp_B gives them
     (hexahedra: V ones, W[g] = det J_g w_g). A point that softens alone then dissipates G_F over its own share of the element,
     not over the whole element: the band follows the size of the points, as the element band follows the size of the elements.
     With the projected band of the law (Cementitious2 band="projected") the element's corners are shrunk by (V_g / V_e)^(1/3)
@@ -445,11 +445,10 @@ def internal_and_tangent(nodes, tets, u, mat, Lt, B=None, V=None, want_K=True, s
     if per_point:
         if np.shape(Lt) != (T, ngp):
             raise ValueError(f"a band per Gauss point has the shape (elements, points) = ({T}, {ngp}), not {np.shape(Lt)}")
-        # FE_DEVICE=gpu: the device laws take the band of every point as well (gpu_c2 Lt_pt/sc_pt, gpu_m7 h per point; user, 28 Nov
-        # 2026: "the whole simulation need to run on two versions, complete on CPU or complete on GPU")
+        # FE_DEVICE=gpu: the device laws take the band of every point as well (gpu_c2 Lt_pt/sc_pt, gpu_m7 h per point)
         Lt = np.asarray(Lt, float)
         # the projected band of a point: the element's corners shrunk by the point's share of the element, (V_g / V_e)^(1/3), so the
-        # extent along the crack normal is the element's extent times that share (user, 28 Nov 2026: "crack band per Gauss point")
+        # extent along the crack normal is the element's extent times that share
         Ve = np.sum([V * W[g] for g in range(ngp)], axis=0)
         pt_scale = Lt / np.cbrt(np.abs(Ve))[:, None]
     else:
@@ -501,7 +500,7 @@ def internal_and_tangent(nodes, tets, u, mat, Lt, B=None, V=None, want_K=True, s
                 else:
                     sig, D, u_ = mpl.response_m7(eps, st_g, mat, h=Lt, want_D=want)
                     if want and tangent == "consistent":
-                        # (user, 29 Nov 2026: "why do we use secant and not consistent tangent?", "focus on the M7"): the algorithmic
+                        # the algorithmic
                         # tangent of the M7 update by forward-mode AD (fesolver/m7_tangent.py) in place of the secant; the stress and the
                         # history of the compiled update as before. Before, tangent="consistent" gave M7 its secant matrix.
                         from . import m7_tangent as m7t
@@ -684,8 +683,7 @@ class Reinforcement:
 
     def __init__(self, nodes, tets, bars, E_r, f_y, eps_y, step=10.0, eps_u=None, residual=0.01, tp=None, implicit_rupture=True, tie="quadratic", element=None,
                  pieces="step", rupture_w=0.0, bond="perfect", bond_law=None, outside="tie", outside_tol=1.0, compression="soft"):
-        """``bond``: "perfect" (the runs of before: every piece strain from the displacement of its host) or "slip" (user, 28 Nov
-        2026: "path following + crack band per Gauss point + roving bond-slip"): the roving gets its own nodes at the piece ends,
+        """``bond``: "perfect" (the runs of before: every piece strain from the displacement of its host) or "slip": the roving gets its own nodes at the piece ends,
         merged where pieces of one roving meet, each with one dof, the slip s along the roving (u_roving = u_host + s t: the
         transverse directions stay tied), and the bond ``bond_law`` (:class:`BondLaw`) between roving and host at every roving node
         over its tributary length; the slip dofs are placed by :meth:`attach` (nonlinear.solve calls it).
@@ -1067,8 +1065,8 @@ class Reinforcement:
 
 
 class BondLaw:
-    """The bond of a roving to the concrete as a bond force per unit length of roving, T(s) [N/mm] (user, 28 Nov 2026: "roving
-    bond-slip"). Per unit length and not per unit area, because the bonded perimeter of a multifilament roving is not defined:
+    """The bond of a roving to the concrete as a bond force per unit length of roving, T(s) [N/mm]. Per unit length and not
+    per unit area, because the bonded perimeter of a multifilament roving is not defined:
     Krueger, Reinhardt, Fichtlscherer (2001, Otto-Graf-Journal 12:33-50) plot the pull-out force per bond length against the
     slip for the same reason. The envelope is the multilinear law of the fib Model Code 2010 (Sec. 6.1.1, Eq. 6.1-1 to 6.1-5) with
     a linear first branch (alpha = 1, a finite initial stiffness): T rises to T_max at s_1, stays to s_2, falls linearly to the
@@ -1228,7 +1226,7 @@ class Unilateral:
 
 def set_min_stiffness(members, ratio):
     """The minimal stiffness of the open one-sided rows, as ATENA's interface keeps K_nn,min and K_tt,min after it opens "for
-    numerical reasons" (user, 29 Nov 2026: "you need to regularize, like in atena"): an open row carries k_min kappa p (a small
+    numerical reasons": an open row carries k_min kappa p (a small
     tension) and the stiffness k_min kappa, so force and tangent stay consistent and no row loses its stiffness altogether; the
     switch open/closed is a kink of slope ratio 1 : k_min instead of 1 : 0. ``ratio`` 0 = the rows of before. Applies to the
     Unilateral rows (beam, supports, bearing, plates, node-to-surface rows) and the normal rows of the 3-D interface layer."""
@@ -1578,8 +1576,7 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
                        of each, hist["arc_converged"] whether it converged. The secant matrix only (tangent="secant"), without the
                        ATENA criteria, the automatic stepping and the Anderson acceleration.
 
-    ``consistent_opts``: None (the runs of before) or dict for tangent="consistent" (user, 29 Nov 2026: "why do we use secant and
-                       not consistent tangent?"): ``below`` (None) the relative residual under which an iteration takes the consistent
+    ``consistent_opts``: None (the runs of before) or dict for tangent="consistent": ``below`` (None) the relative residual under which an iteration takes the consistent
                        tangent, the secant above it (secant first, consistent near convergence; None = consistent from the second
                        iteration on, as before); ``reg`` (1) the factor of the regularisation 1e-5 K_el in the non-symmetric matrix (0 = the
                        consistent tangent alone); ``max_iter`` (CT_ITER) the iterations of a consistent attempt before the secant
@@ -1634,8 +1631,7 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
                        :class:`Unilateral` (the contact of the plates, the bearing of the shanks and heads).
                        ``fext``, ``f0`` and the constraint then have 3N + n entries.
 
-    ``auto``         : dict(d0, d_min, d_max), automatic load stepping as a commercial code does it
-                       (user, 4 Nov 2026: "apply it in load steps like a comercial fe software"), the sizes in
+    ``auto``         : dict(d0, d_min, d_max), automatic load stepping as a commercial code does it, the sizes in
                        ``lam``: the schedule holds the output stations the increments land on, the size is kept
                        from one station to the next, an increment that does not converge goes back to the
                        committed state with half the size, two increments in a row within AUTO_EASY iterations
@@ -1721,7 +1717,7 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
     if band not in BANDS:
         raise ValueError(f"band is 'element' or 'point', not {band!r}")
     if band == "point":
-        # (user, 28 Nov 2026: "crack band per Gauss point for Hex27"): the band of each point from its own volume; Hex20 and TET10 keep theirs
+        # the band of each point from its own volume; Hex20 and TET10 keep theirs
         if etype != "HEX27":
             raise ValueError(f"band='point' is implemented for HEX27, not for {etype}")
         Lt = point_bands(V, W)                           # FE_DEVICE=gpu takes it as well (gpu_c2 / gpu_m7, 28 Nov 2026)
@@ -1731,13 +1727,13 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
         raise ValueError("control='arclength' runs on the secant matrix with the relative residual, without auto stepping or Anderson acceleration")
     prescribed = prescribed or {}
     fext = np.zeros(n) if fext is None else np.asarray(fext, float)
-    # bond="slip" (user, 28 Nov 2026: "roving bond-slip"): the slip dofs of the roving nodes after all the others, three per
+    # bond="slip": the slip dofs of the roving nodes after all the others, three per
     # roving node (one used, the other two fixed): the vectors, the constant matrices and the constraint padded to them
     slip = reinf is not None and getattr(reinf, "bond", "perfect") == "slip"
     ns3 = 0
     if slip:
         # FE_DEVICE=gpu takes it as well: the slip dofs are dofs of the structure, the pieces carry them in fi / fw, the bond springs
-        # are members of the device (fesolver/gpu_members.DeviceBond; user, 28 Nov 2026: "complete on CPU or complete on GPU")
+        # are members of the device (fesolver/gpu_members.DeviceBond)
         n_old = n
         ns3 = reinf.attach(n_old)
         nx += ns3; n = n3 + nx
@@ -1831,8 +1827,7 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
     if (linsolve or kry.mode()) not in kry.MODES:
         raise ValueError(f"linsolve is direct, krylov, cudss or gpu-krylov, not {linsolve!r}")
     if os.environ.get("FE_DEVICE", "cpu") == "gpu":
-        # FE_DEVICE=gpu is the device path or an error, never a silent run of the CPU code (coordinator, 28 Nov 2026, for the user's
-        # "the whole simulation need to run on two versions, complete on CPU or complete on GPU")
+        # FE_DEVICE=gpu is the device path or an error, never a silent run of the CPU code
         why = []
         if not fs.FAST:
             why.append("the compiled structure is off (FE_STRUCT=reference)")
@@ -2110,8 +2105,7 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
             if want and Kt is not None and tmode == "jfnk" and last_rel > (jfnk_opts or {}).get("on_below", 1.0):
                 du = secant(Kt, u)[0].solve(rf)         # hybrid: the secant while far from equilibrium (jfnk_opts["on_below"])
             elif want and Kt is not None and tmode == "jfnk":
-                # consistent Newton (25 Nov 2026, user: "it is concrete and plasticity, it is path dependent, so we need a consistent
-                # tangent"): J du = r with J v the derivative of the internal force along v by a forward difference of two residuals,
+                # consistent Newton (25 Nov 2026): J du = r with J v the derivative of the internal force along v by a forward difference of two residuals,
                 # every law evaluated from the history committed at the start of the step (the algorithmic tangent of the step:
                 # concrete, rovings, springs alike), solved by GMRES preconditioned by the secant factor of this iterate; a solve that
                 # fails falls back to the secant step
@@ -2210,7 +2204,7 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
         return converged, rn, ref, it + 1
 
     def arc_run():
-        """control="arclength" (user, 28 Nov 2026: "add path following past the peak"): the cylindrical arc length of Crisfield
+        """control="arclength": the cylindrical arc length of Crisfield
         (1981; Non-linear Finite Element Analysis of Solids and Structures, Vol. 1, Sec. 9.3) on the reduced system. The unknowns of
         an increment are the reduced displacement q (the free dofs, or u = T q + lam g with the ties) and the load factor lam; the
         prescribed displacement, the g of the ties and the ramped force all follow lam. Per iteration the same factor of the secant
@@ -2260,8 +2254,8 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
             return restrict(F_at(l_) - ft_)
 
         def consistent(rf, lam_, fac):
-            """arc tangent="jfnk": the two right-hand sides with the consistent tangent of the step (the user's decision of 25 Nov 2026
-            for the Newton of attempt, "we need a consistent tangent"; here, 28 Nov 2026, because the secant iteration diverges on a
+            """arc tangent="jfnk": the two right-hand sides with the consistent tangent of the step (here, 28 Nov 2026, because the
+            secant iteration diverges on a
             snap-back: on the cylinder the opening crack is driven by its secant, which is positive while its true slope is
             negative). J v = -(r(u + h v) - r) / h and the derivative of r in lam, b_f = (r(u + h u_p, lam + h) - r) / h, both by
             a forward difference from the history of the step; GMRES preconditioned by the secant factor ``fac`` from the secant
@@ -2639,7 +2633,7 @@ def solve(nodes, tets, mat, fixed, prescribed=None, fext=None, reinf=None,
                 state_prev = state
                 if reinf is not None:
                     reinf.commit(u)
-                # the history of the 3-D interface layer (fesolver/interface3d.py, user 29 Nov 2026: "this is a 3d interface layer"):
+                # the history of the 3-D interface layer (fesolver/interface3d.py):
                 # committed on every accepted increment, converged or best iterate, any criteria (review I2); an attempt that is
                 # given up commits nothing (the law reads the committed history), so u_commit alone rolls it back. Members
                 # without ``commit_on_accept`` (the bond springs commit with the rovings): as before

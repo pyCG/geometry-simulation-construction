@@ -19,8 +19,8 @@
   "include": true
  },
  "title": "WB2.0 \u00b7 periodic unit (module E + 4 quarters), quarter (M7, tailored TET10, conforming)",
- "note": "bolted (beam bolts, 5 kN), frictionless interface; supports and load: see outputs/wb20_paper/make_cases.py | conforming standard (user, 29 Nov 2026: \"all meshs of the assemblies should be conforming, this is the standard now\"; \"use the c that match exactly\"): c = c_flat(a, gamma) = 79.981475 mm (the WB2.0 record has 80, 0.019 mm off flat), tailored Hex27 l_e 25.4 = 2 x 12.7, one layer, M7 secant | TET10: the conforming Hex27 cut into tetrahedra, the paired diagonals alike (swept_mesh.tets_of_hexes canon)",
- "paper": "05_JP_Modeling (M7, Hex27, l_e 30; user 27 Nov 2026)",
+ "note": "bolted (beam bolts, 5 kN), frictionless interface; supports and load: see outputs/wb20_paper/make_cases.py | conforming standard: c = c_flat(a, gamma) = 79.981475 mm (the WB2.0 record has 80, 0.019 mm off flat), tailored Hex27 l_e 25.4 = 2 x 12.7, one layer, M7 secant | TET10: the conforming Hex27 cut into tetrahedra, the paired diagonals alike (swept_mesh.tets_of_hexes canon)",
+ "paper": "05_JP_Modeling (M7, Hex27, l_e 30)",
  "kind": "TMSEB",
  "parameters": {
   "a": 120.0,

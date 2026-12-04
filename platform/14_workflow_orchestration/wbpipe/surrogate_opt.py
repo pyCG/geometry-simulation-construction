@@ -1,8 +1,5 @@
 """Surrogate optimisation as in Ha and Carstensen (2024): the surrogate models the objective, and it decides where the next simulation runs.
 
-User, 24 Nov 2026: "there is a Ha-Carstensen Paper on my downloads, they use the surrogate for the objective function not for the
-simulations, so we need to find out in which points to run the simulation".
-
 Ha, D., Carstensen, J. V. (2024). Automatic hyperparameter tuning of topology optimization algorithms using surrogate optimization.
 Struct. Multidisc. Optim. 67:157. They solve min f(y) with Matlab's surrogateopt: a few seed points (symmetric Latin hypercube), a cubic
 radial basis function (RBF) with a linear tail through the evaluated values (Gutmann 2001), and new points one at a time where a merit
@@ -476,7 +473,7 @@ def curve_study(trials: int = 20, n_seed: int = 10, n_total: int = 30, processes
 
 
 # --------------------------------------------------------------------------------------------------------- the MDO objective
-# User, 24 Nov 2026: the objective is that of the MDO of the WB-Workflow (wbpipe.mdo: maximise M_R = F_max L / 4, minimise GWP and cost),
+# the objective is that of the MDO of the WB-Workflow (wbpipe.mdo: maximise M_R = F_max L / 4, minimise GWP and cost),
 # handled as Ha and Carstensen handle several goals (their Eq. 9): one scalar objective, the performance plus zeta times the squared
 # deviation from a prescribed material use, zeta calibrated on an initial run.
 #     f(u) = -ln M_R(u) + zeta (GWP(u) / GWP_0 - 1)^2,   GWP_0 = GWP of WB2.0,   M_R = F_max L / 4 (F_max from the M-k curve)

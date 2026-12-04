@@ -5,7 +5,7 @@ design:
   a: {lo: 100.0, hi: 160.0}
   b: {lo: 280.0, hi: 380.0}
   gamma: {lo: 0.48, hi: 0.60}
-  n_designs: 5               # WB2.0 and the first 4 of the sample (user: "just do 5")
+  n_designs: 5               # WB2.0 and the first 4 of the sample
   seed: 1
 solver:
   law: m7

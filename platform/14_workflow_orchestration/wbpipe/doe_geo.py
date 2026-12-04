@@ -1,8 +1,6 @@
 """The geometry DoE of the module surrogate: only the geometry and the layers vary, everything else is that of WB2.0.
 
-User, 23 Nov 2026: "can we let the design variables a, b, c, e_x, e_y, gamma, n_L, h in the DoE ... with linear elastic concrete and
-rovings, with roving rupture and without self-weight", run on MIT Engaging; "keep c from a and gamma, but c will not be an input, as it
-correlates". So 7 variables are sampled; c follows from the flat-dihedral rule c = a (1 - sin g) / cos^2 g (wbpipe.design) and is
+Run on MIT Engaging. 7 variables are sampled; c follows from the flat-dihedral rule c = a (1 - sin g) / cos^2 g (wbpipe.design) and is
 recorded for every design, but it is not an input of the surrogate.
 
   sampled   a, b, gamma, h, e_x, e_y    continuous, the ranges of wbpipe.doe.VARIABLES
@@ -35,7 +33,7 @@ FIXED = dict(n_E=0, A_f=1.0, s_W=12.7, s_F=12.7, h_e=0.0, h_t=0.0)       # WB2.0
 SETS = dict(screening=20, fill=100, validation=25, test=25, noise=5)
 CSV = PROD / "runs" / "surrogate" / "doe_geo.csv"
 STAGE = PROD / "runs" / "surrogate" / "fe_elastic_geo"
-#: the geometry DoE with one textile layer (user, 24 Nov 2026: "try to use only a, b, gamma, h, e_x, e_y, 1 layer reinf, fixed"):
+#: the geometry DoE with one textile layer:
 #: 6 sampled variables, n_L = 1 and the rest of the WB2.0 reinforcement fixed; run locally into STAGE_1L (the 7-variable DoE runs on Engaging)
 VARIABLES_1L = tuple(v for v in VARIABLES if v.name != "n_L")
 FIXED_1L = dict(FIXED, n_L=1)

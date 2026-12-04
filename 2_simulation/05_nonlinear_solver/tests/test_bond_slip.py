@@ -1,5 +1,4 @@
-"""Roving bond-slip (nonlinear.Reinforcement bond="slip", BondLaw, 28 Nov 2026; user: "path following + crack band per Gauss point
-+ roving bond-slip").
+"""Roving bond-slip (nonlinear.Reinforcement bond="slip", BondLaw, 28 Nov 2026).
 
   * pull-out: one roving in a rigid block (every host node fixed), its loaded end pulled out by the slip delta; the force against the
     closed form of the bond law, the 1D problem E A s'' = T(s) with a free far end, integrated from that end (s(L) = s_f, s'(L) = 0)

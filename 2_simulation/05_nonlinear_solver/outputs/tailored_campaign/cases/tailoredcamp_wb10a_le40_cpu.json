@@ -280,7 +280,7 @@
  },
  "preset": "wb10_assembly",
  "title": "WB1.0 \u00b7 2 \u00d7 2 assembly quarter, tailored Hex27 mesh, M1 CPU",
- "note": "Tailored mesh campaign (28 Nov 2026), the M1 CPU reference of the H100 run (user, 28 Nov 2026: \"We can run on the GPU, the single and 2x2 modules of WB1.0 with 40mm mesh\"): wb10_assembly as predefined, mesh_profile tailored, l_e 40 mm (snapped to 38.1 mm = 3 roving spacings), Hex27 with wedge tips; the solver settings of the predefined case.",
+ "note": "Tailored mesh campaign (28 Nov 2026), the M1 CPU reference of the H100 run: wb10_assembly as predefined, mesh_profile tailored, l_e 40 mm (snapped to 38.1 mm = 3 roving spacings), Hex27 with wedge tips; the solver settings of the predefined case.",
  "source": "cases/predefined/wb10_assembly.json; mesh: fesolver/tailored_mesh.py (28 Nov 2026)",
  "mesh_profile": "tailored"
 }

@@ -1,5 +1,5 @@
 """The roving pieces of the base design, frozen, for the designs p of the fixed-topology mesh X(p) (fesolver/param_mesh.py;
-design sensitivities, user 29 Nov 2026: "use it").
+design sensitivities).
 
 Why: on the swept Hex20/Hex27 mesh the rovings are cut where they cross a face of the mesh (hex_embed.host_pieces, "host"
 pieces: both ends of a piece in one element). A design p lays its own roving grid (fixed spacing l_x, l_y), so a roving can come

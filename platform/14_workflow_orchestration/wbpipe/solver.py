@@ -332,7 +332,7 @@ def _keep_linear(results, case, fd: Path) -> str:
     return str(fd)
 
 
-#: the environment of fesolver for the two versions of a simulation (user, 28 Nov 2026: "complete on CPU or complete on GPU"):
+#: the environment of fesolver for the two versions of a simulation:
 #: "gpu" = combo D1 of the H100 runs (the H100 benchmark jobs of stage 06), FE_STRUCT_MIN_DOFS=0 so that a small model
 #: takes the device path too; "cpu" = the switches of the device path off (CHOLMOD on the CPU)
 DEVICE_ENV = {
@@ -439,8 +439,8 @@ def run_design(d: Design, solver: Solver, work: str, threads: int = 1, fields_di
                                    u_r=[e * meta["analysis"]["E_r"] / meta["analysis"]["f_ru"] for e in c["eps_r"]],   # rupture at 1
                                    broken=c["broken"], eps_c1=meta["eps_c1"], f_ru=meta["analysis"]["f_ru"]))
             sens = getattr(solver, "sensitivity", None)
-            if sens is not None and sens.method != "off":        # the design sensitivities (user, 29 Nov 2026: "it should be already
-                from fesolver.sensitivity import design_sensitivity   # integrated in the workflow"): fesolver/sensitivity.py
+            if sens is not None and sens.method != "off":        # the design sensitivities
+                from fesolver.sensitivity import design_sensitivity   # fesolver/sensitivity.py
                 try:
                     out["sensitivity"] = design_sensitivity(case, meta, list(sens.params), sens.method, sens.delta, sens.delta_flat,
                                                             sens.half, work)

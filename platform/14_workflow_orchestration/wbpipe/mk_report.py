@@ -1,7 +1,6 @@
 """The report of the cracking surrogate with the M-k tool added (notebooks/mk_surrogate.ipynb): one function per figure, one call per cell.
 
-User, 24 Nov 2026: "can you run the linear doe in the M-K tool and add it to the bayesian optimnization and do the same benchmark as you
-did for the linear?". The data are in wbpipe.mk_features (M-k of every design) and wbpipe.mk_surrogate (variants, fit, methods, learning
+The data are in wbpipe.mk_features (M-k of every design) and wbpipe.mk_surrogate (variants, fit, methods, learning
 curve, optimisation, check designs); the surrogate without M-k is wbpipe.cr_surrogate. Figures in LaTeX (wbpipe.fw_figures style), PDF and
 PNG in runs/surrogate/fe_elastic/mk/report/. Panel titles carry the finding with its numbers, computed here.
 
@@ -583,7 +582,7 @@ def fig_mk_data_methods(ctx) -> Path:
 
 
 # ============================================================================================================= compact report
-# User, 24 Nov 2026: "reduce the amount of plots, I want to analyse the inputs and the outputs, and benchmarks". Three figures: inputs,
+# Three figures: inputs,
 # outputs, benchmarks, on the M-k surrogate of the one-layer geometry DoE (6 inputs), with the FE benchmarks beside it. The figures above
 # (fig_mk_vs_fe ... fig_mk_data_methods) are kept but no longer called by the notebook.
 GEO_INPUTS = ("a", "b", "gamma", "h", "e_x", "e_y")

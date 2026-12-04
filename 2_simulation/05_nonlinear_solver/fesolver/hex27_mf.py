@@ -501,8 +501,7 @@ class CoarseQ1:
         if self.xp is np:
             return self.P_x @ self.solver.solve(rc)
         if hasattr(self.solver, "_solve_gpu"):
-            # coarse_solver="cudss" on CUDA: the coarse vector stays on the device (gpu_linsolve.Cudss._solve_gpu, CuPy in and out;
-            # user, 28 Nov 2026: "We can run on the GPU, the single and 2x2 modules of WB1.0 with 40mm mesh")
+            # coarse_solver="cudss" on CUDA: the coarse vector stays on the device (gpu_linsolve.Cudss._solve_gpu, CuPy in and out)
             return self.P_x @ self.solver._solve_gpu(rc)
         xc = self.solver.solve(self.xp.asnumpy(rc))              # host round trip of the coarse vector (CHOLMOD)
         return self.P_x @ self.xp.asarray(xc)

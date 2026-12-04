@@ -206,7 +206,7 @@
   "load_facets": 2
  },
  "title": "WB1.0 \u00b7 periodic unit quarter, conforming Hex27, M7, secant, joint Mohr-Coulomb",
- "note": "M7 secant vs consistent tangent (user, 29 Nov 2026: \"we can compare m7 secant and tangent\"): from tailoredcamp_wb10u_le40_conf_knn.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the secant matrix (the default). Regularised (user, 29 Nov 2026: \"you need to regularize, like in atena\"): the open contact and interface rows keep 1e-3 of their normal stiffness (ATENA's K_nn,min). Joint law (user, 29 Nov 2026: \"the zero thickness should have a mohr coulomb law like atena\"): interface_law mohr_coulomb, after failure \"atena\" (f_t and c lost, K_nn,min and K_tt,min = K_min_ratio 1e-3); tan phi 0.5 (EC2 6.2.5(2), very smooth surface cast against formwork), c 0 and f_t 0 (dry joint, no bond), K_tt = K_nn. Values chosen by Claude, to be confirmed by the user. Holes: hole_mesh \"graded\" (user, 29 Nov 2026: \"they still have the O around\", asked: \"Keep hole, no ring\").",
+ "note": "M7 secant vs consistent tangent: from tailoredcamp_wb10u_le40_conf_knn.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the secant matrix (the default). Regularised: the open contact and interface rows keep 1e-3 of their normal stiffness (ATENA's K_nn,min). Joint law: interface_law mohr_coulomb, after failure \"atena\" (f_t and c lost, K_nn,min and K_tt,min = K_min_ratio 1e-3); tan phi 0.5 (EC2 6.2.5(2), very smooth surface cast against formwork), c 0 and f_t 0 (dry joint, no bond), K_tt = K_nn. Assumed values, not yet confirmed. Holes: hole_mesh \"graded\".",
  "mesh_profile": "tailored",
  "joint": "conforming",
  "conforming_plan": [

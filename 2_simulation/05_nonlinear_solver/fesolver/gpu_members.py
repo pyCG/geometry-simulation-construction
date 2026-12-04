@@ -1,5 +1,4 @@
-"""The members of nonlinear.solve beside the concrete and the roving pieces, on the device (FE_DEVICE=gpu; user, 28 Nov 2026: "the
-whole simulation need to run on two versions, complete on CPU or complete on GPU"):
+"""The members of nonlinear.solve beside the concrete and the roving pieces, on the device (FE_DEVICE=gpu):
 
     DeviceBond    the bond springs of the bond-slip rovings (nonlinear.BondMember, Reinforcement bond="slip"): one row per roving node
                   on its slip dof, the force l T(s) and the stiffness l dT/ds of nonlinear.BondLaw (the multilinear envelope, the

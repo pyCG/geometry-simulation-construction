@@ -1,6 +1,4 @@
-"""The calibration on the tension coupons alone, the bending coupons are the validation (user, 3 Nov 2026: "you need to calibrate it only on the tension, and then you validate it with
-the bending one using the calibration from the tension, this drops in the curve does not exist, after the concrete cracks in tension the system damages and lose stiffness and the stiffness of
-the system is given by the reinforcement").
+"""The calibration on the tension coupons alone, the bending coupons are the validation.
 
 The point law of the tension coupon, F(eps) = A_c sigma_c(eps) + A_f E_r eps, at the band of the wedge of that coupon. E and f_c are held as measured, f_t, G_F and E_r are searched by the
 trust region of fesolver.calib.search against the mean of the tests, with the force not allowed to fall after the cracking. For Cementitious2 this is, at the start of the softening,

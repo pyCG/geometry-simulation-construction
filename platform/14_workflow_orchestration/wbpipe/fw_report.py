@@ -1,6 +1,6 @@
 """The report of the module surrogate up to first cracking (notebooks/fw_surrogate.ipynb): one function per figure, one call per cell.
 
-User, 23 Nov 2026: "the curve should stop at Fcr, after that the module fails, cut all curves". The surrogate is
+The surrogate is
 wbpipe.cr_surrogate (GPs on log k, log F_cr, log w_cr); the report of the earlier rupture-based surrogate is
 wbpipe.fw_report_rupture. Every figure is set in LaTeX (the style of wbpipe.fw_figures), saved as PDF and PNG in
 runs/surrogate/fe_elastic/report/ and shown from that PNG. Panel titles carry the finding with its numbers, computed here.

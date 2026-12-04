@@ -1,11 +1,10 @@
-"""The bending coupon in the results explorer: the mesh, the stress, the crack opening and the rovings of every step (user, 2 Nov
-2026: "can you plot the coupons with the html with the mesh and the stress and crack distribution?").
+"""The bending coupon in the results explorer: the mesh, the stress, the crack opening and the rovings of every step.
 
 results(run): a Results from a run of outputs/run_bending.py with the flags snap and stress, bending or tension, TET10 or wedge, one case per step, on the skin of
 its mesh. Each skin face is four triangles through its mid-edge nodes, so that the page draws the quadratic element as it deforms; the sides of a wedge are cut through the
 depth (shell.skin). The strain and the stress at the skin come from fesolver/recovery.py: the strain by a patch fit, the stress from the material law at the node, no stress
 is extrapolated. The cracks are drawn on the elements as ATENA does, a plate per integration point with its opening (eps_1 - f_t/E) h, h the band of the element, normal to the
-largest principal strain at the first opening, the rovings as cylinders of their area coloured by their stress. The stress of the composite (user, 4 Nov 2026: "I also want the stress on the composite, not only on the concrete") adds to the concrete
+largest principal strain at the first opening, the rovings as cylinders of their area coloured by their stress. The stress of the composite adds to the concrete
 the stress of the rovings smeared over the section, share(...) and composite(...): its integral over a section is the force and the moment of that section.
 export(run, out): <name>_results.json and <name>_explorer.html; show(run): the page for a notebook cell; pair(bending, tension): the page with both coupons."""
 from __future__ import annotations

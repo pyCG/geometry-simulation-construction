@@ -189,7 +189,7 @@
   "control": "indirect",
   "arc": {
    "max_inc": 26,
-   "dump": "/private/tmp/claude-501/-Users-gui-Documents-VSCode-Promotion-Parametrization/57bb0326-b166-40e5-b42c-1e1113b087e9/scratchpad/bond/runs/dump_acc/acc"
+   "dump": "runs/dump_acc/acc"
   }
  },
  "facts": {

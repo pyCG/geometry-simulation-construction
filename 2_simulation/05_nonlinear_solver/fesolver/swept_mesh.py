@@ -53,7 +53,7 @@ import numpy as np
 WALL_NZ = 1e-3          # |n_z| below this: a wall (vertical face), it projects to an edge of the plan domain
 CORNER_DEG = 25.0       # a polygon vertex whose direction turns by more than this is a corner of its cell
 MAX_STRETCH = 1.25      # hard bound of the interval assignment: element edges along the cell edges <= MAX_STRETCH l_e
-#: how a triangle cell is meshed (user, 22 Nov 2026: "wedge at the 19.4 deg tip"): "split" (the default, the earlier path)
+#: how a triangle cell is meshed: "split" (the default, the earlier path)
 #: cuts it into three quads at its centre, so one quad keeps the tip angle (WB1.0 flank triangle: 19.4 deg in the facet,
 #: scaled Jacobian about sin 19.4 deg = 0.33 before the vertical shear); "wedge" meshes a triangle whose sharpest corner,
 #: measured in its lower facet, is below TIP_DEG as one transfinite patch with that corner collapsed: rows of quads run
@@ -395,7 +395,7 @@ def _hole_blocks(solid, arr, cells, hole_size):
                 raise ValueError(f"module {solid['index']}: hole {k} is {room:.1f} mm from the edge of its cell, no room for an O-grid")
             e1, e2 = _facet_axes(n)
         if tri is not None:
-            # hole_mesh "tri" (user, 29 Nov 2026: "you can do an hexa dominated mesh and near the holes you can add triangles"): no
+            # hole_mesh "tri": no
             # square and no cut lines; the cavity around the hole (the quads of the module plan removed there, conforming_mesh.
             # tri_patches) is a cell of the arrangement already, bounded by the imported quad edges, and _tri_registered fills it
             blocks.append(dict(k=k, cell_seed=cs[:2].copy(), cb=cb, n=n, u=u, e1=e1, e2=e2, r=r, r_head=r_head, w=w,
@@ -517,7 +517,7 @@ def _prescribed_divisions(arr, E, prescribed):
 
 
 # ─── recorded plan topology: the counts of another design given again (fesolver/param_mesh.py) ───────────────────────────
-# (user, 28 Nov 2026: "do all points"): the parametric mesh X(p) gives the interval counts of the base design to the mesher as an
+# The parametric mesh X(p) gives the interval counts of the base design to the mesher as an
 # argument (``counts`` of mesh_solid_swept / mesh_assembly_swept / run.mesh_case); the arrangement is checked against the recorded
 # one and the integer program is skipped. Without the argument the mesher chooses the counts as before.
 
@@ -625,8 +625,7 @@ def given_intervals(arr, cells, rec, blocks=(), prescribed=None):
 def assign_intervals(arr, cells, l_e, blocks=(), prescribed=None):
     """The interval counts (see _assign_intervals_once). With prescribed divisions (the imported quads of a conforming or matched joint)
     the rules of a few free cells may have no solution: a sharp triangle next to the imported region with one side fixed at one
-    interval and the other split into two or three (the WB2.0 periodic unit, 29 Nov 2026: user "all meshs of the assemblies should be
-    conforming"). Such a cell is then freed of its rule (``free_tri``) and meshed in triangles, wedges in the sweep (mesh_cells);
+    interval and the other split into two or three (the WB2.0 periodic unit, 29 Nov 2026). Such a cell is then freed of its rule (``free_tri``) and meshed in triangles, wedges in the sweep (mesh_cells);
     every cell that has a solution keeps its quads, and a mesh without the conflict is the mesh of before."""
     try:
         return _assign_intervals_once(arr, cells, l_e, blocks, prescribed)
@@ -1184,8 +1183,7 @@ def _ogrid_registered(plan, ring, Q_low, blk, n_low, X0, special, walls):
 
 
 def _tri_registered(plan, S, blk, solid, cell, special, walls):
-    """The hole patch of hole_mesh "tri" (user, 29 Nov 2026: "the mesh does not look good because of this O ring, I dont think we
-    need that" and "you can do an hexa dominated mesh and near the holes you can add triangles"): the cavity cell (the plan quads
+    """The hole patch of hole_mesh "tri": the cavity cell (the plan quads
     of the module plan removed around the hole, conforming_mesh.tri_patches) holds one ring of quads between the hole circle r
     and the washer circle r_head and the triangles of blk["tri"] from the washer circle out to the cavity boundary; the sweep
     makes the quads Hex20/Hex27 and the triangles wedges (the quad [a, b, t, t] collapsed at its sharpest corner t, the element
@@ -1226,7 +1224,7 @@ def _tri_registered(plan, S, blk, solid, cell, special, walls):
     M = int(rec["M"])
     phi = float(rec["phi0"]) + 2 * math.pi * np.arange(M) / M
     r, rh = float(blk["r"]), float(blk["r_head"])
-    # hole_mesh "graded" (29 Nov 2026, user: "they still have the O around"): no washer circle, the triangles start at the hole
+    # hole_mesh "graded" (29 Nov 2026): no washer circle, the triangles start at the hole
     radii = [r] + ([rh] if rh > r and rec.get("washer", True) else [])
     rings, cxy = [], None
     blk["circles"] = []
@@ -1309,7 +1307,7 @@ def _on_face(solid, fi, P, tol):
 
 
 class _ColumnMap:
-    """The columns along the plate (sweep "normal", user 21 Nov 2026, option 2 of the quality study).  With vertical columns
+    """The columns along the plate (sweep "normal", option 2 of the quality study).  With vertical columns
     a hexahedron on a plate of slope theta is sheared: its scaled Jacobian is about cos(theta) times the quality of its plan
     quad (WB1.0: the steep flanks at 58 deg, 0.53, about 1200 hexahedra between 0.3 and 0.5, and at the 19.4 deg tip of the
     flank triangle 0.53 x sin 19.4 deg = 0.17, the poor ones).  Here the columns run along the normal of the upper face inside
@@ -1549,8 +1547,7 @@ def mesh_solid_swept(solid, l_e, n_layers=2, planes=(), hole_size=None, prescrib
     """Swept Hex20 or Hex27 mesh of one module solid; returns a dict with nodes, hexes, facet_quads, edge_segs, ties, walls,
     quality and the plan (see the module doc).
 
-    ``caps``: solids standing on the upper faces of this one (the web of a module), meshed CONFORMING with it (user,
-    20 Nov 2026: "the nodes should be consistent across the module ... like an hexa dominated mesh"): the plan edges of
+    ``caps``: solids standing on the upper faces of this one (the web of a module), meshed CONFORMING with it: the plan edges of
     their floors enter the arrangement, so the module's quad mesh follows the footprint, and every covered plan column is
     continued above the module's top node up to the cap's top face, with its own number of layers (height / l_e).  The cap
     and the module share the nodes of the footprint; where a cap runs out to a knife edge (its floor meets its top) the
@@ -1569,7 +1566,7 @@ def mesh_solid_swept(solid, l_e, n_layers=2, planes=(), hole_size=None, prescrib
     cylindrical face-centre projection on bolt holes).
 
     ``counts``: None (default) chooses the interval counts by the integer program (assign_intervals); a recorded plan topology
-    (plan_topology of a part meshed before, the parametric mesh of fesolver/param_mesh.py, user 28 Nov 2026: "do all points")
+    (plan_topology of a part meshed before, the parametric mesh of fesolver/param_mesh.py)
     gives them again: the plan arrangement is checked against the recorded one and the integer program is skipped
     (given_intervals; PlanChanged when the recorded topology does not fit)."""
     if sweep not in SWEEPS:
@@ -1615,7 +1612,7 @@ def _sides_and_tips(solid, arr, cells, blocks, tips):
         c["sides"] = _sides(c["loop"], cor)
     for c in cells:
         c["tip"] = None
-        # the triangle plan (plan_mesh "tri", user 29 Nov 2026: "the parametrized mesh should look like similar the tetmesh from gmesh"):
+        # the triangle plan (plan_mesh "tri"):
         # a cell of three vertices, its edges imported, is one wedge as it stands (mesh_cells), no rule, no node inside
         if solid.get("plan_tri") and c.get("hole") is None and len(c["loop"]) == 3:
             c["plain_tri"] = True
@@ -1814,8 +1811,7 @@ def _band_clip(plan, cur, a, b, tol):
 
 
 def _band_lines(solid, l_e, tol):
-    """The rows of the mid-span band (user, 29 Nov 2026: "the tailored mesh should be symmetric and a bit more structured in the
-    middle", answered "square to mid-span" and "band of l_e rows"): in the module's own frame the lines y = +-j l_e, j = 1..rows,
+    """The rows of the mid-span band, square to mid-span: in the module's own frame the lines y = +-j l_e, j = 1..rows,
     across the plan.  A body whose plan does not reach y = 0 of its own frame gets none."""
     own, cur = _band_frame(solid)
     plan = _band_plan(solid, own)
@@ -1926,7 +1922,7 @@ def _mesh_solid(solid, l_e, n_layers, planes, hole_size, prescribed, tol, check,
             keep.fix_cells(arr, cells)
         if given_ is None:
             counts = assign_intervals(arr, cells, l_e, blocks, prescribed)
-        else:                                                             # the recorded counts (param_mesh, user 28 Nov 2026: "do all points")
+        else:                                                             # the recorded counts (param_mesh)
             try:
                 counts = given_intervals(arr, cells, given_, blocks, prescribed)
             except PlanChanged as e:
@@ -2750,9 +2746,8 @@ def mesh_assembly_swept(solids, l_e, n_layers=2, planes=(), hole_size=None, pres
     ``element``: "HEX20" (default), "HEX27" (27-node Lagrange brick with true quadratic hole walls) or "TET10" (27 Nov 2026: the
     Hex20 mesh cut into tetrahedra, tet10_of; the TET10 mesh of the solver since Gmsh was removed).
     ``counts``: None (default, the integer program) or {module: recorded plan topology (plan_topology)} for every body meshed
-    on its own (not the webs meshed with their module), see mesh_solid_swept (param_mesh, user 28 Nov 2026: "do all points").
-    ``mid_band``: 0 (default, the mesh of before) or the number of l_e rows of the mid-span band of every module body (_band_segments,
-    user 29 Nov 2026: "symmetric and a bit more structured in the middle"); the webs get none."""
+    on its own (not the webs meshed with their module), see mesh_solid_swept (param_mesh).
+    ``mid_band``: 0 (default, the mesh of before) or the number of l_e rows of the mid-span band of every module body (_band_segments); the webs get none."""
     if sweep not in SWEEPS:
         raise ValueError(f"sweep {sweep!r}: one of {SWEEPS}")
     if tips not in TIPS:
@@ -2979,7 +2974,7 @@ def tie_constraints(nodes, ties, tol=1e-3):
     return out
 
 
-# ─── TET10 on the swept mesh (user, 27 Nov 2026: "Why the geometry goes to gmesh, if we have our own mesh? ... Remove Gmsh") ─────
+# ─── TET10 on the swept mesh ─────
 # Every swept hexahedron is a column cell: its top face (corners 4-7) lies straight above its bottom face (0-3). A column is
 # cut into two triangular prisms by one diagonal of its plan quad, the same for all its layers (and for a conforming web
 # standing on it), and every prism into three tetrahedra with the diagonal of each side quad through its smallest global
@@ -3086,7 +3081,7 @@ def tets_of_hexes(X, H, NM=None, canon=None):
     has_below = set(above.values())
     pat = -np.ones(len(H), int)
 
-    # ``canon`` (conforming joint, 29 Nov 2026: user "all meshs of the assemblies should be conforming"): the id of a node and of its
+    # ``canon`` (conforming joint, 29 Nov 2026): the id of a node and of its
     # partner on the touching body made one, so the two faces of a contact pair take the same diagonal; a column whose top face lies
     # on a contact takes its diagonal from that face and carries it down
     cid = (lambda q: int(canon[q])) if canon is not None else (lambda q: int(q))          # noqa: E731
@@ -3209,7 +3204,7 @@ def tet10_of(m, canon=None):
     out.quality = dict(m.quality, tet_vol_min=float(v.min()), tets=int(len(v)), volume_tets=float(v.sum()), volume_hexes=vh,
                        volume_hexes_straight=vs, volume_rel_diff=float(v.sum() / vh - 1.0))
     # the straight-edged hexahedra (hole walls as chords; a warped face is split flat).  Tolerance 1e-4 (was 1e-6; 29 Nov 2026): on the
-    # WB2.0 unit with hole_mesh "tri" (the default since the user's "remove the O ring") a wedge at the slanted edge of an inclined plate
+    # WB2.0 unit with hole_mesh "tri" (then the default) a wedge at the slanted edge of an inclined plate
     # has one column tilted 3 mm, its side face warped; split flat it changes the total by 1.1e-5 (37 mm3 of 3.24e6, every tetrahedron
     # positive, no face shared by more than two).  A gap or an overlap of an element is orders larger.
     if v.min() <= 0 or abs(v.sum() - vs) > 1e-4 * vs:

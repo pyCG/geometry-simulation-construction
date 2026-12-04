@@ -200,7 +200,7 @@
   "load_facets": 2
  },
  "title": "WB1.0 \u00b7 periodic unit, quarter",
- "note": "Tailored mesh campaign, run 2 of 3 (user, 29 Nov 2026: \"It should be only 3 runs\"): WB1.0 periodic unit quarter (module + 4 quarters), hinged plates, push-only beam, conforming tailored Hex27 mesh with the 3-D interface layer (frictionless, no tension), 1 Hex27 layer, flat c, perfect bond, tol 5 %, 80 steps to 40 mm. The module plan and the bolts are those of the assembly (run 3: conforming_plan, bolt discrete d_head 30), so the module pieces are meshed identically at both scales (criterion E; user, 29 Nov 2026: \"the conforming mesh should be there, with and without assembly and bolts, so we have equivalence\").",
+ "note": "Tailored mesh campaign, run 2 of 3: WB1.0 periodic unit quarter (module + 4 quarters), hinged plates, push-only beam, conforming tailored Hex27 mesh with the 3-D interface layer (frictionless, no tension), 1 Hex27 layer, flat c, perfect bond, tol 5 %, 80 steps to 40 mm. The module plan and the bolts are those of the assembly (run 3: conforming_plan, bolt discrete d_head 30), so the module pieces are meshed identically at both scales (criterion E).",
  "mesh_profile": "tailored",
  "joint": "conforming",
  "conforming_plan": [

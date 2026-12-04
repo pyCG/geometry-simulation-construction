@@ -1,4 +1,4 @@
-"""The crack spacing of a section from the N-M interaction of the concrete between two cracks, and the softening it gives (user, 4 Nov 2026: "so we have the tension coupon, calibrate on it, then use N-M to transfer it to the bending coupon"; "do it"). The derivation is in the markdown of cg_solver_fe.ipynb, the equations are numbered as there.
+"""The crack spacing of a section from the N-M interaction of the concrete between two cracks, and the softening it gives. The derivation is in the markdown of cg_solver_fe.ipynb, the equations are numbered as there.
 
 lever(...): the lever arm a_r of the cracked section, Eq. (5). ratio(...): the spacing over that of the tension coupons, Eq. (18) with the depth as its lower bound, Eq. (20). envelope(...): the traction over f_t, Eq. (21). Elements: the ratio of every wedge from its stresses, kept at its lowest, since a crack once formed stays."""
 import numpy as np

@@ -1,5 +1,4 @@
-"""The device path of nonlinear.solve (FE_DEVICE=gpu) for the features of 28 Nov 2026 (user, 28 Nov 2026: "the whole simulation need
-to run on two versions, complete on CPU or complete on GPU"): against the CPU path of the same structure (the compiled blocks of
+"""The device path of nonlinear.solve (FE_DEVICE=gpu) for the features of 28 Nov 2026: against the CPU path of the same structure (the compiled blocks of
 fe_struct, FE_STRUCT_MIN_DOFS=0 as the job scripts set it), Warp on FE_WARP_DEVICE (the CPU on the Mac), the factorisation on the CPU
 (FE_LINSOLVE=direct; cuDSS on the cluster).
 
@@ -307,7 +306,7 @@ def test_row_and_linear_kernels_match_the_host():
 
 # ------------------------------------------------------------------------------------------------ no silent CPU fallback
 def test_device_runs_that_cannot_be_on_the_device_are_refused(monkeypatch):
-    """FE_DEVICE=gpu runs on the device or raises, naming the reason (coordinator, 28 Nov 2026): the consistent tangent, a law without
+    """FE_DEVICE=gpu runs on the device or raises, naming the reason: the consistent tangent, a law without
     a device kernel, the gradual rupture of the rovings (the dofs below MIN_DOFS: test_gpu_newton_hex27; the geometric nonlinearity
     is refused on the Hex27 mesh before, Hex20NotSupported)."""
     X, H = B27._beam27()

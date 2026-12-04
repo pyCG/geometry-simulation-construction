@@ -1,6 +1,4 @@
-"""Parametric analysis of the material on the two coupons (notebook cg_solver_fe, Section 5.5; user, 29 Oct 2026:
-"do a parametric analysis of the material parameter, concrete and reinforcement. It should match the tension and
-the 3pbt coupon really good. the wccm10 just not 100%").
+"""Parametric analysis of the material on the two coupons (notebook cg_solver_fe, Section 5.5).
 
 The material: M7 through module_calibration.m7_constants with E 33 500 MPa (prisms) and f_c 89.5 MPa (cylinders)
 measured, the tensile strength f_t and the fracture energy G_F varied; the rovings' modulus E_r varied with the
@@ -13,7 +11,7 @@ bending(points, recalculate=False): the 3-D bending coupon for (f_t, G_F, E_r) p
     each (about 5 min a batch) -> outputs/material_study/bend/
 analyse(): both misfits on the bending runs, the material at the least largest misfit, f_ru from the failure strains
     -> outputs/material_study/best.json
-use(law): "m7" (default) or "c2", Cementitious2 with Hordijk's softening (user, 29 Oct 2026: "and for the Cem2?"),
+use(law): "m7" (default) or "c2", Cementitious2 with Hordijk's softening,
     its own grids and outputs/material_study_c2/; the functions taking best switch to its law"""
 import itertools, json, os, subprocess, sys, time
 from multiprocessing import Pool
@@ -28,8 +26,7 @@ import identify_point as ip                               # noqa: E402  the poin
 from module_study import hms, show                        # noqa: E402  a computation time as 0h30m20s, a table
 import module_calibration as mc                           # noqa: E402  the M7 constants of (E, f_t, f_c, G_F)
 E_C, F_C = 33500.0, 89.5                                  # measured: prisms, cylinders
-# Both laws equivalent (docs/material_equivalence.md, user 30 Oct 2026: "all material parameters and caps should be
-# identical or equivalent"): M7's k1, c17, h0 fitted at the band where it runs (the point law's H_POINT, the coupon's
+# Both laws equivalent (docs/material_equivalence.md): M7's k1, c17, h0 fitted at the band where it runs (the point law's H_POINT, the coupon's
 # mean element band), Cementitious2's compression that of the equivalent M7, its band M7's, ATENA's one-law rules off.
 A_c, A_f = ip.A_c, ip.A_f
 H_POINT = json.load(open(HERE / "point_identification.json"))["m7"]["h_point"]   # the mean crack spacing, the band of the point
@@ -385,8 +382,7 @@ def timings(cal):
     show(rows, "Computation times of the calibration")
 
 
-COMMON = HERE / "material_study_common" / "best.json"     # one material for both laws (user, 29 Oct 2026: "the material
-                                                          # parameters for Cem2 and M7 should be the same")
+COMMON = HERE / "material_study_common" / "best.json"     # one material for both laws
 
 
 def common(recalculate=False, n=(23, 27, 46)):
@@ -450,8 +446,7 @@ def view(c, law):
 
 def calibrate(recalculate=False):
     """The calibration: the best material of M7 alone, of Cementitious2 alone and the best common to both, each run
-    directly (user, 29 Oct 2026: "everytime you do the calibration, you need to find the best value for M7, the best
-    values for Cem2, and the best value for both")."""
+    directly."""
     cal = {}
     for law in LAWS:
         tension(recalculate, law=law)

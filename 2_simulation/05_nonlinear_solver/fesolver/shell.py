@@ -1,8 +1,6 @@
 """Layered solid-shell wedges after ATENA's CCIsoShellWedge (Theory Sec. 3.15 and 3.16, Input File Format, "Isoparametric full 3D
 shell element"): a six-node triangle on two faces, three displacements per node, the full 3D strain and stress, straight fibres
-through the depth whose length may change, Gauss points in the plane and a rule of their own through the depth (user, 3 Nov 2026:
-"implement a 3d shell wedge like in the atena solver", "to capture the nonlinear behavior, you need 9 integration points along the
-thickness with the simpson rule. try with 9 and with less").
+through the depth whose length may change, Gauss points in the plane and a rule of their own through the depth.
 
 Node order of an element: the tri6 of level 0 (corners 0, 1, 2 and mid-edge nodes 3:(0,1), 4:(1,2), 5:(2,0), elements.TRI_MID), then
 the same of the next levels up. levels=2 is the twelve-node wedge of ATENA, linear through the depth; levels=3 (18 nodes, quadratic

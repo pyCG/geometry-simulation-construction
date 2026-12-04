@@ -1,4 +1,4 @@
-"""slab_facets - the room for the thickening h_t of the steep facets II, V and VI of the module (user, 2026-11-09).
+"""slab_facets - the room for the thickening h_t of the steep facets II, V and VI of the module.
 
 The module is the folded base cell extruded vertically by h, so a steep facet is only h |n_z| thick. h_t thickens the steep facets along
 their normal so that they can be cast with their textile while h stays small:

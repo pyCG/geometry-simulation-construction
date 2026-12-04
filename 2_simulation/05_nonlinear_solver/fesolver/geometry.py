@@ -359,8 +359,7 @@ def build_module(params=None):
         n = int(params["n_layers"])
         kw["layers"] = [kw["h"] * k / (n + 1) for k in range(1, n + 1)] if n > 0 else []
     elif kw.get("layers") and kw["h"] != h_rec:
-        # the recorded layers as fractions of h, as the node planes of the tailored mesh (tailored_mesh.textile) (user, 28 Nov
-        # 2026: "option a"): at another h the rovings stay in the node plane of the textile instead of at their recorded mm.
+        # the recorded layers as fractions of h, as the node planes of the tailored mesh (tailored_mesh.textile): at another h the rovings stay in the node plane of the textile instead of at their recorded mm.
         # At h = h_rec nothing changes. Runs before this rule with h != h_rec had the rovings at the recorded heights.
         kw["layers"] = [float(t) * kw["h"] / h_rec for t in kw["layers"]]
     # the bolt layout of a design (27 Nov 2026, the WB2.0 runs of the paper: the per-bolt long-form bolt_config of

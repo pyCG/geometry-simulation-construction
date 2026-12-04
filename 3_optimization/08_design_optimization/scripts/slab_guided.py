@@ -5,8 +5,7 @@
        extra layers n_E in the strip, on the s_F of their module with the thickening e_h that holds them, then a larger roving area A_f; s_W = S_MAX;
     3. every grid from the least counts up to the largest grid nx_max x ny_max is screened on a coarse set of geometries, every grid is then refined by a
        pattern search on (L_z, e_x) towards the least kg CO2-eq/m2. h stays h_min: the depth L_z and the strip e_x find a geometry that can be
-       built, e_y widens where the shape rule b/a <= 5 needs it, h_t thickens the steep facets for casting and e_h the strip for its layers (user, 2026-11-10: "minimize h, if you need more space for
-       the reinforcement in the bottom, you add e_h"). Only a grid with no buildable geometry at h_min takes the next h on 5 mm.
+       built, e_y widens where the shape rule b/a <= 5 needs it, h_t thickens the steep facets for casting and e_h the strip for its layers. Only a grid with no buildable geometry at h_min takes the next h on 5 mm.
 
 Every design evaluated goes into the archive of the floor, as the full search does, so that the page reads it.
 
@@ -29,7 +28,7 @@ A_FS = (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0)     # roving area factors, tried in t
 STEPS0 = dict(L_z=40.0, h=10.0, e_x=40.0)       # first steps of the pattern search, halved down to the grid of the variables
 GRID = dict(L_z=5.0, h=5.0, e_x=5.0)
 MAX_ROUNDS = 12
-# every grid is refined, so each grid n_x x n_y has its own best design to choose (user, 2026-11-07)
+# every grid is refined, so each grid n_x x n_y has its own best design to choose
 
 
 def design(L_z, h, e_x, n_x, n_y, n_E, A_f, e_y=None):
@@ -53,7 +52,7 @@ E_Y_STEP = 5.0
 
 def least_ey(L_z, h, e_x, n_x, n_y):
     """The least e_y >= max(20, 2h) on 5 mm that makes the geometry buildable, None if none does: the top flange along y widens, the plate
-    stays thin. A wider e_y shortens b against a, which the shape rule b/a <= 5 asks of a shallow module on a short floor (user, 2026-11-10)."""
+    stays thin. A wider e_y shortens b against a, which the shape rule b/a <= 5 asks of a shallow module on a short floor."""
     e0 = max(20.0, 2.0 * h)
     for e_y in np.arange(e0, sc.L / n_y / 4.0 + 1e-9, E_Y_STEP):
         if buildable(design(L_z, h, e_x, n_x, n_y, 0, 1.0, float(e_y))):
@@ -63,8 +62,8 @@ def least_ey(L_z, h, e_x, n_x, n_y):
 
 def least_reinforcement(geom):
     """One geometry (L_z, e_x) on the plate h of its grid and its least reinforcement. h is never raised here, neither for capacity nor to make a
-    geometry legal (a thicker plate bought the shape rule b/a <= 5 at h 35 on a 3 x 3 m floor, user 2026-11-10); M_R comes from the depth L_z
-    (user, 2026-11-07: h as thin as possible, only the strip thickened by e_h, better a deeper module than a thicker plate).
+    geometry legal (a thicker plate bought the shape rule b/a <= 5 at h 35 on a 3 x 3 m floor); M_R comes from the depth L_z
+    (h as thin as possible, only the strip thickened by e_h, better a deeper module than a thicker plate).
     geom = (L_z, h, e_x, n_x, n_y). Returns (gwp, row, rows evaluated); gwp inf when the geometry cannot be built at h or does not carry m_Ed."""
     L_z, h, e_x, n_x, n_y = geom
     e_y = least_ey(L_z, float(h), e_x, n_x, n_y)

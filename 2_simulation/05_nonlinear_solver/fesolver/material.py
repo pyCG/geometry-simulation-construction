@@ -41,7 +41,6 @@ def bolt_material(material=None):
 
 
 #: outer diameter of the large washer under the head and the nut, ISO 7093-1, by the nominal bolt diameter [mm]
-#: (user, 19 Nov 2026: "consider the diameter of the M10 as 30 mm as default")
 WASHER = {5.0: 15.0, 6.0: 18.0, 8.0: 24.0, 10.0: 30.0, 12.0: 37.0, 14.0: 44.0, 16.0: 50.0, 20.0: 60.0, 24.0: 72.0}
 
 

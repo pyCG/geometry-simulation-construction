@@ -1,5 +1,4 @@
-"""Cementitious2 on the device: stage 2 of FE_DEVICE=gpu (user, 23 Nov 2026: "You need to optimize the whole solver and structure to run
-only on GPU"). On the CLAIX H100 the point law on the CPU was the largest steady cost of the WB1.0 C2 run after stage 1 (63.8 s of
+"""Cementitious2 on the device: stage 2 of FE_DEVICE=gpu. On the CLAIX H100 the point law on the CPU was the largest steady cost of the WB1.0 C2 run after stage 1 (63.8 s of
 168 s, gpu_newton "law"); here it runs as one Warp kernel, one thread per integration point.
 
 The law is cementitious2.response_crack with the secant matrix (the matrix of every run of nlrun), written out for one point:
@@ -276,7 +275,7 @@ def _c2_k(eps: wp.array2d(dtype=f8), frame: wp.array3d(dtype=f8), has: wp.array(
     if p.per_point == 0:
         Lt3 = wp.vec3d(Lt[e], Lt[e], Lt[e])
     else:
-        # band="point" (user, 28 Nov 2026: "crack band per Gauss point for Hex27"): the band of the point itself, and with the
+        # band="point": the band of the point itself, and with the
         # projected band the element's corners shrunk by the point's share (V_g / V_e)^(1/3), as nonlinear.internal_and_tangent
         # scales them for the CPU law (the coordinates scaled first, then projected)
         Lt3 = wp.vec3d(Lt_pt[i], Lt_pt[i], Lt_pt[i])

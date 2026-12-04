@@ -1,5 +1,5 @@
 """Point check of the forward-mode consistent tangent of M7 (fesolver/m7_tangent.py) against central finite differences of the same
-implicit update (iteration 2, criterion #7 with M7; user, 29 Nov 2026: "focus on the M7").
+implicit update (iteration 2, criterion #7 with M7).
 
 States: each point is driven through a committed strain path with microplane.response_m7 (one call per step, the history committed),
 then the update of one more step to the strain e is differentiated at e: D_ad = m7_tangent.tangent_m7(e, state) against

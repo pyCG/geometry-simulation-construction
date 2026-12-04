@@ -1,5 +1,4 @@
-"""The design sensitivities in the solver stage (solver.sensitivity, user 29 Nov 2026: "it should be already integrated in the
-workflow"): with the switch on, run_design adds the record of fesolver.sensitivity.design_sensitivity to the design's result;
+"""The design sensitivities in the solver stage (solver.sensitivity): with the switch on, run_design adds the record of fesolver.sensitivity.design_sensitivity to the design's result;
 off, it is not called. The FE run and the sensitivity study are replaced by stubs (no FE run on the Mac in a test); the study
 itself is checked in 10_Modeling (tests/test_sensitivity.py, outputs/sensitivity/)."""
 import json

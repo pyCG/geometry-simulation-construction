@@ -1,5 +1,5 @@
 """The page of the mesh studies (fesolver/mesh_study.py): convergence, run time and element quality of TET10, Hex20R and Hex20W on one
-case, and the 3-D view of each mesh coloured by the scaled Jacobian with its poor elements (user, 21 Nov 2026). Mounted by the
+case, and the 3-D view of each mesh coloured by the scaled Jacobian with its poor elements. Mounted by the
 workflow app (14_Production wbpipe/app.py) at /meshstudy/, as the subtab "mesh study" of 5 · Modeling.
 
     GET  /              the page

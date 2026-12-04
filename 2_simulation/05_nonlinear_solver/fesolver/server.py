@@ -457,7 +457,7 @@ def create_app(out_dir="outputs", kind="TMSE", assembly=None, base="", nl_module
 
     @app.post("/jobs/{job_id}/stop")
     def jobs_stop(job_id: str):
-        """Stop one job (user, 19 Nov 2026: "stop the runs that are shown in the menu"): a queued one is taken out of the queue
+        """Stop one job: a queued one is taken out of the queue
         (status stopped, run it again from the list), a running nonlinear one ends its process and keeps the steps it finished."""
         j = next((x for x in JOBS if x["id"] == job_id), None)
         if j is None:
@@ -516,7 +516,7 @@ def create_app(out_dir="outputs", kind="TMSE", assembly=None, base="", nl_module
         if body.get("method") in ("lhs", "sobol", "halton"):
             from scipy.stats import qmc
             n, seed = int(body.get("n", 20)), int(body.get("seed", 1))
-            if body.get("method") == "sobol":                # scrambled Sobol (user 19 Nov 2026): evenly spread, extendable; balanced at n = 2^m
+            if body.get("method") == "sobol":                # scrambled Sobol: evenly spread, extendable; balanced at n = 2^m
                 m = int(np.ceil(np.log2(max(n, 2))))
                 u = qmc.Sobol(d=len(factors), scramble=True, seed=seed).random_base2(m)[:n]
             elif body.get("method") == "halton":             # scrambled Halton: extendable, any n; more even than Sobol in many factors at few points

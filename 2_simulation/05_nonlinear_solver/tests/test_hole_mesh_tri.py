@@ -1,5 +1,4 @@
-"""The hex-dominant hole mesh, case key "hole_mesh": "tri" (user, 29 Nov 2026: "the mesh does not look good because of this O ring, I
-dont think we need that" and "you can do an hexa dominated mesh and near the holes you can add triangles"), on the WB1.0 periodic unit
+"""The hex-dominant hole mesh, case key "hole_mesh": "tri", on the WB1.0 periodic unit
 quarter (conforming joint, Hex27, discrete bolts d_head 30 mm):
 
   default     without the key the mesh is "tri" (since 29 Nov 2026); "ogrid" gives the meshes of before: node and element hashes recorded before the switch
@@ -44,7 +43,7 @@ def tri():
 
 def test_ogrid_path_bit_identical_and_tri_default(tri):
     """"ogrid" (the old path) meshes the PU quarter exactly as before the switch (hashes recorded on 29 Nov 2026 before the edit);
-    without the key the hole mesh is "graded" (default since 29 Nov 2026, user: "they still have the O around")."""
+    without the key the hole mesh is "graded" (default since 29 Nov 2026)."""
     ref = json.loads(BASE.read_text())["pu"]
     _, _, m = _mesh("ogrid")
     assert _h(np.asarray(m.nodes, float)) == ref["nodes_hash"]

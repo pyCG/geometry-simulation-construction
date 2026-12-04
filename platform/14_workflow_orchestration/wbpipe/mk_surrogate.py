@@ -1,7 +1,6 @@
 """The cracking surrogate with the M-k section tool added, and the benchmark of wbpipe.cr_surrogate repeated on it.
 
-User, 24 Nov 2026: "can you run the linear doe in the M-K tool and add it to the bayesian optimnization and do the same benchmark as you
-did for the linear?". The M-k values of every design (wbpipe.mk_features: k^MK, F_cr^MK, w_cr^MK of the module as a beam) enter the GP in
+The M-k values of every design (wbpipe.mk_features: k^MK, F_cr^MK, w_cr^MK of the module as a beam) enter the GP in
 two ways, alone or together:
     M-k inputs   log k^MK and log F_cr^MK, scaled to [0, 1] on the range of the DoE and the candidates, are two more GP inputs (15)
     M-k mean     the GP learns only the correction log(FE / M-k) of its target; the prediction is log M-k + GP

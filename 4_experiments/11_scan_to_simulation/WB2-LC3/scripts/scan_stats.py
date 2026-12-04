@@ -385,7 +385,7 @@ def variogram_table(modules=None, key="dh", order=2, recalculate=False):
 HAC_CUTOFFS = (10, 25, 50, 100, 150, 200, 300)
 
 
-#: the Jacobian of the standard errors (user, 28 Nov 2026: "for all points from 1 to 16 do it", point 12): "analytic" = the exact
+#: the Jacobian of the standard errors: "analytic" = the exact
 #: Jacobian of the catalogue solid (waterbomb.symmetric.scan.fit_jacobian, dual numbers on the closed form, envelope theorem),
 #: "central" = central differences of 0.05 mm / 1e-4 rad (former; 12-21 % off the exact Jacobian on the catalogue solid,
 #: data/WB2-LC3/jacobian_check). Part of the cache name, so the former results stay on disk.

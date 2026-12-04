@@ -1,8 +1,7 @@
 #!/bin/bash
 ### The single modules of an MDO round (the MDO scripts of stage 08, mdo_fe_check.py build) as full WB-Workflow runs (python -m wbpipe record: skin
 ### fields, cracks with directions, rovings with the broken ones, the interface, the F-w curve) on one CPU node of a Slurm cluster.
-### User, 27 Nov 2026: "run it on the cluster", "extract all fields cracks, rovings, failures, everything, as it I was running them on the
-### WB-Workflow", "M7 Hex27", 40 mm (fallback 30 mm). The tree ~/${REMOTE:-wbpipe_mdo} (mdo_sync.sh up), runs in $R/runs/<name>/.
+### 40 mm (fallback 30 mm). The tree ~/${REMOTE:-wbpipe_mdo} (mdo_sync.sh up), runs in $R/runs/<name>/.
 ###   sbatch --export=ALL,ROUND=0,NAMES="n1 n2 n3",PAR=3 -t 01:00:00 mdo_record.sh     (the check job: three named cases)
 ###   sbatch --export=ALL,ROUND=0 mdo_record.sh                                      (the whole round; finished runs skipped)
 ###   sbatch -p preemptable --requeue --export=ALL,ROUND=0,SHARD=k,NSHARD=4,PAR=16 mdo_record.sh   (shard k of 4: every 4th case, k = 0..3)

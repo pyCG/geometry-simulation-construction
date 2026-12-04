@@ -449,8 +449,8 @@ def summary_table(names=("WB_FASSADE",), rho=2400.0):
 # ── bolts on the half of facet VII and the size of the façade ───────────────
 
 #: screw on the half of facet VII from the reference node V: edge distance 40 mm, so that the screw does not sit on V,
-#: and no offsets (user, 2026-10-28); vertical: the screws of the façade on the vertical lines x = (m + 1/2) S_x,
-#: d2 then follows from the other parameters (user, 2026-11-10)
+#: and no offsets; vertical: the screws of the façade on the vertical lines x = (m + 1/2) S_x,
+#: d2 then follows from the other parameters
 FACADE_BOLT = dict(e_b=40.0, d1=0.0, d2=0.0, vertical=True)
 
 
@@ -620,9 +620,7 @@ def facade_size(wb, n_x, n_y):
 # (the central zone, z = 0) and the module slides over it.
 # The bars run along x at the rows y = l S_y.  The second bracket is fixed on the bar before the
 # module slides in along -e_x; the flanges of the first bracket slide into the channel, and the
-# bolts between the brackets are set once the module is in place.  (User, 2026-10-17: "the
-# bracket 1 should be bolted on the bracket 2 that is bolted on the rail, that is not
-# necessarily a rail, just a horizontal bar that holds it.")
+# bolts between the brackets are set once the module is in place.
 
 #: sheet t_m and width w_m of both brackets, clearance g, diameter d_c of the bracket bolts,
 #: width b_r (along y) and height h_r (along z) of the bar [mm]

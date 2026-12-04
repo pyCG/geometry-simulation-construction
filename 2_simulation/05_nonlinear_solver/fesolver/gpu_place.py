@@ -1,8 +1,7 @@
 """The placement study of 24 Nov 2026 on the device path (FE_DEVICE=gpu): which phase of the Newton loop runs on the GPU and which on
 the CPU, decided by measured times, and the solver families of fesolver/gpu_solvers.py inside the device Newton loop.
 
-    FE_DEVICE_PLACE   per phase, e.g. "law:gpu,rovings:cpu" (default since 26 Nov 2026: law and rovings on the GPU, the GPU-only path;
-                      user: "I want to have the two types of solver, only on GPU and only on CPU"; before: rovings on the CPU, as stage 3
+    FE_DEVICE_PLACE   per phase, e.g. "law:gpu,rovings:cpu" (default since 26 Nov 2026: law and rovings on the GPU, the GPU-only path; before: rovings on the CPU, as stage 3
                       left them). FE_DEVICE_D1=1 gives the plain stage-3 path of before (rovings on the CPU), number for number.
                       The strains, the internal force, the tangent blocks and their reduction are on the GPU on the device path by its
                       construction (the blocks never leave the device); the placement with those on the CPU is the run without
@@ -35,8 +34,8 @@ def placement():
     the rovings (with the bond springs of bond="slip", 28 Nov 2026) on the GPU since 26 Nov 2026; FE_DEVICE_D1=1 keeps them on the
     CPU. The springs (the one-sided rows of the joints, bearings, supports and the beam load, the matched joint with its augment
     step, and the linear members Kx): their kernels are in fesolver/gpu_members.py ("springs:gpu"), the default stays the host
-    evaluation with the scatter of their matrix on the device, until the H100 profile decides (user, 24 Nov 2026: the placement
-    by measured time, "not everything on GPU"; coordinator, 28 Nov 2026: the contact on the device after the H100 profile)."""
+    evaluation with the scatter of their matrix on the device, until the H100 profile decides (the placement
+    by measured time; since 28 Nov 2026 the contact is on the device, after the H100 profile)."""
     law = "cpu" if os.environ.get("FE_DEVICE_LAW", "gpu") == "cpu" else "gpu"     # FE_DEVICE_LAW of stage 2 still counts
     d1 = os.environ.get("FE_DEVICE_D1") == "1"
     out = dict(law=law, rovings="cpu" if d1 else "gpu", springs="cpu")
@@ -102,7 +101,7 @@ class SolverPath(gn.DevicePath):
         self.drov = None
         if reinf is not None and self.place["rovings"] == "gpu" and getattr(reinf, "rupture_w", 0.0) > 0.0:
             # the gradual rupture has no device kernel (gpu_rovings): an error, no longer a silent move of the rovings to the host
-            # (coordinator, 28 Nov 2026: a "gpu" run is always fully GPU); FE_DEVICE_PLACE=rovings:cpu places them there on purpose
+            # (a "gpu" run is always fully GPU); FE_DEVICE_PLACE=rovings:cpu places them there on purpose
             raise ValueError("FE_DEVICE=gpu: the gradual rupture of the rovings (rupture_w > 0) has no device kernel; run it with "
                              "FE_DEVICE=cpu, or FE_DEVICE_PLACE=rovings:cpu to place the rovings on the host on purpose")
         if reinf is not None and self.place["rovings"] == "gpu" or (reinf is not None and self.prof and getattr(reinf, "rupture_w", 0.0) == 0.0):

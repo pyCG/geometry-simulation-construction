@@ -1,7 +1,6 @@
 """Tailored mesh of the waterbomb (10_JP_TailoredMesh), increment 1: the mesh settings derived from the design itself.
 
-The case key ``mesh_profile`` chooses it (user, 28 Nov 2026: "I prefer the Hex27", "create and develop a new mesh that suits the
-waterbomb module and the NVidia development"); without the key every run meshes as before.
+The case key ``mesh_profile`` chooses it; without the key every run meshes as before.
 
     "mesh_profile": "tailored"
 
@@ -27,13 +26,13 @@ def textile(case):
     """(layer heights [mm] from the lower surface, roving spacing s [mm], h [mm]) of the case's module: the case's parameters, else
     the recorded design point.
 
-    The rule for the layer heights (user, 28 Nov 2026: "do all points"):
+    The rule for the layer heights:
       the case gives "layers"     absolute heights [mm], kept as they are at every h
       the case gives "n_layers"   evenly spaced through the case's h, h k / (n + 1)
       from the record             fractions of h: the recorded heights t at the recorded thickness h_rec become t (h / h_rec),
                                   so the node planes follow the textile when h changes (the parametric mesh X(p),
                                   param_mesh.py). At h = h_rec this is t itself, bit for bit (h / h_rec = 1).
-    geometry.build_module places the rovings by the same rule (user, 28 Nov 2026: "option a")."""
+    geometry.build_module places the rovings by the same rule."""
     from .geometry import MODULE_PARAMS, reinforcement_record
     from waterbomb.symmetric.inputs import module_inputs
     rec = dict(module_inputs())
@@ -68,8 +67,7 @@ def settings(case, l_e):
                     n_layers=int(case.get("layers", 2)), note="")
     layers, s, h = textile(case)
     k = max(1, round(float(l_e) / s))
-    # the element layers through the thickness do not depend on the textile layers (user, 29 Nov 2026: "the number of element
-    # across-thickness need to stay independend of the number of reinforcement layers, but you can match the grid in plane"): the
+    # the element layers through the thickness do not depend on the textile layers: the
     # case's "layers" (default 2), the rovings embedded as bars at their own heights inside the Hex27 (quadratic through the
     # thickness). The node planes at the textile layers (28 Nov 2026) stay as an option: "textile_planes": true.
     if case.get("textile_planes"):
@@ -78,8 +76,7 @@ def settings(case, l_e):
         how = f"node planes at the textile layers (fractions {', '.join(f'{f:.3f}' for f in planes)})"
     else:
         planes = ()
-        n_layers = max(int(case.get("layers", 1)), 1)          # one Hex27 through the thickness (user, 29 Nov 2026: "i want one
-                                                               # element along the thickness"); the case's "layers" wins
+        n_layers = max(int(case.get("layers", 1)), 1)          # one Hex27 through the thickness; the case's "layers" wins
         how = "the rovings embedded at their own heights"
     note = (f"tailored mesh: Hex27, wedge tips, textile layers {', '.join(f'{t:g}' for t in layers)} mm with {how}, "
             f"l_e {float(l_e):g} -> {k} x {s:g} = {k * s:g} mm (the roving spacing), {n_layers} element layers")

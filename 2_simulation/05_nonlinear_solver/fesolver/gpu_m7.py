@@ -1,5 +1,4 @@
-"""Microplane M7 on the device: stage 3 of FE_DEVICE=gpu (user, 23 Nov 2026: "You need to optimize the whole solver and structure to run
-only on GPU"). Stage 2 put the Cementitious2 law on the device (fesolver/gpu_c2.py); this file does the same for M7.
+"""Microplane M7 on the device: stage 3 of FE_DEVICE=gpu. Stage 2 put the Cementitious2 law on the device (fesolver/gpu_c2.py); this file does the same for M7.
 
 The law is microplane.response_m7 on its compiled path (fe_kernels.m7_core), with the secant matrix, written for one point per thread:
 

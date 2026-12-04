@@ -1,6 +1,4 @@
-"""The calibration as a search instead of the grid (user, 31 Oct 2026: "are you simulating brute force? or is there a
-search for the calibration, because it should be run really fast"; 1 Nov 2026: "you can define another fctm for the
-concrete, instead of 7 something, the tension and bending curve needs to match").
+"""The calibration as a search instead of the grid.
 
 Inputs, measured and held: E 33 500 MPa (prisms), f_c 89.5 MPa (cylinders), nu 0.2, the coupons and their tests' mean
 curves. Fitted to the tests: the tensile strength f_t, the fracture energy G_F and the rovings' modulus E_r (rupture
@@ -40,10 +38,10 @@ import material_study as ms                               # noqa: E402  the poin
 import module_calibration as mc                           # noqa: E402  the equivalent constants
 from module_study import hms                              # noqa: E402  a computation time as 0h30m20s
 
-F_CT_FL = ip.LC3["f_ct"]                                  # flexural strength of the 40 mm prisms, measured, not f_t (user, 1 Nov 2026)
+F_CT_FL = ip.LC3["f_ct"]                                  # flexural strength of the 40 mm prisms, measured, not f_t
 F_T0 = 3.5                                                # the start of f_t, the grid's set of 30 Oct 2026
 KEYS = ("f_t", "G_F", "E_r")
-FREE = ("f_t", "G_F", "E_r")                              # searched (user, 1 Nov 2026)
+FREE = ("f_t", "G_F", "E_r")                              # searched
 LATTICE = dict(f_t=0.05, G_F=0.01, E_r=1000.0)           # the rounding of the grid's materials (material_study.analyse)
 H = dict(f_t=0.25, G_F=0.05, E_r=5000.0)                 # the forward-difference steps, 5 lattice steps and more
 BOUNDS = dict(f_t=(1.5, 8.0), G_F=(0.05, 3.0), E_r=(90000.0, 230000.0))

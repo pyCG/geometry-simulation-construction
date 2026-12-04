@@ -95,7 +95,7 @@ def support_basis(mesh, by_index, support):
     m = int(support["module"])
     solid = by_index[m]
     directions = support.get("directions", ["x", "y", "n"])
-    if "point" in support:                                    # a point on a facet (user, 19 Nov 2026: "point, line or surface"): the node of the module nearest to it
+    if "point" in support:                                    # a point on a facet: the node of the module nearest to it
         X = np.asarray(mesh.nodes, float); own = np.flatnonzero(np.asarray(mesh.node_module) == m)
         P = own[int(np.argmin(np.linalg.norm(X[own] - np.asarray(support["point"], float), axis=1)))]
         normal = solid["normals"][int(support["facet"])] if "facet" in support else np.array([0.0, 0.0, 1.0])
@@ -834,9 +834,7 @@ def beam_stiffness(E, nu, r, L):
 
 def interface_contact(mesh, by_index, bonded, skip=None, tol=1e-6):
     """Frictionless contact as a zero-thickness interface on a conforming mesh (mesh.mesh_conforming: a shared surface is
-    meshed once, every body keeps its own copy of its nodes), the interface element of ATENA with K_tt = 0, f_t = 0, c = 0
-    (user, 18 Nov 2026: "use the interface of the element, that they use the conforming mesh of the modules and it runs
-    faster, as the nodes are already in contact, and you can simulate a frictionless contact with it").
+    meshed once, every body keeps its own copy of its nodes), the interface element of ATENA with K_tt = 0, f_t = 0, c = 0.
 
     Every skin node P of body a that has a node Q of another body b at the same point (within ``tol`` of the size of the
     model), the two bodies not bonded, gives one row, node to node:

@@ -83,7 +83,7 @@ def _volume(X, faces) -> float:
 
 #: the extrusion h_t of a face whose outline is not convex as one prism per triangle of the face (a prism over a non-convex outline,
 #: extruded along x, is not z-monotone: the swept mesher refuses it). Off by default, so the cases of the DoE campaign stay as they ran;
-#: 12_MDO/scripts/mdo_fe_check.py turns it on (MDO_0, user, 27 Nov 2026).
+#: 12_MDO/scripts/mdo_fe_check.py turns it on (MDO_0).
 HT_CONVEX = False
 
 

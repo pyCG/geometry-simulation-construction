@@ -1,5 +1,4 @@
-"""The M7 module-quarter pair (secant matrix, consistent tangent) against the WB1.0 module tests (user, 29 Nov 2026: "after the run,
-compare it with the experimental results of the wb1.0 module, for secant and tangent m7"). Validation only: nothing is fitted to the
+"""The M7 module-quarter pair (secant matrix, consistent tangent) against the WB1.0 module tests. Validation only: nothing is fitted to the
 tests (no material constant, no tolerance, no step changed to approach them).
 
 References: fesolver.curves.references("wb10_module"): the experiments WB1, WB2, WB3 (FOLD-S-24) and, as context, ATENA and the earlier
@@ -21,8 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2] / "2_simulation" / "05_nonlinear_solver"   # the solver of stage 05 and its simulations/ (public repository, 29 Nov 2026)
 sys.path.insert(0, str(ROOT))
 RUNS = ["m7cmp_wb10q_secant", "m7cmp_wb10q_consistent"]
-# periodic unit quarter: conforming mesh, interface layer, bolts; the regularised pair (K_nn,min = 1e-3 K_nn on the open rows,
-# user, 29 Nov 2026: "you need to regularize, like in atena") and the secant run without it
+# periodic unit quarter: conforming mesh, interface layer, bolts; the regularised pair (K_nn,min = 1e-3 K_nn on the open rows) and the secant run without it
 RUNS_UNIT = ["m7cmp_wb10u_secant", "m7cmp_wb10u_secant_kmin", "m7cmp_wb10u_consistent_kmin"]
 W_AT = [1.0, 2.0, 4.0, 5.6, 8.0, 10.0, 12.0]
 

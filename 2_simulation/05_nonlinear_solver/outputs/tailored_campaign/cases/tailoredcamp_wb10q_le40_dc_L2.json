@@ -193,7 +193,7 @@
  "mesh_profile": "tailored",
  "preset": "wb10_module_quarter_tailored",
  "title": "WB1.0 \u00b7 module quarter, tailored Hex27 mesh",
- "note": "Tailored mesh campaign (29 Nov 2026): 2 Hex27 layer(s) through the thickness, rovings at their own heights (user: \"i want one element along the thickness\"), displacement control, tol 5 %.",
+ "note": "Tailored mesh campaign (29 Nov 2026): 2 Hex27 layer(s) through the thickness, rovings at their own heights, displacement control, tol 5 %.",
  "source": "as wb10_module_quarter; mesh: fesolver/tailored_mesh.py (28 Nov 2026)",
  "layers": 2
 }

@@ -1,10 +1,6 @@
 """The MDO's designs as full FE simulations of the single module, in rounds MDO_0, MDO_1, ... (the WB-Workflow's MDO tab: "simulate designs").
 
-User, 27 Nov 2026: "We could run all the simulations in FE for the single module, just to verify the relation between the M-K and the
-single module capacity ... Then we just simulate the pareto designs", "run it on Engaging", "extract all fields cracks, rovings, failures,
-everything, as it I was running them on the WB-Workflow", "Create a design tag for them in WB-workflow and group them for MDO_0, MDO_1,
-MDO_2", "use M7 Hex27", "run the m7 30mm hex27", and "You should use the WB-workflow app for that, not the tokens" -> this module behind
-the MDO tab's dialog (wbpipe/app.py /mdo_batch/*), the CLI in 12_MDO/scripts/mdo_fe_check.py.
+This module is behind the MDO tab's dialog (wbpipe/app.py /mdo_batch/*), the CLI in 12_MDO/scripts/mdo_fe_check.py.
 
 A round: a source of designs (a surrogate run of 12_MDO/scripts/mdo_surrogate.py, or the genetic algorithm's passing designs within a share
 of the best GWP) -> one case per buildable design: the module E with the MDO's reinforcement as it is built (the common extra layers k of the
@@ -34,8 +30,8 @@ from .paths import MDO, MODELING, PHD, PROD, PROD_REL, RUNS
 from .timing import hms
 
 OUT = MDO / "output" / "MDO_FE"
-ELEMENT = dict(mesher="swept27", element="HEX27", layers=2)   # as WB1.0_module_Hex27_M7_fast (user: "use M7 Hex27")
-MESH = 30.0                                                   # [mm] (user: "run the m7 30mm hex27")
+ELEMENT = dict(mesher="swept27", element="HEX27", layers=2)   # as WB1.0_module_Hex27_M7_fast
+MESH = 30.0                                                   # [mm]
 BAND_MIN = 1.0                                                # [mm] fesolver.nlrun.laws_of: sliver cells (band ~0 at the h_t prisms) get the M7 law of 1 mm
 MESH_TOL = 0.02                                               # [mm] fesolver.run.mesh_tol: overlaps up to 0.2 mm pass (h_t prisms touch the module to ~0.16 mm)
 BO, GA = "Bayesian optimisation (GP)", "MDO optimiser on M-k"

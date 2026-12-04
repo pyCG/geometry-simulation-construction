@@ -1,4 +1,4 @@
-"""The compiled parts of the nonlinear coupon runs (user, 9 Nov 2026: "improve the performance of the cem2 and m7, like you did with the MDO").
+"""The compiled parts of the nonlinear coupon runs.
 
 The profile of a bending coupon put 90 % of the time in the point laws, called on 160 elements at a time: the 50-step bisection of the
 crack strain of Cementitious2 (1.6 million calls of the Hordijk law in 6 mm of deflection) and the three-operand einsums of both laws.
@@ -131,8 +131,7 @@ def m7_core(eps, eps0, sN0, sL0, sM0, eNp0, eNn0, sV0, zeta0, k1, c17, ratio, ft
             sv += s * W[p]; bulk += ENd[p] * W[p]
             # the change of the plane stress: ENd dN where it stays elastic (s is sNe = s_old + ENd dN), so the volumetric change has no
             # difference of two nearly equal stresses: with zeta large, bulk ~ 1e-16 EN0 and (sv - s0v) / bulk was rounding noise / ~0
-            # (the CPU and the GPU gave different noise). The same number in exact arithmetic (user, 23 Nov 2026: "the GPU should be good
-            # for results also, fix it")
+            # (the CPU and the GPU gave different noise). The same number in exact arithmetic
             ds = ENd[p] * dN[p] if s == sNe[p] else s - s_old
             dsv += ds * W[p]
         sv /= 3.0; bulk /= 3.0; dsv /= 3.0; sV[i] = sv

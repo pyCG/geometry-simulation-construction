@@ -48,7 +48,7 @@ HINGE = "hinged plate: $u_n$ pushes only, turns and slides"     # a support line
 
 def support_type(kind: str, dirs: list[str]) -> str:
     """The held displacements in LaTeX ($...$, typeset on the page): u_z = 0, u_x = u_y = u_z = 0, u_n = 0."""
-    d = sorted(set(dirs), key="xyzn".index)                         # only the held displacements (user: no type words)
+    d = sorted(set(dirs), key="xyzn".index)                         # only the held displacements
     return "$" + " = ".join(f"u_{k}" for k in d) + " = 0$"
 
 

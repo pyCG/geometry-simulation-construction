@@ -68,7 +68,7 @@ def detailing(i, h, phi, s):
 
 
 def design(i, sls=False):
-    """The RC slab of least kg CO2-eq whose M_R of the M-k reaches its own m_Ed (user, 2026-11-06), the detailing rules met; with sls also w <= L/250.
+    """The RC slab of least kg CO2-eq whose M_R of the M-k reaches its own m_Ed, the detailing rules met; with sls also w <= L/250.
     The candidates go in order of kg CO2-eq; an estimate with the mean strengths skips those far below m_Ed before the M-k runs.
     Returns (h, phi, s, number of slabs checked with the M-k)."""
     import slab_lca

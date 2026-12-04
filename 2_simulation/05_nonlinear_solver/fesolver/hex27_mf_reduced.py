@@ -1,7 +1,6 @@
 """The matrix-free Hex27 operator (fesolver/hex27_mf.py) on the reduced system of a real case: the supports, ties, symmetry planes and
 the other rows of the null-space constraint u = T q + g of fesolver/run.py, so that the WB1.0 module quarter and the 2 x 2 assembly
-quarter on the tailored mesh can be solved without storing their stiffness (user, 28 Nov 2026: "We can run on the GPU, the single
-and 2x2 modules of WB1.0 with 40mm mesh"). A new path beside hex27_mf; nothing of the solver calls it (the benchmark
+quarter on the tailored mesh can be solved without storing their stiffness. A new path beside hex27_mf; nothing of the solver calls it (the benchmark
 outputs/gpu_mf/bench_mf_wb10.py does).
 
 The operator applied is

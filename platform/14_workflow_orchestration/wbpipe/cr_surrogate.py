@@ -1,18 +1,16 @@
 """Surrogate of the module response up to first cracking: the F-w curve stops at F_cr, because the module fails there.
 
-User, 23 Nov 2026: "the curve should stop at Fcr, after that the module fails, cut all curves. in the analysis and retrain the gp".
 The rupture-based surrogate (wbpipe.fw_surrogate: k, F_cr, F_ru, F_end and the shape past the rupture) stays as it is; this module
 reads the same FE files (runs/surrogate/fe_elastic/fw/) and keeps its own results in runs/surrogate/fe_elastic/cracking/.
 
 1. Data (load). Every FE curve is cut at the first cracking. Up to there the model is linear. The self-weight offset of the line is
-   removed (user, 23 Nov 2026: "you can remove the selfweight"): the cut curve is F = k w from the origin to the cracking point
+   removed: the cut curve is F = k w from the origin to the cracking point
    (w_cr, F_cr) with w_cr = F_cr / k. F_cr is the FE value, so the stresses of the self-weight still count in when the concrete
    cracks. A design whose self-weight alone reaches f_t / E has no F_cr and is left out.
 
 2. Surrogate (fit). One GP per output on log scale: log k and log w_cr (GP_OUTPUTS), with w_cr = F_cr / k from the data. F_cr = k w_cr
    follows from them; on the log scale log F_cr = log k + log w_cr, with the mean mu_k + mu_w and, the two GPs being independent, the
-   variance s_k^2 + s_w^2. The GP on w_cr fits better than a GP on F_cr (tuning_study, chosen on cross-validation and validation;
-   user, 23 Nov 2026: "can the model be tuned to fit the Fcr and wcr better?"). The settings of each GP are chosen
+   variance s_k^2 + s_w^2. The GP on w_cr fits better than a GP on F_cr (tuning_study, chosen on cross-validation and validation). The settings of each GP are chosen
    on the validation set among four: Matern nu 3/2 or 5/2, the noise fitted or fixed to the FE scatter measured on the noise runs
    (the same design on three meshes). The test set gives the reported error once.
 
@@ -389,7 +387,7 @@ def learning_curve(sizes=SIZES, repeats: int = 5, seed: int = 11, out: Path = CR
 
 
 # --------------------------------------------------------------------------------------------------------- tuning study
-#: the variants of the F_cr GP tried in tuning_study (user, 23 Nov 2026: "can the model be tuned to fit the Fcr and wcr better?")
+#: the variants of the F_cr GP tried in tuning_study
 VARIANTS = {
     "baseline": dict(step=False, trend=False, target="F_cr", log_inputs=False),
     "h_t on/off input": dict(step=True, trend=False, target="F_cr", log_inputs=False),

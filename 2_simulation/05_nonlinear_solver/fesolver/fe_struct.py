@@ -1,5 +1,4 @@
-"""The compiled structural level of the nonlinear runs (user, 13 Nov 2026: "Optimize the fe_solver, so that we can calculate it
-faster, as we did with Cem2 and M7").
+"""The compiled structural level of the nonlinear runs.
 
 fe_kernels.py compiled the point laws, which were 90 % of a coupon. On a module or an assembly the laws are 10 % and the structural
 matrix is the rest: per iteration of the unit of five modules (12 288 TET10, 18 592 roving pieces, 63 554 retained dofs) 2.0 s in
@@ -213,7 +212,7 @@ class Structure:
         Dpat = self._Dpat
         self._build_P()
         if REORDER and first.kind == "cholmod":
-            # The order again, on the pattern that is factorised (user, 18 Nov 2026: "optimize for M1"). METIS above saw Kr of the
+            # The order again, on the pattern that is factorised. METIS above saw Kr of the
             # elastic state, where the members at zero (the contact rows that start with a gap, the springs that are open) are
             # not there, so it ignored the couplings they make once closed; every later matrix has them in its pattern. Ordered
             # on that pattern, the factor of the WB1.0 quarter (131 211 dofs, 17 459 contact rows) has 84 million entries, not

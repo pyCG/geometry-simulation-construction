@@ -1,4 +1,4 @@
-"""slab_compare - the comparison of two or more runs of the runs list (user, 2026-11-15): tick the runs on the page, the figures are built.
+"""slab_compare - the comparison of two or more runs of the runs list: tick the runs on the page, the figures are built.
 
     summary(rid)     one run in its own process with its inputs (SLAB_FLOOR) and its archive (SLAB_FAMILY): every admissible design, the Pareto front
                      in embodied carbon and design resistance at mid-span, per front design carbon, cost, mass, utilisation, load capacity and the design resistance
@@ -101,13 +101,13 @@ def _summarise(family, out):
             return float("nan")
 
     def m_mid(r):
-        """The design resistance M_Rd of the module at mid-span [kNm/m], which decides the failure (user, 2026-11-16)."""
+        """The design resistance M_Rd of the module at mid-span [kNm/m], which decides the failure."""
         try:
             return _m_mid(modules(r), L)
         except (KeyError, ValueError, StopIteration):
             return float("nan")
 
-    # the front: least carbon against most resistance at mid-span (user, 2026-11-16: from the moment at mid-span, not the deflection or q_Rd)
+    # the front: least carbon against most resistance at mid-span (from the moment at mid-span, not the deflection or q_Rd)
     Q = [m_mid(r) for r, _ in rows]
     ok = [j for j, v in enumerate(Q) if math.isfinite(v)]
     F = np.array([[rows[j][0]["gwp"], -Q[j]] for j in ok]) if ok else np.zeros((0, 2))
@@ -129,9 +129,9 @@ def _summarise(family, out):
     os.replace(out + ".tmp", out)
 
 
-VERSION = 6                                                # 2: every admissible design carries its load capacity q_Rd (user, 2026-11-15)
-                                                           # 3: the front is least carbon against most q_Rd, not against w_qp (user, 2026-11-16)
-                                                           # 4: ... against most M_Rd at mid-span, the cloud carries it as 5th column (user, 2026-11-16)
+VERSION = 6                                                # 2: every admissible design carries its load capacity q_Rd
+                                                           # 3: the front is least carbon against most q_Rd, not against w_qp
+                                                           # 4: ... against most M_Rd at mid-span, the cloud carries it as 5th column
                                                            # 5, 6: the front designs keep h_t, e_h of every module
 
 
@@ -201,7 +201,7 @@ PAIRS_VERSION = 3
 
 def pairs(rid):
     """[(T, U)] of a tailored run: every front design evaluated again twice with the model of today, tailored T and uniform U, on the same
-    modules (user, 2026-11-16). Both again, since the archive of a run starts as a copy of an older guided search, whose rows can come from an
+    modules. Both again, since the archive of a run starts as a copy of an older guided search, whose rows can come from an
     older model. Pairs of which one side does not carry the floor are dropped. Kept next to the archive as <family>_pairs_<mode>.json."""
     import slab_runs as runs
     summary(rid)
@@ -229,7 +229,7 @@ def pairs(rid):
 # One layout for both cases: the ticked runs become series (tailored / uniform when they cover several floors, else one series per run),
 # and positions along x (the floor size, else the run). Every panel carries both axis labels; every figure comes with a note on how to read it.
 
-DEFAULT = [f"size_L{L}_{m}_guided" for L in range(3000, 6001, 500) for m in ("tailored", "uniform")]     # the default of the page (user, 2026-11-15)
+DEFAULT = [f"size_L{L}_{m}_guided" for L in range(3000, 6001, 500) for m in ("tailored", "uniform")]     # the default of the page
 PALETTE = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948")       # categorical, fixed order (dataviz reference)
 INK, INK2, GRID, AXIS, REF = "#1b1b1a", "#52514e", "#ebebe7", "#9a9a95", "#3d3d3a"
 SERIES_COLOURS = {"tailored": PALETTE[0], "uniform": PALETTE[1]}
@@ -256,7 +256,7 @@ def label(rid, run, s):
 
 
 def _png(fig):
-    """The figure as SVG, base64 (user, 2026-11-15: every plot vector, sharp when zoomed); the text as outlines, so it looks the same in
+    """The figure as SVG, base64 (every plot vector, sharp when zoomed); the text as outlines, so it looks the same in
     every browser without the fonts."""
     import matplotlib
     buf = io.BytesIO()
@@ -277,7 +277,7 @@ def _pct(a, b):
 
 
 def _title(ax, head, finding=""):
-    """The panel title alone (user, 2026-11-15: no text in the plots but the titles); the finding stays an argument for the callers."""
+    """The panel title alone (no text in the plots but the titles); the finding stays an argument for the callers."""
     ax.set_title(head, loc="left", color=INK, fontsize=9.2)
 
 
@@ -356,7 +356,7 @@ class Layout:
             used.add(c)
             self.col[k] = c
         n = len(self.series) if self.grouped else 1
-        self.show_rc = True                                # the RC slab as reference; switched off on the page (user, 2026-11-16)
+        self.show_rc = True                                # the RC slab as reference; switched off on the page
         self.off = {k: ((j - (n - 1) / 2.0) * 0.16 if self.grouped else 0.0) for j, k in enumerate(self.series)}
 
     def cell(self, k, x):
@@ -406,7 +406,7 @@ def _nondominated(F):
 
 
 def fig_fronts(L):
-    """Per floor the design resistance M_Rd at mid-span, which decides the failure (user, 2026-11-16), against the embodied carbon of every
+    """Per floor the design resistance M_Rd at mid-span, which decides the failure, against the embodied carbon of every
     admissible design, resistance up, carbon across, all
     floors in one row: the front is the designs that no other design beats in both, more capacity and less carbon; the red line is the applied
     load q. The capacity axis is shared; each panel has its own carbon range, since the floors lie 10 kg apart and a shared range would flatten
@@ -434,7 +434,7 @@ def fig_fronts(L):
                     G += list(fr[:, 0])
                     Y += list(fr[:, 3])
                     least[k] = float(cl[:, 0].min())
-                    # no cloud of all designs (user, 2026-11-16): only what is compared, the front and its uniform twins
+                    # no cloud of all designs: only what is compared, the front and its uniform twins
                     ax.plot(fr[:, 0], fr[:, 3], color=L.col[k], lw=1.5, zorder=4, drawstyle="steps-post")
                     ax.plot(fr[:, 0], fr[:, 3], ls="none", marker="o", ms=3.0, mfc="white", mec=L.col[k], mew=1.0, zorder=5)
                 Q.append(s["m_ed_mid"])
@@ -471,7 +471,7 @@ def _q(d, k, Fl):
 
 
 def fig_six(L):
-    """Four quantities over the front of every series at every x, the RC slab as reference (load capacity and deflection taken out, user 2026-11-15)."""
+    """Four quantities over the front of every series at every x, the RC slab as reference (load capacity and deflection taken out)."""
     fig, axs = _fig((W, 6.6), 2, 2)
     fig.subplots_adjust(wspace=0.22, hspace=0.42, top=0.88)
     ks = L.series
@@ -542,13 +542,13 @@ def fig_six(L):
 
 
 def delta_ref(L):
-    """The reference series of the changes: tailored when it is ticked (user, 2026-11-16: uniform against tailored), else the first."""
+    """The reference series of the changes: tailored when it is ticked (uniform against tailored), else the first."""
     return next((k for k in L.series if k.split(",")[0] == "tailored"), L.series[0]) if L.grouped else "A"
 
 
 def fig_delta(L):
     """The change of embodied carbon, material cost and mass of every other series (or run) against the reference, Delta X = X / X_ref - 1,
-    all three of the least-carbon design of each run, the single design of the span figure (user, 2026-11-16)."""
+    all three of the least-carbon design of each run, the single design of the span figure."""
     ref = delta_ref(L)
     fig, axs = _fig((W, 3.6), 1, 3)
     fig.subplots_adjust(wspace=0.30, top=0.80, bottom=0.17)
@@ -793,7 +793,7 @@ def notes(L):
 
 def paired(ids, S):
     """A uniform run whose floor has a tailored run among the ticked ones is replaced by the uniform pairs of that tailored front: the same
-    modules, only the reinforcement changes (user, 2026-11-16). Its front keeps the order of the tailored front, so front[0] is the pair of the
+    modules, only the reinforcement changes. Its front keeps the order of the tailored front, so front[0] is the pair of the
     least-carbon tailored design; pair_T holds the tailored partners."""
     key = lambda s: (s["L_x"], s["L_y"], s["q"])  # noqa: E731
     tail = {key(s): r for r, s in zip(ids, S) if s["reinforcement"] == "tailored"}

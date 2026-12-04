@@ -1,7 +1,7 @@
 """Conforming mesh across the symmetric waterbomb assembly (10_JP_TailoredMesh, increment 3): every contact face of the assembly
 meshed node for node alike on both sides, by construction from the module maps.
 
-The case key ``joint`` chooses it (user, 29 Nov 2026: "implement it, i want conforming mesh all across the symmetric waterbomb");
+The case key ``joint`` chooses it;
 without the key, or with "interface" / "matched", every run is as before.
 
     "joint": "conforming"
@@ -34,9 +34,7 @@ and checks the match on every contact region (joint_matched.check_match).  The m
 joint, so the contact rows (joint_matched.contact_of: the augmented Lagrangian on the node pairs) and the 3-D interface element
 (interface3d.py) take it as they are.
 
-Hole mesh (case key "hole_mesh", user 29 Nov 2026: "the mesh does not look good because of this O ring, I dont think we need that"
-and "you can do an hexa dominated mesh and near the holes you can add triangles"; default "tri" since 29 Nov 2026: "remove the O ring,
-it is destroying the mesh"): "ogrid" (the old path, as above, behind the key) or "tri" (the default): the
+Hole mesh (case key "hole_mesh"; default "tri" since 29 Nov 2026): "ogrid" (the old path, as above, behind the key) or "tri" (the default): the
 module plan without the O-grid squares (and with the boundary of Omega' divided like its image, module_plan sym_boundary), then per
 bolt a cavity of that quad mesh around the axis, filled with one ring of quads from the hole to the washer circle and the wedges of
 a strip triangulation out to the cavity boundary (tri_patches, swept_mesh._tri_registered); the triangles are built once per bolt in
@@ -433,8 +431,7 @@ def module_plan(Q, inv, l_e, extra=(), squares=(), tol=1e-3, tips="wedge", max_r
 
 
 def module_plan_tri(Q, inv, l_e, extra=(), centres=(), h0=None, r0=0.0, grad=0.4, tol=1e-3, log=None, topo=None):
-    """The module plan N in isotropic, graded triangles (case key "plan_mesh": "tri", the default of TET10T; user, 29 Nov 2026: "the
-    parametrized mesh should look like similar the tetmesh from gmesh, it was well organized"). The same symmetry as module_plan:
+    """The module plan N in isotropic, graded triangles (case key "plan_mesh": "tri", the default of TET10T). The same symmetry as module_plan:
 
       lines     the plan lines of the quadrant (its lower and upper faces) and the floors of every web variant; inside Omega' the
                 lines and their images under rho, and the split line through the centre of rho
@@ -730,8 +727,7 @@ def _plan_quality(P, Q):
 
 
 def snap_involution(inv, tol, h):
-    """The plan map of a nearly flat assembly snapped to the exact involution (case key "conforming_tol" [mm], user 29 Nov 2026: "the
-    same for the hex, the nodes are not matching" on the WB2.0 unit, whose c = 80 mm lies 0.02 mm from c_flat, so every placement
+    """The plan map of a nearly flat assembly snapped to the exact involution (case key "conforming_tol" [mm] on the WB2.0 unit, whose c = 80 mm lies 0.02 mm from c_flat, so every placement
     turns the vertical by 0.006 deg and drops 0.02 mm): accepted when the drift of the columns over h (curved_drift), the drop t_z and
     the departure of L from a matrix of 0 and +-1 are all below tol; L is rounded, c kept, the centre c/2 (point reflection) or
     solved. The bodies keep their own placements, so the contact faces match node for node to within the drift and the drop."""
@@ -957,8 +953,7 @@ def _same_seg(s1, s2, tol=1e-6):
 
 def _plan_inputs_of_reference(ref, case, inp, mod, kind):
     """The module plan of a body set from the inputs of reference configurations (case key "conforming_plan", one case name or a
-    list: criterion E of iteration 2, user 29 Nov 2026: "the conforming mesh should be there, with and without assembly and bolts,
-    so we have equivalence"): the lines (the floors of every web variant) and the O-grid squares of all of them and of this
+    list: criterion E of iteration 2): the lines (the floors of every web variant) and the O-grid squares of all of them and of this
     configuration, without duplicates and in a canonical order, so every configuration that names the same references meshes the
     same module plan; the module, its parameters and the involution must be the same."""
     refs = [ref] if isinstance(ref, str) else list(ref)
@@ -1056,8 +1051,7 @@ def mesh_assembly_conforming(solids, l_e, case=None, mod=None, n_layers=1, plane
     ref = (case or {}).get("conforming_plan")
     if ref:
         inp = dict(inp, **_plan_inputs_of_reference(ref, case, inp, mod, kind))
-    # "hole_mesh": "tri" (default since 29 Nov 2026) or "ogrid" (old path) (user, 29 Nov 2026: "the mesh does not look good because of this O ring, I dont think we
-    # need that" and "you can do an hexa dominated mesh and near the holes you can add triangles"): with "tri" the module plan has no
+    # "hole_mesh": "tri" (default since 29 Nov 2026) or "ogrid" (old path): with "tri" the module plan has no
     # O-grid squares, and each bolt gets a triangle patch in a cavity of the plain quad mesh (tri_patches)
     hole_mesh = hole_mesh_of(case)
     plan_mesh = plan_mesh_of(case, want)
@@ -1167,7 +1161,7 @@ def mesh_assembly_conforming(solids, l_e, case=None, mod=None, n_layers=1, plane
 
 
 def _tet10_conforming(mesh, regions, col, log=print):
-    """The TET10 of the conforming Hex27 (user, 29 Nov 2026: "all meshs of the assemblies should be conforming"; the tailored TET):
+    """The TET10 of the conforming Hex27 (the tailored TET):
     the Hex20 part of every Hex27 cut into tetrahedra (swept_mesh.tet10_of) with the ids of the paired nodes made one in the diagonal
     rule, so both faces of a contact take the same diagonal; then the node pairs found again on the TRI6 faces (corners, edge mids
     and the mid nodes of the new diagonals), with positive weights on them (joint_matched.tri6_weights)."""
@@ -1211,10 +1205,8 @@ PLAN_GRAD = 0.4
 def hole_mesh_of(case):
     """The case key "hole_mesh": "graded" (default since 29 Nov 2026, second change of the day), "tri" or "ogrid" (old paths).
       graded  no ring at all: the cavity around the bolt in graded triangles from the hole circle out (plan_tri), the head and the
-              nut on the part of the faces inside the washer circle (nlrun.discrete_shanks clips them); user, 29 Nov 2026: "they still
-              have the O around" and, asked, "Keep hole, no ring"
-      tri     one ring of quads from the hole to the washer circle, the strip triangulation out to the cavity (zip_loops); user,
-              29 Nov 2026: "remove the O ring, it is destroying the mesh, it is not smooth, there are too many small elements"
+              nut on the part of the faces inside the washer circle (nlrun.discrete_shanks clips them)
+      tri     one ring of quads from the hole to the washer circle, the strip triangulation out to the cavity (zip_loops)
       ogrid   the O-grid block per bolt hole (before 29 Nov 2026)"""
     v = str((case or {}).get("hole_mesh", "graded"))
     if v not in HOLE_MESH:
@@ -1224,8 +1216,7 @@ def hole_mesh_of(case):
 
 def plan_mesh_of(case, element="HEX27"):
     """The case key "plan_mesh": "tri" (the module plan in isotropic graded triangles, module_plan_tri: every element a wedge, TET10
-    Gmsh-like) or "quad" (module_plan). Default "tri" for the tailored TET10 (TET10T), "quad" otherwise (user, 29 Nov 2026: "Make the
-    one Hex dominated and the other only tet" and "the parametrized mesh should look like similar the tetmesh from gmesh")."""
+    Gmsh-like) or "quad" (module_plan). Default "tri" for the tailored TET10 (TET10T), "quad" otherwise."""
     v = (case or {}).get("plan_mesh")
     if v is None:
         v = "tri" if str(element).upper() == "TET10" and (case or {}).get("mesh_profile") == "tailored" else "quad"
@@ -1387,8 +1378,7 @@ def _plate_column(solid, cs, u):
 
 
 def tri_patches(solids, inp, PF, QF, E, hole_size=None, log=None, given=None, mode="tri", l_e=None, grad=0.4):
-    """The triangle patch of every registered bolt (hole_mesh "tri", user 29 Nov 2026: "you can do an hexa dominated mesh and near
-    the holes you can add triangles"), built once per bolt so both plates carry it alike:
+    """The triangle patch of every registered bolt (hole_mesh "tri"), built once per bolt so both plates carry it alike:
       cavity    the quads of the module plan N in the first plate of the bolt (global frame) that come within R_cav of the axis on
                 the contact plane (cs; distances in the contact plane), R_cav = r_head + far + r: the washer circle, the in-plane offset
                 of the axis over the thicker plate (joint_matched.register_holes) and one hole radius; every removed quad lies in
@@ -1401,8 +1391,7 @@ def tri_patches(solids, inp, PF, QF, E, hole_size=None, log=None, given=None, mo
     ``given`` (X(p), the recorded topology of a base design: {bolt: dict(sel, loop, tris)} of mesh.conforming_topology["patches"]):
     the cavity quads, the boundary loop and the triangles (with their collapsed corners) of the base, checked (positive triangles that
     tile the cavity) instead of chosen again; swept_mesh.PlanChanged when they do not fit.
-    ``mode`` "graded" (hole_mesh "graded", the default since 29 Nov 2026: user "they still have the O around", asked: "Keep hole, no
-    ring"): no washer circle, the circle at the hole radius r, R_cav = r + far + max(r, 0.6 l_e), and the cavity between the circle
+    ``mode`` "graded" (hole_mesh "graded", the default since 29 Nov 2026): no washer circle, the circle at the hole radius r, R_cav = r + far + max(r, 0.6 l_e), and the cavity between the circle
     and the boundary in graded triangles (plan_tri.triangulate: the boundary edges and the circle chords fixed, h from the chord
     2 pi r / M at the hole growing by ``grad`` to l_e) with nodes inside (I, contact frame; vertical columns); with ``given`` the
     recorded triangles and their inner nodes moved to the mean of their neighbours (Jacobi, 60 rounds from the recorded places).

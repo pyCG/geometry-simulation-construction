@@ -95,7 +95,7 @@ def load_case(spec):
 
 
 # ─── the element of the mesh: TET10 (swept_mesh.SweptTetMesh, the default) or the swept Hex20 / Hex27 (swept_mesh.SweptMesh) ───
-# Since 27 Nov 2026 there is one mesher, the swept one (user: "Remove Gmsh, we will not use it"); the case's "element" picks the
+# Since 27 Nov 2026 there is one mesher, the swept one; the case's "element" picks the
 # element. The old "mesher" values stay readable: "gmsh" (the TET10 runs before 27 Nov 2026) is TET10 on the swept mesh, "swept"
 # without an element is Hex20, "swept27" is Hex27. Every element call of this module goes through these.
 
@@ -111,7 +111,7 @@ def case_element(case):
         raise ValueError(f"mesher {mesher!r}: one of {', '.join(MESHERS)}")
     el_ = case.get("element")
     if el_ is None and case.get("mesh_profile") == "tailored":
-        el_ = "HEX27"                                     # the tailored mesh (fesolver/tailored_mesh.py, user 28 Nov 2026: "I prefer the Hex27")
+        el_ = "HEX27"                                     # the tailored mesh (fesolver/tailored_mesh.py)
     if el_ is None:
         el_ = "HEX27" if mesher == "swept27" else "HEX20" if mesher == "swept" else "TET10"
     el_ = str(el_).upper()
@@ -123,7 +123,7 @@ def case_element(case):
 def mesh_case(case, solids, l_e, tick=None, counts=None):
     """The swept mesh of a case's solids with its element, layers, tips, sweep, webs and tolerance; Hex20/Hex27 with their rule.
     ``counts``: None (the mesher chooses the interval counts) or {module: recorded plan topology} given again (swept_mesh.
-    mesh_assembly_swept; the parametric mesh of param_mesh.py, user 28 Nov 2026: "do all points")."""
+    mesh_assembly_swept; the parametric mesh of param_mesh.py)."""
     from .swept_mesh import mesh_assembly_swept
     from .tailored_mesh import settings as mesh_settings
     el_ = case_element(case)
@@ -133,8 +133,7 @@ def mesh_case(case, solids, l_e, tick=None, counts=None):
         tick(f"meshing {len(solids)} bodies with the swept mesher, {el_}, l_e = {l_e:g} mm, {n_layers} layers"
              + (f"; {ms['note']}" if ms["note"] else ""))
     from .joint_matched import joint_of, mesh_assembly_matched
-    # the standard for assemblies (user, 29 Nov 2026: "the interface is node to node, and not node to surface. all meshs of the assemblies
-    # should be conforming, this is the standard now"): a case of more than one body (webs not counted) without its own "joint" is meshed
+    # the standard for assemblies: a case of more than one body (webs not counted) without its own "joint" is meshed
     # with the conforming joint when its element can carry it (Hex27, or TET10 cut from it); "joint": "interface" keeps the per-body
     # mesh with node-to-surface rows (the old path). The key is written into the case, so the run and its record say which it was.
     if case.get("joint") is None and len([s_ for s_ in solids if s_.get("type") != "W"]) > 1 and el_ in ("HEX27", "TET10"):
@@ -143,21 +142,20 @@ def mesh_case(case, solids, l_e, tick=None, counts=None):
             tick("an assembly: the conforming joint (the standard since 29 Nov 2026; \"joint\": \"interface\" for the per-body mesh)")
     elif case.get("joint") is None and len([s_ for s_ in solids if s_.get("type") != "W"]) > 1 and tick:
         tick(f"an assembly on {el_}: NOT conforming (the conforming joint needs Hex27 or TET10), every body meshed on its own with node-to-surface rows")
-    # "joint": "matched" (fesolver/joint_matched.py, user 28 Nov 2026: "create and develop a new mesh that suits the waterbomb module"):
+    # "joint": "matched" (fesolver/joint_matched.py):
     # the contact facets of the bodies meshed node for node alike; without the key the mesh of before
     mesher_ = mesh_assembly_matched if joint_of(case) == "matched" else mesh_assembly_swept
-    if joint_of(case) == "conforming":                    # one module plan placed into every body (fesolver/conforming_mesh.py, user 29 Nov
-        from .conforming_mesh import mesh_assembly_conforming   # 2026: "i want conforming mesh all across the symmetric waterbomb")
+    if joint_of(case) == "conforming":                    # one module plan placed into every body (fesolver/conforming_mesh.py)
+        from .conforming_mesh import mesh_assembly_conforming
         mesher_ = lambda *a, **k: mesh_assembly_conforming(*a, case=case, log=tick, **k)   # noqa: E731
-    if case.get("hole_mesh") in ("tri", "graded") and joint_of(case) != "conforming":   # hole_mesh "tri" (user, 29 Nov 2026: "you can
-        raise ValueError("hole_mesh 'tri' is built on the conforming joint: set \"joint\": \"conforming\"")   # do an hexa dominated mesh")
+    if case.get("hole_mesh") in ("tri", "graded") and joint_of(case) != "conforming":   # hole_mesh "tri": a hex-dominated mesh
+        raise ValueError("hole_mesh 'tri' is built on the conforming joint: set \"joint\": \"conforming\"")
     if counts is not None and joint_of(case) == "matched":  # "conforming": the recorded module plan and bodies (conforming_topology)
         raise ValueError("mesh_case: recorded interval counts are not supported with \"joint\": \"matched\"")
-    band = int(case.get("mid_band", 0) or 0)              # the mid-span band (user, 29 Nov 2026: "symmetric and a bit more structured in
-    if band and mesher_ is not mesh_assembly_swept:       # the middle"; swept_mesh._band_segments), the swept mesher of every body only
+    band = int(case.get("mid_band", 0) or 0)              # the mid-span band, symmetric and more structured in
+    if band and mesher_ is not mesh_assembly_swept:       # the middle (swept_mesh._band_segments), the swept mesher of every body only
         raise ValueError("mid_band: only with the swept mesher of every body on its own (no \"joint\": \"matched\"/\"conforming\")")
-    # the triangle plan (plan_mesh "tri", default of the tailored TET10; user, 29 Nov 2026: "the parametrized mesh should look like similar
-    # the tetmesh from gmesh"): the conforming joint builds it into its module plan; bodies meshed on their own get their own plan here
+    # the triangle plan (plan_mesh "tri", default of the tailored TET10): the conforming joint builds it into its module plan; bodies meshed on their own get their own plan here
     from .conforming_mesh import body_plan_tri, plan_mesh_of
     plan_tri_pre = None
     if plan_mesh_of(case, el_) == "tri" and joint_of(case) != "conforming":

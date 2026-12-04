@@ -1,7 +1,5 @@
 """The algorithmic (consistent) tangent of the microplane M7 point update by forward-mode automatic differentiation.
 
-(user, 29 Nov 2026: "why do we use secant and not consistent tangent?", "focus on the M7, we will not do Cem2 now")
-
 What is differentiated.  The point update of :func:`microplane.response_m7` is a function sigma(eps; h_n) of the total strain eps at
 the end of the step, with the history h_n committed at the start of the step (eps0, the plane stresses sN, sL, sM, the extreme normal
 strains, the volumetric stress sV and zeta), the crack band h and the constants. The solver evaluates it implicitly: every iteration

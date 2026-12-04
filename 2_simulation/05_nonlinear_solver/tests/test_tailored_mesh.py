@@ -48,16 +48,15 @@ def test_tailored_mesh_quality(name):
     q = quality(np.asarray(m.nodes), np.asarray(m.hexes))
     assert m.element == "HEX27" and m.profile["l_e"] == pytest.approx(25.4)
     assert q["refused"] == 0 and q["sj_min"] > 0.4 and np.all(q["per_element"] >= 0.3)
-    # the element layers do not follow the textile layers (user, 29 Nov 2026: "the number of element across-thickness need to stay
-    # independend of the number of reinforcement layers"; "i want one element along the thickness"): one Hex27 layer for WB1.0
+    # the element layers do not follow the textile layers: one Hex27 layer for WB1.0
     # (two textile layers) and WB2.0 (one)
     s = settings(c, float(c["mesh_size"]))
     assert s["planes"] == () and m.n_layers == 1
 
 
 def test_layers_given_through_the_thickness():
-    """Several textile layers at given heights (user, 28 Nov 2026: "define more than one layer along the thickness"): the element
-    layers stay the case's (user, 29 Nov 2026: "independend of the number of reinforcement layers"); with the option
+    """Several textile layers at given heights: the element
+    layers stay the case's; with the option
     "textile_planes" a node plane at every height, the heights winning over the material's n_layers."""
     c = dict(_case("wb20_module"), mesh_profile="tailored")
     c["parameters"] = dict(c["parameters"], layers=[4.0, 9.0, 12.0])
@@ -68,8 +67,7 @@ def test_layers_given_through_the_thickness():
 
 
 def test_mid_band_square_to_mid_span():
-    """The mid-span band (user, 29 Nov 2026: "the tailored mesh should be symmetric and a bit more structured in the middle",
-    answered "square to mid-span" and "band of l_e rows"): with "mid_band": 1, the web tied and the load lines as bands, a row line
+    """The mid-span band, square to mid-span: with "mid_band": 1, the web tied and the load lines as bands, a row line
     at y = l_e crosses the module quarter, no element row thinner than 0.3 l_e touches the mid-span plane y = 0, and every element
     edge that leaves y = 0 into the band is vertical except within l_e of a crease foot (the trapezoid beside the crease); without the key the mesh is unchanged."""
     c = _case("wb10_module_quarter_tailored")

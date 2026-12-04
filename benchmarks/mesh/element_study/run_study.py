@@ -1,7 +1,4 @@
-"""Element, mesh, solver and run-time study of the WB1.0 module quarter on the M1 CPU (user, 27 Nov 2026: "You need to check the 4
-elements that we have TET10, Hex20W, Hex20R, Hex27, you need to do convergence tests, error tests, skewness ... the same for the
-solver, analyse them"; "mesh convergence, solver analysis, runtime analysis, identification of zero-energy models, convergence,
-everything that a fe software requires at industrial level"; "Use the Cem2 and M7").
+"""Element, mesh, solver and run-time study of the WB1.0 module quarter on the M1 CPU.
 
 One process runs every part one after the other, so the times are those of a run alone on this machine:
 

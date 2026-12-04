@@ -1,4 +1,4 @@
-"""The sharp triangle tips of the swept Hex20 mesh as wedges (swept_mesh TIPS, user 22 Nov 2026: "wedge at the 19.4 deg tip").
+"""The sharp triangle tips of the swept Hex20 mesh as wedges (swept_mesh TIPS).
 
 The WB1.0 module with its web: the flank triangle has a 19.4 deg tip at the fold-line junction and one at the module corner.
 tips "split" (the default) cuts the triangle into three quads, one keeps the tip angle; tips "wedge" collapses the tip and

@@ -1,4 +1,4 @@
-"""The design-sensitivity layer (fesolver/sensitivity.py, param_rovings.py, param_run.py; user, 29 Nov 2026: "use it") on a small
+"""The design-sensitivity layer (fesolver/sensitivity.py, param_rovings.py, param_run.py) on a small
 Hex27 block: a cantilever whose length and depth follow the parameter p through a curved map X(p) (so that X(p0 + d) is not
 X0 + d dX/dp), clamped at x = 0, the tip face pushed down by w, under its self-weight.
 

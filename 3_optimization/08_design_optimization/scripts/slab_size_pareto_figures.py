@@ -1,4 +1,4 @@
-"""slab_size_pareto_figures - the figures of notebooks/slab_size_pareto.ipynb, each readable on its own (user, 2026-11-15: a senior report,
+"""slab_size_pareto_figures - the figures of notebooks/slab_size_pareto.ipynb, each readable on its own (a senior report,
 everything understandable from the graphs). Every title states what the panel shows, every number is read from the results of slab_size_pareto.
 
     concept(res, path)   what is compared: the floor, the module section, the modules along the span and M_Ed against M_Rd
@@ -272,7 +272,7 @@ def _nondominated(pts):
 
 def fronts(res, path=None):
     """Per floor the Pareto front of the tailored designs and the front of the same designs with one reinforcement in every module, all
-    floors in one row on shared axes (user, 2026-11-15): embodied carbon against the deflection over L_y/250, over the admissible designs."""
+    floors in one row on shared axes: embodied carbon against the deflection over L_y/250, over the admissible designs."""
     import matplotlib.pyplot as plt
     ink = _style()
     Ls = sorted(res)

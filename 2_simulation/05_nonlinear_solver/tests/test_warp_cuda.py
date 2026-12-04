@@ -6,7 +6,7 @@ stiffness of the planes has decayed: fz = 1 / (1 + (40 zeta0)^2 + (40 zeta0)^4) 
 dz = |dV - (sv - s0v) / max(bulk, 1e-30)| divides a difference of two equal sums, rounding noise, by that vanishing stiffness. Warp
 compiles CUDA with --fmad=true (fused multiply-add, hard-coded in Warp 1.19), so sv carries other rounding than in Numba and the noise
 differs by orders of magnitude. Not an indexing bug. The Numba value at those points is noise as well; making the increment
-well-conditioned is a change of the law (all M7 results), left to the user. FE_KERNELS=warp with FE_WARP_DEVICE=cuda stays off.
+well-conditioned is a change of the law (all M7 results), left open. FE_KERNELS=warp with FE_WARP_DEVICE=cuda stays off.
 
 The test pins this: on the points with fz above 1e-8 every output agrees to 1e-9 of its scale; every disagreeing point lies where fz is
 below that."""

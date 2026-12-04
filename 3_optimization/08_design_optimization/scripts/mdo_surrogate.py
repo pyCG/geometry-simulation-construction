@@ -1,11 +1,6 @@
 """The MDO of the waterbomb slab (12_MDO) in the workflow, one objective: minimise GWP, the capacity m_Ed <= M_R <= 1.05 m_Ed a constraint.
 Its own optimiser run on the M-k tool against constrained Bayesian optimisation with Gaussian processes.
 
-User, 24 Nov 2026: "We can try a single objective, we minimize CO2, cost is a consequence of the minimized CO2 and the load capacity is a
-constraint that needs to be in a range 1x 1,05 MEd", "then we can use the gaussian process", "we have an MEd from the MDO given the size of
-the slab, from the static system this is the MEd. And then you can bring the layers and the whole idea from the MDO with he and so on to the
-workflow".
-
 The problem is that of 12_MDO, unchanged (slab_capacity, slab_pareto): a one-way floor L_x x L_y on two walls with the imposed load q,
     m_Ed = 1.5 q L_y^2 / 8 [kNm/m] (the own weight is on the side of the capacity: M_R holds it)
 the design vector x of slab_capacity.SEARCH_VARIABLES on integer steps (L_z, h, e_h, e_x, n_x, n_y, n_E, A_f, s_W; the fold angle and a, b
@@ -28,8 +23,7 @@ so that it carries m_Ed, giving M_R [kNm/m], GWP [kg CO2-eq/m^2], cost [EUR/m^2]
 
     python scripts/mdo_surrogate.py           (from 08_design_optimization, the 12_MDO of the thesis)
 
-Moved from 14_Production/wbpipe/mdo_slab.py on 27 Nov 2026 (user: "Merge all notebooks that have to do with the surrogate of the mdo and
-mdo. bring them together in 12"); the code is unchanged apart from its paths, the results and the pool were moved with it.
+Moved from 14_Production/wbpipe/mdo_slab.py on 27 Nov 2026; the code is unchanged apart from its paths, the results and the pool were moved with it.
 Notebook: notebooks/mdo_surrogate.ipynb (builder scripts/build_mdo_surrogate_notebook.py).
 """
 from __future__ import annotations
@@ -354,8 +348,7 @@ def ga_counts(seed: int = 1, pop: int = 150, generations: int = 120, recalculate
     """The genetic algorithm of ga_full replayed without M-k: the same seed and operators, every design that went through M-k read from
     runs.csv, the closed rules checked for the others. Counts per generation the designs proposed, the distinct new ones, those that break
     the closed rules, and the new M-k evaluations; checks that the M-k designs come in the stored order. Saved: OUT/ga_counts.json.
-    User, 27 Nov 2026: "the iterations and generations should be shown separately, i want to know how many different designs were
-    calculated and use"."""
+    """
     path = OUT / "ga_counts.json"
     if path.exists() and not recalculate:
         return json.loads(path.read_text())
@@ -421,7 +414,7 @@ def ga_counts(seed: int = 1, pop: int = 150, generations: int = 120, recalculate
 
 
 # --------------------------------------------------------------------------------------------------------- M_Rd computations per design
-# User, 27 Nov 2026: "I want it in terms of design, how many MRd were calculated in each one of them". One design (one M-k evaluation)
+# One design (one M-k evaluation)
 # computes the M-k curve, and so M_Rd, of a module cut several times: the two kinds of module (full, half) are tuned to their m_Ed over the
 # extra layers k and the grid s, then the common reinforcement is checked (slab_capacity.uniform_modules / tune_module). The calls of
 # Section.moment_curvature are counted here; they are not stored by the runs.
@@ -481,7 +474,6 @@ def mrd_counts(processes: int = 8, recalculate: bool = False) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------------------------------------- how many slabs pass
-# User, 27 Nov 2026: "And how many differnt slabs satisfy the conditions?"
 SLAB_KEYS = ("L_z", "h", "e_x", "n_x", "n_y", "A_f", "s_W", "n_E_eff", "s_eff")   # the slab as built: designs that differ only in the limits n_E,
                                                                                 # h_e and give the same reinforcement and GWP are the same slab
 

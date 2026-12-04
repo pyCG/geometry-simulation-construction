@@ -22,7 +22,7 @@
  },
  "title": "WB2.0 \u00b7 module, whole (M7, Hex27)",
  "note": "the quarter's symmetry check: both deck lines, the four band facets",
- "paper": "05_JP_Modeling (M7, Hex27, l_e 30; user 27 Nov 2026)",
+ "paper": "05_JP_Modeling (M7, Hex27, l_e 30)",
  "kind": "TMSE",
  "parameters": {
   "a": 120.0,

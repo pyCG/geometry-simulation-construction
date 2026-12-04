@@ -1,5 +1,4 @@
-"""Check of the contact of a finished nonlinear run: does any body enter another (user, 18 Nov 2026: "verify the contact, it
-is deeply penetrating ... you need to verify the deformation and the nodes").
+"""Check of the contact of a finished nonlinear run: does any body enter another.
 
 Two measures on the skin of the run (``<name>_nl_skin.npz``, ``<name>_nl_steps.npz``), at true scale (no deformation factor):
 

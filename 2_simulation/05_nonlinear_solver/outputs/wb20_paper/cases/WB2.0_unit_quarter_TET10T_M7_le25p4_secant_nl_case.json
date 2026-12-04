@@ -19,8 +19,8 @@
   "include": true
  },
  "title": "WB2.0 \u00b7 periodic unit (module E + 4 quarters), quarter (M7, tailored TET10)",
- "note": "bolted (beam bolts, 5 kN), frictionless interface; supports and load: see outputs/wb20_paper/make_cases.py | tailored TET10 (user, 29 Nov 2026: \"run the m7 WB2.0 module and pu with the parametrized tet\"): mesh_profile tailored, element TET10, l_e 25.4 = 2 x 12.7 (the roving spacing), one element layer, no mid-span band; the rest as WB2.0_unit_quarter_Hex27_M7_le30 | the secant matrix, written out (user, 29 Nov 2026: \"run with the secant\")",
- "paper": "05_JP_Modeling (M7, Hex27, l_e 30; user 27 Nov 2026)",
+ "note": "bolted (beam bolts, 5 kN), frictionless interface; supports and load: see outputs/wb20_paper/make_cases.py | tailored TET10: mesh_profile tailored, element TET10, l_e 25.4 = 2 x 12.7 (the roving spacing), one element layer, no mid-span band; the rest as WB2.0_unit_quarter_Hex27_M7_le30 | the secant matrix, written out",
+ "paper": "05_JP_Modeling (M7, Hex27, l_e 30)",
  "kind": "TMSEB",
  "parameters": {
   "a": 120.0,

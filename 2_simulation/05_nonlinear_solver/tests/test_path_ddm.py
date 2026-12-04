@@ -1,5 +1,4 @@
-"""Path DDM (fesolver/path_ddm.py) on a small M7 Hex27 bar against central differences of whole runs (user, 29 Nov 2026: "focus on
-the M7"): a bar 4 x 1 x 1 Hex27 (100 x 25 x 25 mm), clamped at x = 0 (x held, y/z held at one node), the end x = L pulled by w into
+"""Path DDM (fesolver/path_ddm.py) on a small M7 Hex27 bar against central differences of whole runs: a bar 4 x 1 x 1 Hex27 (100 x 25 x 25 mm), clamped at x = 0 (x held, y/z held at one node), the end x = L pulled by w into
 the softening branch, the bar's length and depth following p through a curved map X(p); the consistent tangent at a tight tolerance.
 dF/dp along the path equals the central differences of runs at p0 (1 +- d) to the FD truncation (d and d/2 agree)."""
 import numpy as np

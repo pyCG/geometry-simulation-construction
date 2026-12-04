@@ -164,8 +164,7 @@ def save_preset(name, values, folder=None):
     return path
 
 
-#: outer diameter of the large washer under the head and the nut, ISO 7093-1 [mm] (as fesolver.material.WASHER; user,
-#: 19 Nov 2026: "the head diameter as an input parameter ... consider the diameter of the M10 as 30 mm as default")
+#: outer diameter of the large washer under the head and the nut, ISO 7093-1 [mm] (as fesolver.material.WASHER)
 WASHER = {5.0: 15.0, 6.0: 18.0, 8.0: 24.0, 10.0: 30.0, 12.0: 37.0, 14.0: 44.0, 16.0: 50.0, 20.0: 60.0, 24.0: 72.0}
 
 
@@ -268,8 +267,7 @@ def _piece(wb, stage, kind):
 
 
 def violations(m, stage):
-    """Every constraint the module breaks, one line per point (user, 19 Nov 2026: "more like a list with the points that are not
-    valid"): the slit (one line per lambda off its edge), then for TMSEB every bolt that cannot be placed and every check of the
+    """Every constraint the module breaks, one line per point: the slit (one line per lambda off its edge), then for TMSEB every bolt that cannot be placed and every check of the
     others; on a copy of the module, so the cached one keeps its state."""
     import copy
     wb, out = copy.deepcopy(m["wb"]), []
@@ -398,7 +396,7 @@ def solve(body=None):
             kinds = [k for k in ("E", "V_l", "V_r", "H_l", "H_u", "Q_ll", "Q_lr", "Q_ul", "Q_ur")
                      if any(pl["type"] == k for pl in placed)]
             got, shown, msgs = pieces(m, stage, kinds)
-            see = 0.35 if p.get("rovings") and shown != "TM" else 1.0          # the rovings shown: the concrete translucent, so they can be seen (user, 19 Nov 2026)
+            see = 0.35 if p.get("rovings") and shown != "TM" else 1.0          # the rovings shown: the concrete translucent, so they can be seen
             for k in kinds:
                 X, _, tris, _ = got[k]
                 meshes.append(_mesh(k, X, tris, "#b9b4ab" if k == "E" else "#d8d4cc", opacity=see,
@@ -470,7 +468,7 @@ def solve(body=None):
         return dict(meshes=[], lines=[], points=[], box=None, design=_design(p, wb, stage, None, 0),
                     checks="not built: %s" % e, invalid=dict(stage=stage, items=violations(m, stage) or [str(e)]))
     bad = [re.sub(r", \w+ shown(:| anyway:)", ":", q) for q in msgs if " not valid, " in q or q.startswith("bolt constraint violated") or "openings left out" in q]
-    if bad:                                                   # a module that breaks a constraint is not shown (user, 19 Nov 2026): the view stays empty
+    if bad:                                                   # a module that breaks a constraint is not shown: the view stays empty
         items = violations(m, stage) or [q.split(": ", 1)[-1] for q in bad]
         return dict(meshes=[], lines=[], points=[], box=None, design=_design(p, wb, stage, None, 0),
                     checks="not valid:\n" + "\n".join(items), invalid=dict(stage=stage, items=items))
@@ -867,7 +865,7 @@ body { margin:0; font:12px/1.35 -apple-system, "Helvetica Neue", Arial, sans-ser
   border-left:4px solid #cc071e; border-radius:4px; font:12px Inter,system-ui,sans-serif; color:#8a0414; line-height:1.35; }
 #view canvas { display:block; width:100%; height:100%; }
 #views { position:absolute; top:8px; right:8px; display:flex; gap:4px; }
-#scopebar { position:absolute; top:8px; left:10px; z-index:6; display:flex; gap:4px; }        /* assembly | module, as the backward page (user, 19 Nov 2026) */
+#scopebar { position:absolute; top:8px; left:10px; z-index:6; display:flex; gap:4px; }        /* assembly | module, as the backward page */
 #scopebar button { font:600 12px Inter,system-ui,sans-serif; padding:3px 12px; border:1px solid #9fb3cc; background:#fff; color:#00549f; border-radius:4px; cursor:pointer; }
 #scopebar button.on { background:#00549f; color:#fff; border-color:#00549f; }
 .row:has(#scope) { display:none !important; }
@@ -931,7 +929,7 @@ let PRESETS = __PRESETS__;
 let doe = JSON.parse(JSON.stringify(WCSMO)), points = [], ipoint = -1, doeTimer = null, poll = null;
 const GROUPS = {module: "Module", assembly: "Assembly", bolts: "Bolts", mapping: "Mapping", reinforcement: "Reinforcement"};
 const CHECKS = [["flat_rule", "c by the flat rule"], ["mapping", "refold to γ'"], ["flat", "flat state"], ["centroids", "C, C', M"], ["rovings", "show the rovings (the concrete translucent)"], ["bolts", "bolts (assembly)"]];
-// every switch in its group (user, 19 Nov 2026: "separate what is module and what is mapping"): the module, the mapping between the flat and
+// every switch in its group: the module, the mapping between the flat and
 // the folded state (refold to γ', flat state, the centroids C, C', M), the reinforcement, the bolts; one heading, one window, per group
 const CHECK_GROUP = {flat_rule: "module", mapping: "mapping", flat: "mapping", centroids: "mapping", rovings: "reinforcement", bolts: "bolts"};
 let values = Object.assign({}, START), seq = 0, timer = null, fitted = false;

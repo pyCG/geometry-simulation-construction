@@ -51,8 +51,7 @@ existence (above), the mould on the cut module, the optional limits of the
 assembly finder on ``gamma``, ``a``, ``b`` and ``t_V`` (``Design.violations``),
 and the checks of the façade on the module built by the package:
 ``TMS.check_slit`` and ``facade_cut.bolt_check`` (the screw from node V).  The
-brackets and the bars are left out (user, 2026-10-28: "just let the module and
-the bolts").
+brackets and the bars are left out.
 Each count has one module, so the checks are exact per count; nothing is
 scored.  ``suggest_counts`` lists the admissible counts fewest pieces first,
 as ``assembly_finder.suggest_counts`` does.

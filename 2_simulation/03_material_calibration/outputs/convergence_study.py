@@ -1,4 +1,4 @@
-"""Mesh convergence of the calibration (user, 30 Oct 2026: "You can combine the calibration with a convergence test").
+"""Mesh convergence of the calibration.
 
 The bending coupon of each found material (M7 alone, Cementitious2 alone, the common set with both laws) on meshes of
 the element size L_E, the calibration's 30 mm among them, rupture off as in the calibration, both laws equivalent at
@@ -30,7 +30,7 @@ def geo(l_e):
 def tested():
     """The four materials of the mesh test of 30 Oct 2026, the grid's sets (f_t 3.50 and 3.60 MPa), whose runs are
     kept here: from 30 to 15 mm the forces changed by at most 4 per cent, so the 30 mm mesh is the default of every
-    calibration since (user, 1 Nov 2026: "let the converged mesh be the default") and the test is not repeated."""
+    calibration since and the test is not repeated."""
     q = dict(E=33500.0, f_c=89.5, equiv=True)
     return [dict(q, law="m7", set="own", f_t=3.5, G_F=0.9, E_r=119000.0, f_ru=1647.8),
             dict(q, law="m7", set="common", f_t=3.6, G_F=0.9, E_r=117000.0, f_ru=1627.2),

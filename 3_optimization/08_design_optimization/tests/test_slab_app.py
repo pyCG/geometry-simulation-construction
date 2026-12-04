@@ -91,7 +91,7 @@ def test_evaluate_tunes_the_spacing_per_module():
     n = int(q["n_y"])
     s_m = [float(v) for v in q["s_mods"].split(";")]
     assert len(s_m) == 2 * n + 1 and s_m == s_m[::-1] and all(sc.S_MIN <= v <= sc.S_MAX for v in s_m) and abs(s_m[n] - q["s_F"]) < 1e-9
-    assert q["s_W"] == sc.web_spacing(r) and q["s_E"] == q["s_F"]      # s_W searched; the extra layers on s_F (user, 2026-11-10)
+    assert q["s_W"] == sc.web_spacing(r) and q["s_E"] == q["s_F"]      # s_W searched; the extra layers on s_F
     secs, curves = _module_curves(q, sc, ss)                   # each module at its own mid-span cut, the tool with its own s_F
     M_m = [float(v) for v in q["M_mods"].split(";")]
     assert all(abs(c - mk["M_R"] / secs[0].width * 1e-3) < 0.01 for c, mk in zip(M_m, curves))

@@ -2,13 +2,11 @@
 F(eps) = A_c sigma_c(eps) + A_f sigma_r(eps), fitted by least squares to the smoothed mean of the
 tests LC3-2 to LC3-5 (reference_curves.json, the mean of the notebook).
 
-The concrete of the coupons is the LC3 of the tests (user, 26 Oct 2026): f_c = 89.5 MPa (50 x 100 mm cylinders)
-is kept; E, f_ct and the softening are fitted on the tension mean (user, 26 Oct 2026: "adjust the concrete
-parameters so it matches the experimental curve"), the prism values E = 33 500 MPa and f_ctm = 7.14 MPa being the
+The concrete of the coupons is the LC3 of the tests: f_c = 89.5 MPa (50 x 100 mm cylinders)
+is kept; E, f_ct and the softening are fitted on the tension mean, the prism values E = 33 500 MPa and f_ctm = 7.14 MPa being the
 start. The curve may not drop after the first crack: the Hordijk softening loses concrete stress at the rate
 6.957 f_ct / eps_w per unit strain at the crack, the rovings gain E_r A_f, so eps_w = r 6.957 f_ct A_c/(A_f E_r)
-with r >= 1. The rovings are those of the FLAT_MODULE_005 deck (user, 28 Oct 2026: "adjust the reinforcement data, so it
-matches the WCCM10"), CCReinforcement E_r = 123 880 MPa, f_ru = 1150 MPa, eps_uk 0.00928, with the law of the 3-D
+with r >= 1. The rovings are those of the FLAT_MODULE_005 deck, CCReinforcement E_r = 123 880 MPa, f_ru = 1150 MPa, eps_uk 0.00928, with the law of the 3-D
 model: sigma_r = E_r eps to f_ru, rupture at 1.01 f_ru/E_r (the deck's 0.009376), then 0.01 f_ru. The fit runs on
 the mean up to that rupture strain, beyond it the deck's rovings are broken. Cementitious2: E, f_ct and r (the
 softening strain scale eps_w = w_c / s, Hordijk over the mean crack spacing s of the tests) fitted. M7: the same E
@@ -37,8 +35,8 @@ OUT = HERE / "point_identification.json"
 REF = json.load(open(_paths.REFERENCE))                     # the tests' curves, laboratory data (WB_LAB_DATA)
 C, P = REF["coupon"], REF["identified"]
 A_c, A_f = C["b"] * C["h"], C["n_r"] * C["A_r"]
-LC3 = dict(E=33500.0, f_ct=7.14, f_c=89.5, f_c_prism=73.2, f_ck=85.1, nu=0.2)   # the coupons' concrete, measured (user, 26 Oct 2026)
-ROV = REF["atena_mat"]                                     # the rovings of the FLAT_MODULE_005 deck (user, 28 Oct 2026)
+LC3 = dict(E=33500.0, f_ct=7.14, f_c=89.5, f_c_prism=73.2, f_ck=85.1, nu=0.2)   # the coupons' concrete, measured
+ROV = REF["atena_mat"]                                     # the rovings of the FLAT_MODULE_005 deck
 E_R, F_RU = ROV["E_r"], ROV["f_ru"]
 EPS_U = 1.01 * F_RU / E_R                                  # rupture strain of the 3-D model's roving law (nonlinear.Reinforcement), the deck's 0.009376
 
@@ -190,7 +188,7 @@ def main(recalculate=False, E_r=None, f_ru=None, E_hold=None, out=OUT):
     res = dict(c2=c2, m7=m7p, lc3=LC3, eps_u=EPS_U, eps_u_tests=EPS_U_TESTS, eps_u_tests_mean=EPS_U_MEAN, eps_fit=EPS_U,
                curves=dict(eps=g.tolist(), F_mean=Fm.tolist(), F_mean_raw=Fraw.tolist(), F_c2=Fc2.tolist(), F_m7=Fm7.tolist()),
                note="LC3 concrete of the coupons, f_c 89.5 kept; E, f_ct and the softening fitted to the tension mean up to the rupture "
-                    "of the rovings with no drop after the crack; rovings of the FLAT_MODULE_005 deck (user, 28 Oct 2026), E_r 123 880, f_ru 1150, "
+                    "of the rovings with no drop after the crack; rovings of the FLAT_MODULE_005 deck, E_r 123 880, f_ru 1150, "
                     "rupture at 1.01 f_ru/E_r; point law F = A_c sigma_c(eps) + A_f sigma_r(eps), E and E_r common, "
                     "Cementitious2 G_f over the mean crack spacing s, M7 k1, c17, h0 with its compressive peak at f_c; the mean of LC3-2..5 "
                     "(preloads as strain shifts, raw below 1.5 permille, the notebook's smoothing beyond 2)")

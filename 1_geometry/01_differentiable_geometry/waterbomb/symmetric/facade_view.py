@@ -900,8 +900,7 @@ resize(); setAssembly(); draw(); requestAnimationFrame(() => { resize(); draw();
 def page(wb=None, values=None, live=False, key=None, title="WB 2.0 façade, horizontal assembly", fixing=False):
     """HTML page of the façade of cut modules (the design of wb, or built from
     the slider values): the modules and their screws, with the brackets and the
-    bars only when fixing is True (user, 2026-10-28: "just let the module and
-    the bolts")."""
+    bars only when fixing is True."""
     values = dict(start_values(), **(values or {}))
     wb = build(values, fixing=fixing) if wb is None else wb
     data = scene_data(wb, values["n_x"], values["n_y"], values, fixing=fixing)

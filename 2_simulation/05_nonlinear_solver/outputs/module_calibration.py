@@ -1,5 +1,4 @@
-"""Concrete and rovings calibrated on the FLAT_MODULE_005 module against ATENA's curve (the user's request of
-2026-10-26): the concrete to the linear part (the first three steps of 0.6 mm, up to the knee), the
+"""Concrete and rovings calibrated on the FLAT_MODULE_005 module against ATENA's curve: the concrete to the linear part (the first three steps of 0.6 mm, up to the knee), the
 rovings' E_r to the second branch (the slope from 2.3 to 9.4 mm, before ATENA's peak).
 
 Kept from measurements: E (identified on the tension mean), f_c 89.5 MPa (LC3 cylinders), G_F 0.164 N/mm
@@ -130,7 +129,7 @@ def _alternate(E, f_t, f_c, G_F, h, k1, c17, h0):
 
 
 def _predicted(c, E, f_t, f_c, G_F, h, n=14):
-    """A fit from the cached ones, the fast way (user, 2 Nov 2026: "why does it take so long to run?"): k1, c17, h0 by a local linear fit in the
+    """A fit from the cached ones, the fast way: k1, c17, h0 by a local linear fit in the
     logarithms over the n cached fits of the same concrete nearest in f_t, G_F and band, then Newton steps on the peaks and the energy, each
     point about 0.7 s against about 45 s of _alternate. It holds to the same TOL by valid(), None when it does not: _alternate then runs."""
     rows = []
@@ -171,8 +170,7 @@ def _predicted(c, E, f_t, f_c, G_F, h, n=14):
 
 def m7_band(E, f_t, f_c, G_F, h):
     """k1, c17, h0 of M7 such that the point AT THE BAND h (the crack band scaling on, as in the FE runs) has the
-    uniaxial peaks f_t and f_c and dissipates G_F (docs/material_equivalence.md, user 30 Oct 2026: "all material
-    parameters and caps should be identical or equivalent"); None when no start gives a fit that holds (G_F out of
+    uniaxial peaks f_t and f_c and dissipates G_F (docs/material_equivalence.md); None when no start gives a fit that holds (G_F out of
     reach of f_t at h). Each start alternates the fit of k1, c17 and the root of h0 (_alternate); the first fit that
     holds to TOL is kept."""
     key = "m7_%.1f_%.4f_%.2f_%.5f_h%.1f" % (E, f_t, f_c, G_F, h)
@@ -299,8 +297,7 @@ def knots(nodes, tets, element=None):
 
 def m7_field(E, f_t, f_c, G_F, bands, kn):
     """k1, c17, h0 for every element of band bands (arrays), interpolated linearly between the constants fitted at the
-    knots kn, so that every element peaks at f_c and f_t and dissipates G_F at its own band (user, 30 Oct 2026: "it
-    should peak at 89.5, you cant peak it above the concrete experiment"); None when a knot is out of reach."""
+    knots kn, so that every element peaks at f_c and f_t and dissipates G_F at its own band; None when a knot is out of reach."""
     q = [m7_band(E, f_t, f_c, G_F, h) for h in kn]
     if any(v is None for v in q):
         return None

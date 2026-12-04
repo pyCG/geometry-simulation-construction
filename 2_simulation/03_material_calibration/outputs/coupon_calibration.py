@@ -1,6 +1,4 @@
-"""A finished calibration of the app on the LC3 coupons, for the notebook cg_solver_fe (user, 2 Nov 2026: "redo the notebook clean it, and just the
-calibration", "just run the coupons dont run the modules", "add a table with the variables and its values from the calibration", "show me the html in
-the notebook with the mesh and boundary conditions"). Only the coupons run here.
+"""A finished calibration of the app on the LC3 coupons, for the notebook cg_solver_fe. Only the coupons run here.
 
 materials(job): the found sets of the job (calibration/WB2.0-LC3/job_calibration/<job>), MAT[law, "own" | "common"].
 run(job, recalculate=False): both coupons of the common sets on the formulations, the rupture on, the stress of the Gauss points kept for fesolver.coupon_html.
@@ -64,7 +62,7 @@ def path(mat, job=JOB, form="tet4", kind="bending"):
     return STUDY / ("%s_%s_ft%g_Gf%g_Er%.0f_fru%g%s.json" % (job, mat["law"], mat["f_t"], mat["G_F"], mat["E_r"], mat["f_ru"], tail))
 
 
-#: the element formulations of the coupons (user, 3 Nov 2026): the TET10 with its rules, the wedge of fesolver/shell.py with Simpson's rule of 3 to 9 points through the depth,
+#: the element formulations of the coupons: the TET10 with its rules, the wedge of fesolver/shell.py with Simpson's rule of 3 to 9 points through the depth,
 #: ATENA's own equal layers and the 18-node form without the thickness locking of the 12-node one
 FORMS = {"tet4": ("TET10, 4 points", "4", []), "tet14": ("TET10, 14 points", "14", []),
          "w12s3": ("wedge 12, 3 x 3 Simpson", "4", ["shell=3x3s"]), "w12s5": ("wedge 12, 3 x 5 Simpson", "4", ["shell=3x5s"]),

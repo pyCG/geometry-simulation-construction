@@ -1,8 +1,5 @@
 """The M-k section tool on every design of the linear DoE: the stiffness and the cracking load of the module as a beam.
 
-User, 24 Nov 2026: "can you run the linear doe in the M-K tool and add it to the bayesian optimnization and do the same benchmark as you
-did for the linear?" (this lifts, for this study, the rule of 19 Nov 2026 that the surrogates hold no M-k results).
-
 The M-k tool is fesolver.moment_curvature (Spartali 2024, Sec. 3.4): plane sections, N = 0, one equilibrium per curvature kappa. It runs
 on the cut of the module at mid-span (y_0 = 0.5 mm), the full module E alone, with the reinforcement of the design laid as 12_MDO lays it
 (slab_capacity: n_L full layers, n_E extra layers in the strip 2 e_x, A_f, s_W, s_F) and the thickenings the FE model holds (h_e_fe, h_t_fe).

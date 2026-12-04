@@ -93,7 +93,7 @@ HT_COLOUR = "#d2b48c"          # the concrete of h_t, as in the sections
 
 def _ht_mesh(m, h_t, gamma, b, l_z, h):
     """The extrusion h_t of facets II and V of one type of module along x, towards the centre of the module, as prisms on the triangles of their
-    upper faces (user, 2026-11-10). A face is the upper face of II or V when its normal, turned up, is that of II, (cos g, 0, sin g), or of V,
+    upper faces. A face is the upper face of II or V when its normal, turned up, is that of II, (cos g, 0, sin g), or of V,
     (cos g s, z/b, sin g s) with s = sqrt(b^2 - z^2)/b, up to the signs, points towards the centre in x (n_x x < 0, which leaves out VI, parallel
     to V in the opposite quarter but facing out), and is the top of its plate: a parallel face h n_z lower and none higher. None without h_t."""
     if h_t <= 0.0:
@@ -119,7 +119,7 @@ def _ht_faces_cached(pos, idx, gamma, b, l_z, h):
 
 def _ht_shift(S, m, h_t, gamma, b, l_z, h):
     """Rovings (segments (N, 2, 3) in the frame of the type of module m) that lie in a plate of facet II or V moved h_t / 2 along x towards the centre,
-    the middle of the thickened facet (user, 2026-11-10): both ends within the plate under one of its upper faces, inside the extent of that face."""
+    the middle of the thickened facet: both ends within the plate under one of its upper faces, inside the extent of that face."""
     if h_t <= 0.0 or not len(S):
         return S
     T, n, pick = _ht_faces_cached(m["pos"], m["idx"], gamma, b, l_z, h)
@@ -220,7 +220,7 @@ def _scene(key, s_mods, m_mods, n_mods=None, ht=(0.0, 0.0)):
 
 def module3d(body):
     """Tab 5: the module of cut k in 3D, the pieces of the assembly in the middle unit across the floor whose centre lies on that cut (the full module
-    at the middle of a unit, the two half modules on a unit boundary), with their rovings and the extrusion h_t (user, 2026-11-10)."""
+    at the middle of a unit, the two half modules on a unit boundary), with their rovings and the extrusion h_t."""
     import base64
     r = _row(body["i"])
     k = int(body.get("k", int(r.n_y)))
@@ -390,7 +390,7 @@ def _layer_lines(x, z, src, layer):
 
 
 def _ht_loops(sec):
-    """The concrete that h_t adds to the facets of the cut, as loops for the drawing; its own colour on the page (user, 2026-11-10)."""
+    """The concrete that h_t adds to the facets of the cut, as loops for the drawing; its own colour on the page."""
     ht = getattr(sec, "ht_shape", None)
     if ht is None or ht.is_empty:
         return []
@@ -855,7 +855,7 @@ def compare_runs(body):
     import threading
     import slab_compare
     ids = [str(r) for r in (body.get("ids") or [])]
-    rc = bool(body.get("rc", True))                           # the RC slab in the figures (user, 2026-11-16: it can be switched off)
+    rc = bool(body.get("rc", True))                           # the RC slab in the figures (it can be switched off)
     if len(ids) < 2:
         raise ValueError("tick two or more runs in the list")
     stamp = tuple(os.path.getmtime(runs.family(r)) if os.path.exists(runs.family(r)) else 0.0 for r in ids)
@@ -936,7 +936,7 @@ body{position:relative}.note{color:#444;font-size:11.5px}#sp_list tbody tr:hover
 .plots3{display:grid;grid-template-columns:1.2fr 1fr 1fr;min-height:0;gap:4px}.plots2{display:grid;grid-template-columns:1fr 1fr;min-height:0}.plots1{display:grid;grid-template-columns:1fr;min-height:0}
 
 /* ---- the look of cframe (the CSCP AppFrame, cframe/css.py): its colour tokens, Source Sans, the navy header
-   bar, the light-blue section band, grey rounded fields, hairline tables, the logo footer (user, 2026-11-15) ---- */
+   bar, the light-blue section band, grey rounded fields, hairline tables, the logo footer ---- */
 @font-face{font-family:"Source Sans";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:200 900;font-style:normal}
 :root{--cf-primary:#1a4a8a;--cf-primary-dark:#0d2d5e;--cf-secondary:#2d5986;--cf-tertiary:#3a7bbf;--cf-surface:#e8f0fb;--cf-text:#333;--cf-muted:#666;--cf-hover:#e9ecef;--cf-field:#f0f2f6;--cf-line:#e3e6eb}
 body,body *:not(code):not(.mjx):not(.katex):not(.katex *){font-family:"Source Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif!important}
@@ -1032,7 +1032,7 @@ function scene3(){const host=$("v_"+cur);if(!host)return;host.appendChild(el);ho
 // ---- tabs
 function show(k){cur=k;TABS.forEach(([t])=>$("t_"+t).classList.toggle("on",t===k));[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));scene3();paint();if(k==="cmp")cmp();if(k==="load")loadAct();if(k==="cuts")loadCuts();if(k==="rcmp"&&CMPS.length>1&&!CMPD)buildCmp()}
 function paint(){drawMods();if(cur==="load")paintAct();if(cur==="rc")paintRC();if(cur==="space"){space();listDesigns();paintWB()}if(cur==="cmp")paintCmp();if(cur==="cuts")paintCuts()}
-let RZ=0;const reflow=()=>{if(RZ)return;RZ=requestAnimationFrame(()=>{RZ=0;size3();paint()})};   // every box that holds a plot, not only the window (user, 2026-11-15)
+let RZ=0;const reflow=()=>{if(RZ)return;RZ=requestAnimationFrame(()=>{RZ=0;size3();paint()})};   // every box that holds a plot, not only the window
 const RO=new ResizeObserver(reflow);RO.observe(document.body);document.querySelectorAll(".w,.view,.tab,#runs").forEach(e=>RO.observe(e));
 // ---- dividers: the gaps between the windows of a tab and between its plots drag with the mouse, a double click gives back the first layout
 const splitGrid=g=>g&&g.classList&&(g.classList.contains("fill")||g.classList.contains("plots3")||g.classList.contains("plots2")||g.classList.contains("split")||g.id==="ru_body");
@@ -1328,7 +1328,7 @@ $("ru_fold").onclick=()=>fold(!$("runs").classList.contains("fold"));try{if(loca
 $("ru_grip").addEventListener("pointerdown",e=>{e.preventDefault();SPLIT={h:1,y:e.clientY,h0:$("ru_body").getBoundingClientRect().height};$("ru_grip").setPointerCapture(e.pointerId)});
 $("ru_grip").ondblclick=()=>{$("ru_body").style.height="";delete SPL.ru_h;saveSpl();size3();paint()};
 restoreSpl();
-// ---- zoom of every plot and section (user, 2026-11-10): wheel zooms at the cursor, drag pans a zoomed plot, double click gives back the whole plot.
+// ---- zoom of every plot and section: wheel zooms at the cursor, drag pans a zoomed plot, double click gives back the whole plot.
 // The canvas is scaled with CSS; every plot sizes itself from its rectangle on screen, so it is drawn again at the zoomed size: lines stay sharp,
 // the text keeps its size, and the clicks on a plot keep hitting what they show.
 const ZM=new Map();let ZR=0;

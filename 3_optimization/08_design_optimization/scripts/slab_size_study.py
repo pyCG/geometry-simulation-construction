@@ -1,6 +1,6 @@
 """slab_size_study - square floors of 3 x 3 to 6 x 6 m on steps of 0.5 m, each searched twice by the guided search (slab_guided), once with the
 tailored reinforcement, n_E,i and s_F,i per module along the moment diagram, and once with one reinforcement for every module of the assembly,
-against the RC slab of the same span designed to EN 1992-1-1 (user, 2026-11-13).
+against the RC slab of the same span designed to EN 1992-1-1.
 
 The uniform design of every floor is found by its own search, and the tailored optimum is also evaluated with the uniform reinforcement, so that
 the difference of the reinforcement alone is seen on one geometry.
@@ -27,7 +27,7 @@ import slab_inputs  # noqa: E402
 
 SIZES = tuple(3000 + 500 * k for k in range(7))
 MODES = ("tailored", "uniform")
-LIMITS = dict(lm_x=1200.0, lm_y=1200.0, lm_z=250.0)    # the largest module at stage TMSEB [mm] (user, 2026-11-13)
+LIMITS = dict(lm_x=1200.0, lm_y=1200.0, lm_z=250.0)    # the largest module at stage TMSEB [mm]
 OUT = os.path.join(HERE, "..", "output", "Slab_Comparison", "size_study_lm{lm_x:g}x{lm_y:g}x{lm_z:g}".format(**LIMITS))
 DOC = os.path.join(HERE, "..", "docs", "slab_comparison")
 

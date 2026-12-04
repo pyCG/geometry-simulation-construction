@@ -234,7 +234,7 @@ def _web_faces(solids, y_0, window, margin=0.0):
 
 
 def _centre_web_rovings(x_r, z_r, faces, t_x, h):
-    """The rovings of a web thickened by t_x along x lie in the middle of the thickened web (user, 2026-11-10): those within the plate h under an
+    """The rovings of a web thickened by t_x along x lie in the middle of the thickened web: those within the plate h under an
     upper face, away from its ends, move t_x / 2 along x towards the centre of their module."""
     x = np.asarray(x_r, float)
     z = np.asarray(z_r, float)
@@ -296,11 +296,10 @@ def folded(design, n_l=1, y_0=0.5, m=LC3, n_z=500, only=None, n_e=0, e_h=0.0, a_
     t_layer + gap from the full layer, the lowest positions first down to the cover above the underside, then above the full layer, so that
     they lie as low as they can (instead of the even pitch above). spread (with cover): all n_e + 1 layers of the flange on one even pitch
     from cover + t_layer/2 above the underside to cover_top + t_layer/2 below the top of h + e_h, the full layer moved to the slot nearest its
-    height (12_MDO strip_layers = spread; user, 27 Nov 2026: "the new reinforcements should cover the whole hight and be spaced there, along
-    the hight h + h_e").
+    height (12_MDO strip_layers = spread).
     t_ii thickens the inclined facets that run along y (facet II, the webs of the cut) on their upper face along their normal, which no
-    neighbouring module touches; since their normal has no y component the band in the cut is t_ii wide (slab_facets, user 2026-11-09).
-    t_x extrudes the same faces along x instead, towards the centre of their module, a band t_x wide horizontally (user 2026-11-10).
+    neighbouring module touches; since their normal has no y component the band in the cut is t_ii wide (slab_facets).
+    t_x extrudes the same faces along x instead, towards the centre of their module, a band t_x wide horizontally.
     """
     from shapely.geometry import LineString, box
     solids = solids_of(design, n_l) if solids is None else solids

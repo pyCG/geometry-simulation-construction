@@ -1,7 +1,4 @@
-"""Mesh convergence, run time and element quality of one case on the elements (user, 21 Nov 2026: "Add a mesh convergence
-and runtime analysis ... we should be able to visualize also the mesh quality, and which
-elements are with low quality. The quality should also compare the 3 meshs and their refinement level"; "Do this for the WB1.0 - Module
-only calculating, but it should be possible for all other geometries, assemblies and so on").
+"""Mesh convergence, run time and element quality of one case on the elements.
 
 A study is one case (any module, assembly or geometry the pre-processing defines) meshed with
 
@@ -16,8 +13,7 @@ For every element and size it keeps
     quality   the scaled Jacobian of every element (fesolver/mesh_quality.py): min, mean, the shares below 0.1 / 0.2 / 0.3, the
               histogram, and the view (skin faces coloured by their element, the edges of the elements below 0.5); cheap, every size;
     run       the full nonlinear run of the case, one after the other in its own process so that the times are those of a run alone:
-              through the recorder of the workflow (14_Production wbpipe.record_nl: fields, rovings, cracks, failure; user, 21 Nov 2026:
-              "in all runs, you need to save the cracks, the reinforcement, it is the full package"), into simulations/ like every run,
+              through the recorder of the workflow (14_Production wbpipe.record_nl: fields, rovings, cracks, failure), into simulations/ like every run,
               in the results group "mesh study · <title>" with the tests of the base case. Kept: unknowns, set-up time, the run time and
               the solver time (the run without the step hooks that write the fields and records), Newton iterations, time per
               iteration, the force at the first step and at w_imp/6 and w_imp/3 (in equilibrium), the largest force in equilibrium.
@@ -49,8 +45,8 @@ STUDIES = SIM / "mesh_studies"
 PROD = ROOT.parent / "14_Production"                  # the workflow: its recorder (wbpipe.record_nl) keeps rovings, cracks and interface
 ELEMENTS = {"TET10": "swept", "Hex20R": "swept", "Hex27": "swept27", "Hex20W": "swept", "Hex20W1": "swept"}    # one mesher since 27 Nov 2026
 #: the case keys of an element besides its mesher: Hex20W is Hex20R with the sharp triangle tips as wedges and the cut lines
-#: across the tips and the thin crease strips (swept_mesh TIPS, user 22 Nov 2026: "wedge at the 19.4 deg tip")
-#: Hex20W1 is Hex20W with ONE element through the thickness (user, 22 Nov 2026: "it would half the dof and calculate faster")
+#: across the tips and the thin crease strips (swept_mesh TIPS)
+#: Hex20W1 is Hex20W with ONE element through the thickness
 ELEMENT_KEYS = {"TET10": {"element": "TET10"}, "Hex20R": {"element": "HEX20"}, "Hex27": {"element": "HEX27", "n_gauss": 3},
                 "Hex20W": {"element": "HEX20", "tips": "wedge"}, "Hex20W1": {"element": "HEX20", "tips": "wedge", "layers": 1}}
 TITLES = {"TET10": "ten-node tetrahedra, the swept Hex20 columns cut into tetrahedra", "Hex20R": "twenty-node hexahedra, swept, 2x2x2 Gauss points",

@@ -1,8 +1,7 @@
 """Matched joint of a bolted waterbomb assembly (10_JP_TailoredMesh, increment 2): the contact facets of two modules meshed node
 for node alike, and their contact enforced without a fitted stiffness.
 
-The case key ``joint`` chooses it (user, 28 Nov 2026: "you dont need to do like atena, you need to create and develop a new mesh
-that suits the waterbomb module and the NVidia development"); without the key, or with "interface", every run is as before
+The case key ``joint`` chooses it; without the key, or with "interface", every run is as before
 (node-to-surface interface rows with K_nn = penalty E / h).
 
     "joint": "matched"
@@ -39,7 +38,7 @@ import math
 
 import numpy as np
 
-JOINTS = ("interface", "matched", "conforming")   # "conforming": fesolver/conforming_mesh.py (user, 29 Nov 2026: "i want conforming mesh all across the symmetric waterbomb")
+JOINTS = ("interface", "matched", "conforming")   # "conforming": fesolver/conforming_mesh.py
 LAST_CONTACT = None
 WALL_NZ = 1e-3          # as swept_mesh.WALL_NZ: a facet with |n_z| below it is a wall (no plan)
 
@@ -486,8 +485,8 @@ class MatchedContact:
     augmentation, not a property of the joint: ``augment`` sets lambda <- max(0, lambda + rho p) once the Newton iterations of an
     increment have converged, until no multiplier moves by more than rho tol_p (the overlap and the release below tol_p mm).
 
-    Not converged in the production solver (one multiplier update, review B1, 29 Nov 2026); dropped by the user, not used
-    (user, 29 Nov 2026: "drop the AL"). Kept unchanged behind its switches ("joint": "matched"; "interface_law": "rigid"), CPU only."""
+    Not converged in the production solver (one multiplier update, review B1, 29 Nov 2026); not used. Kept unchanged
+    behind its switches ("joint": "matched"; "interface_law": "rigid"), CPU only."""
 
     def __init__(self, n, nodes, v, w, rho, g0=None, ref=None, kind=None, tol_p=1e-4, max_aug=25):
         self.n = int(n)

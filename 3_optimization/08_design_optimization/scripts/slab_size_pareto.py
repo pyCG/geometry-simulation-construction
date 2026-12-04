@@ -1,4 +1,4 @@
-"""slab_size_pareto - tailored against uniform reinforcement over the whole Pareto front of every floor (user, 2026-11-14), the square floors
+"""slab_size_pareto - tailored against uniform reinforcement over the whole Pareto front of every floor, the square floors
 3 x 3 to 6 x 6 m of slab_size_study with the module limits 1200 x 1200 x 250 mm.
 
     1. front     NSGA-II (slab_nsga) on the tailored problem of each floor, embodied carbon f and quasi-permanent deflection w_qp, the archive
@@ -41,7 +41,7 @@ def _env(L, mode):
 # ---------------------------------------------------------------- step 1, in a process of the floor
 
 def _rule_design(ns, sg):
-    """The design of an NSGA-II vector under the plate rule of the guided search (user, 2026-11-10): h is the plate of the grid, h_min unless
+    """The design of an NSGA-II vector under the plate rule of the guided search: h is the plate of the grid, h_min unless
     no geometry of the grid can be built at h_min, and e_y widens to the least that makes the geometry buildable. slab_nsga.design raises h
     per geometry instead, which buys the module size with a thick plate."""
     import functools

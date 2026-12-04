@@ -1,6 +1,5 @@
 """The device path of nonlinear.solve (FE_DEVICE=gpu, fesolver/gpu_newton.py + gpu_place.py: strains, internal force, tangent blocks,
-the C2 law and the rovings on the Warp device) on a Hex27 mesh, as the tailored WB1.0 runs of the H100 jobs use it (user, 28 Nov
-2026: "We can run on the GPU, the single and 2x2 modules of WB1.0 with 40mm mesh"): 27 points per element, 81 dofs, the eight
+the C2 law and the rovings on the Warp device) on a Hex27 mesh, as the tailored WB1.0 runs of the H100 jobs use it: 27 points per element, 81 dofs, the eight
 corners of the projected crack band, the rovings cut at the faces of the Hex27 hosts. Against the CPU path of the same structure
 (the compiled blocks of fe_struct, FE_STRUCT_MIN_DOFS=0 as the job sets it). Warp on FE_WARP_DEVICE (the CPU on the Mac), the
 factorisation on the CPU (FE_LINSOLVE=direct; cuDSS on the cluster)."""
@@ -89,7 +88,7 @@ def test_device_path_on_hex27_equals_the_cpu_path(monkeypatch, band):
 def test_below_min_dofs_the_device_switch_is_refused(monkeypatch):
     """Without FE_STRUCT_MIN_DOFS=0 a model under fe_struct.MIN_DOFS (20 000) has no compiled structure; FE_DEVICE=gpu used to fall
     back to the sparse matrices of the CPU without a word (the WB1.0 module quarter had 19 629 dofs with two element layers), since
-    28 Nov 2026 it is an error that names the switch (coordinator: a "gpu" run is always fully GPU, no silent CPU fallback)."""
+    28 Nov 2026 it is an error that names the switch (a "gpu" run is always fully GPU, no silent CPU fallback)."""
     for k in KEYS:
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(fs, "MIN_DOFS", 20000)

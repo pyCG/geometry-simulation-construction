@@ -1,4 +1,4 @@
-"""The fast solves of the consistent tangent (user, 29 Nov 2026: "yes" to the speed-up): the METIS-ordered LU and GMRES on the
+"""The fast solves of the consistent tangent: the METIS-ordered LU and GMRES on the
 secant factor give the solution of the non-symmetric system that SuperLU with its own ordering gives."""
 import numpy as np
 import scipy.sparse as sp

@@ -2,7 +2,7 @@
 slab_capacity - one design of the free bolted family against the RC slab, from the mid-span M-k with mean values
 
 One-way along y on two walls, as the section model is (statically determinate, Spartali 2024 Eq. 3.45). The module comes from
-assembly_finder.solve_closed_form, so the L_x and L_y of the design are exactly those of the floor (user, 2026-11-06), and every
+assembly_finder.solve_closed_form, so the L_x and L_y of the design are exactly those of the floor, and every
 quantity per m2 and the moments use the span L_y of the design. One curve per design, with the material of wb_material():
 
     M_R   the peak of the curve per width [kN m/m]
@@ -39,22 +39,22 @@ MAX_UNITS = (int(INPUTS["nx_max"]), int(INPUTS["ny_max"]))     # the largest n_x
 T_MIN = INPUTS["t_min"]
 LM_MAX = (INPUTS["lm_x"], INPUTS["lm_y"], INPUTS["lm_z"])
 COVER, T_GRID = INPUTS["cover"], INPUTS["t_grid"]
-COVER_B = float(INPUTS["cover_b"])          # clear distance of the lowest layer to the underside (user, 2026-11-06)
-GAP = float(INPUTS["layer_gap"])            # clear distance between two textile layers (user, 2026-11-06)
+COVER_B = float(INPUTS["cover_b"])          # clear distance of the lowest layer to the underside
+GAP = float(INPUTS["layer_gap"])            # clear distance between two textile layers
 M_OVER = float(INPUTS["m_over"])
 S_GRID = float(slab_lca.MODEL["textile"]["spacing_mm"])      # the grid of the built modules, 12.7 mm
-S_MIN, S_MAX, S_STEP = 10.0, 20.0, 2.5   # least and largest spacing of the rovings and its step [mm] (user, 2026-11-06)
+S_MIN, S_MAX, S_STEP = 10.0, 20.0, 2.5   # least and largest spacing of the rovings and its step [mm]
 N_S = int(round((S_MAX - S_MIN) / S_STEP))
 L_STEP = 10.0                  # step of the assembly size L_x, L_y [mm]
 # name, first, step, steps. e_x sets the fold angle gamma, A_f the area of a warp roving over that of the 3200 tex roving, n_E the extra layers in the strip 2 e_x,
 # e_h the thickening of that strip, s_W the spacing of the square grid of the full layer in the webs and top flanges, the extra layers in the strip on the s_F of their module;
-# s_F, that of the full layer in the bottom flange 2 e_x, is not searched, evaluate tunes it per row of units along the span (user, 2026-11-06).
-# L_x and L_y are those of the floor, not searched. One full layer, n_L = 1 (user, 2026-11-06)
+# s_F, that of the full layer in the bottom flange 2 e_x, is not searched, evaluate tunes it per row of units along the span.
+# L_x and L_y are those of the floor, not searched. One full layer, n_L = 1
 def set_bounds(i):
     """The intervals of L_z, h and e_h from the inputs, and the search variables on their steps."""
     global LZ_MIN, LZ_MAX, H_MIN, H_MAX, E_H_MIN, E_H_MAX, EX_MIN, EX_MAX, SEARCH_VARIABLES
     LZ_MIN, LZ_MAX = float(i["L_z_min"]), float(i["L_z_max"])
-    H_MIN, H_MAX = float(i["h_min"]), float(i["h_max"])     # h >= h_min, the guided search keeps h = h_min (user, 2026-11-10)
+    H_MIN, H_MAX = float(i["h_min"]), float(i["h_max"])     # h >= h_min, the guided search keeps h = h_min
     E_H_MIN, E_H_MAX = float(i["e_h_min"]), float(i["e_h_max"])
     EX_MIN, EX_MAX = max(20.0, float(i.get("e_x_min", 20.0))), float(i.get("e_x_max", 600.0))     # e_min = 20 mm of the finder below
     steps = lambda lo, hi: max(0, int(round((hi - lo) / 5.0)))  # noqa: E731
@@ -89,7 +89,7 @@ def m_ed(g_self, span=None):
 
 
 def spread(i=None):
-    """True when the layers of the strip lie on one even pitch over h + e_h (strip_layers = spread, user, 2026-11-27)."""
+    """True when the layers of the strip lie on one even pitch over h + e_h (strip_layers = spread)."""
     i = INPUTS if i is None else i
     return str(i.get("strip_layers", "low")) == "spread"
 
@@ -104,7 +104,7 @@ def floor_suffix(i=None):
 
 
 def uniform(i=None):
-    """True when every module of the assembly takes the same reinforcement, the input reinforcement = uniform (user, 2026-11-13)."""
+    """True when every module of the assembly takes the same reinforcement, the input reinforcement = uniform."""
     i = INPUTS if i is None else i
     return str(i.get("reinforcement", "tailored")) == "uniform"
 
@@ -157,8 +157,7 @@ def web_spacing(r):
 
 
 def strip_spacing(r):
-    """The grid of the extra layers in the strip 2 e_x: s_F, the grid of the bottom flange of the module (user, 2026-11-10: "s_E and s_F should
-    be the same, just let s_F and s_W"); a stored s_E is not read."""
+    """The grid of the extra layers in the strip 2 e_x: s_F, the grid of the bottom flange of the module; a stored s_E is not read."""
     return flange_spacing(r)
 
 
@@ -175,7 +174,7 @@ WB_KEYS = dict(E_c="wb_E_c", f_c="wb_f_c", f_t="wb_f_t", G_F="wb_G_F", s="wb_s",
 
 
 def wb_material():
-    """LC3 and the carbon rovings of the waterbomb from the inputs (user, 2026-11-06), the laws of the section model; eps_cu is given in per mille."""
+    """LC3 and the carbon rovings of the waterbomb from the inputs, the laws of the section model; eps_cu is given in per mille."""
     return dict(ss.LC3, **{k: float(INPUTS[v]) for k, v in WB_KEYS.items()}, eps_cu=float(INPUTS["wb_eps_cu"]) * 1e-3)
 
 
@@ -189,7 +188,7 @@ def material(r):
     return dict(wb_material(), A_warp=roving_area(r, flange_spacing(r)))
 
 
-CUT_F = (0.002, 0.998)        # the mid-span cut of each module (user, 2026-11-06): the full module E at the middle of the unit, f = |y|/s_y = 0,
+CUT_F = (0.002, 0.998)        # the mid-span cut of each module: the full module E at the middle of the unit, f = |y|/s_y = 0,
                                # the module of the two half modules at the end of the unit, f = 1; each holds the stretch of the span nearest to it
 
 
@@ -199,7 +198,7 @@ def section(r, s_f=None, y_0=0.5, solids=None):
     sec.share_w is the share of the full-layer rovings in the webs and top flanges."""
     m = material(dict(r, s_F=flange_spacing(r) if s_f is None else s_f))
     sec = ss.folded(r, n_l=r["n_L"], y_0=y_0, m=m, n_z=200, n_e=r["n_E"], e_h=strip_thickening(r), a_e=roving_area(r, strip_spacing(r)), solids=solids,
-                    cover=COVER_B, cover_top=COVER, gap=GAP, t_layer=t_grid(area_factor(r)), t_x=facet_thickening(r),       # the lowest layer at least c_b above the underside (user, 2026-11-06)
+                    cover=COVER_B, cover_top=COVER, gap=GAP, t_layer=t_grid(area_factor(r)), t_x=facet_thickening(r),       # the lowest layer at least c_b above the underside
                     spread=spread())
     web = ~sec.is_flange & ~sec.is_strip
     sec.a_r[web] = roving_area(r, web_spacing(r))
@@ -214,7 +213,7 @@ def lca_terms(r, area_l, area_e, share_w, s_f=None, s_e=None):
 
 
 def m_required(span=None):
-    """m_Ed of the static system: the applied loads q with 1.5, EN 1990 eq. 6.10, at the span [kN m/m]; one value for both slabs (user, 2026-11-06).
+    """m_Ed of the static system: the applied loads q with 1.5, EN 1990 eq. 6.10, at the span [kN m/m]; one value for both slabs.
     The own weight is on the side of the capacity, see m_own."""
     span = L if span is None else span
     return 1.5 * Q * 1e3 * (span * 1e-3)**2 / 8.0
@@ -280,7 +279,7 @@ def nx_v(gamma, b, l_z, h):
 
 def facet_thickening(r):
     """h_t, the least extrusion of the steep facets II and V along x, towards the centre of their module (-x in the upper right quarter, mirrored in
-    the others), on their upper face, which no neighbouring module touches (user, 2026-11-10). An extrusion h_t along x adds h_t |n_x| to the
+    the others), on their upper face, which no neighbouring module touches. An extrusion h_t along x adds h_t |n_x| to the
     thickness of a facet, so facet V holds its layers when t_V + h_t |n_x,V| >= t_cast; h is never raised for it."""
     if "L_z" not in r:                                  # a design of the page without its depth: the stored h_t, if any
         v = r.get("h_t")
@@ -321,8 +320,8 @@ def module_stretch(y, length, ly):
 
 def module_needs(n, ly, g):
     """(moment of the own weight with 1.35 at mid-span, m_Ed of the applied loads) of every module i [kN m/m]. m_Ed is the largest over the
-    stretch the module holds, at its point nearest mid-span, so the ULS holds along the whole stretch and not only at the cut (user, 2026-11-08);
-    M_R = M_R,section - m_own is one value per module, with the own weight of mid-span (user, 2026-11-06)."""
+    stretch the module holds, at its point nearest mid-span, so the ULS holds along the whole stretch and not only at the cut;
+    M_R = M_R,section - m_own is one value per module, with the own weight of mid-span."""
     mo, me = m_own(g, ly), m_required(ly)
     out = []
     for y, _, length in module_positions(n, ly):
@@ -354,7 +353,7 @@ def with_layers(sec, k):
 
 
 def e_h_of(r, k):
-    """The least thickening of the strip that holds the full layer and k extra layers, on the 5 mm steps of e_h, at least e_h,min (user, 2026-11-06)."""
+    """The least thickening of the strip that holds the full layer and k extra layers, on the 5 mm steps of e_h, at least e_h,min."""
     if k <= 0:
         return E_H_MIN
     return max(E_H_MIN, math.ceil((t_cast_strip(k, area_factor(r), r["h"]) - r["h"]) / 5.0 - 1e-9) * 5.0)
@@ -363,7 +362,7 @@ def e_h_of(r, k):
 def module_section(r, full, k, solids=None):
     """The mid-span cut of a module with k extra layers on its own thickening e_h_of(r, k), the layers evenly from c_b above the underside to the
     cover below the top of the strip; full the module in the middle of a unit, otherwise the half modules of a unit boundary. One e_h for all
-    modules of a row across the floor, the modules of one cut (user, 2026-11-06)."""
+    modules of a row across the floor, the modules of one cut."""
     solids = ss.solids_of(r, int(r["n_L"])) if solids is None else solids
     return section(dict(r, n_E=int(k), e_h=e_h_of(r, k)), y_0=CUT_F[0 if full else 1] * ss.periods(solids)[1], solids=solids)
 
@@ -374,7 +373,7 @@ def layers_max(r):
 
 
 def tune_module(sec_of, r, m, need, cap, n_e):
-    """The reinforcement of one module with m_Ed <= M_R <= cap m_Ed (user, 2026-11-06): the fewest extra layers k in 0 ... n_e that carry m_Ed
+    """The reinforcement of one module with m_Ed <= M_R <= cap m_Ed: the fewest extra layers k in 0 ... n_e that carry m_Ed
     on the densest grid S_MIN, each k on its own section sec_of(k), the strip thickened only as far as its layers need, then one grid s in
     [S_MIN, S_MAX] for the bottom flange and these layers, found by interpolation in the roving area 1 / s towards the middle of the band.
     With k layers the widest grid carries about what k - 1 layers carry on the densest, so the band is reached, unless the widest grid without
@@ -455,7 +454,7 @@ S_UNIFORM_STEP = 0.5           # the grid of the uniform reinforcement is narrow
 
 
 def uniform_modules(sec_of, r, m, pos, needs, n, n_max):
-    """One reinforcement for every module of the assembly (user, 2026-11-13). The modules in the middle of a unit and those on the unit boundaries
+    """One reinforcement for every module of the assembly. The modules in the middle of a unit and those on the unit boundaries
     are each tuned to the largest m_Ed of their kind, the stronger of the two reinforcements (more extra layers, then the narrower grid) goes into
     every module, and its grid is narrowed until both kinds carry their m_Ed. Returns {i: (n_E, s_F, M_R,section, mk)} for i = 0 ... n, as
     tune_module gives per module, so that the rest of evaluate is the same for both."""
@@ -526,7 +525,7 @@ def evaluate(r):
 
 
 def _evaluate_tuned(r):
-    """Every module along the span gets its own s_F, the widest grid with which its mid-span cut carries m_Ed there (user, 2026-11-06)."""
+    """Every module along the span gets its own s_F, the widest grid with which its mid-span cut carries m_Ed there."""
     lx, ly = span(r)
     e_h = strip_thickening(r)
     solids = ss.solids_of(r, int(r["n_L"]))

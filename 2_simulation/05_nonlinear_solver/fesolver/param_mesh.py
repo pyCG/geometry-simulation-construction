@@ -21,7 +21,7 @@ drop and stop at a tolerance. With the topology frozen the integer decisions are
 smoothing takes the same accepted moves; node_sensitivities checks this by halving the step. The exact derivatives of the
 geometry still serve as a reference: the mesh nodes that sit on the solid's vertices must move as the vertices do.
 
-How the counts are given (user, 28 Nov 2026: "do all points"): mesh_at passes the recorded plan topology of every body meshed
+How the counts are given: mesh_at passes the recorded plan topology of every body meshed
 on its own (swept_mesh.plan_topology: arrangement, edge counts, spoke counts) as ``counts`` to run.mesh_case ->
 swept_mesh.mesh_assembly_swept -> mesh_solid_swept, keyed by the module index. The mesher compares the plan arrangement of p with
 the recorded one, checks the counts against the rules of every cell and skips the integer program (swept_mesh.given_intervals).

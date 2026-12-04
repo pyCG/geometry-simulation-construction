@@ -25,7 +25,7 @@ OUT = sc.OUTPUT_DIR
 KEYS = ("L_x", "L_y", "L_z", "h", "e_h", "e_y", "gamma", "n_x", "n_y", "n_L", "n_E", "A_f", "s_F", "s_W")
 GOOD, BAD = "<b style='color:#2a7a2a'>pass</b>", "<b style='color:#cc071e'>fails</b>"
 PSI2 = dict(residential=0.3, ceiling=0.0)     # EN 1990 Table A1.1: category A floors 0.3, category H roofs 0
-W_LIMIT = 250.0                                # EN 1992-1-1 7.4.1(4): w under the quasi-permanent load at most L/250, a marked check, not a constraint (user, 2026-11-08)
+W_LIMIT = 250.0                                # EN 1992-1-1 7.4.1(4): w under the quasi-permanent load at most L/250, a marked check, not a constraint
 
 
 def qp_load():
@@ -132,9 +132,9 @@ def stored():
     r["w_qp"] = rc_w_qp(r)
     r["sls_ok"] = r["w_qp"] <= r["L_y"] / W_LIMIT
     d["w_qp"] = deflection(d, w_table, (d.g_self + qp_load()) * (d.L_y * 1e-3)**2 / 8.0)
-    d["sls_ok"] = d.w_qp <= d.L_y / W_LIMIT             # marked where it fails, not part of the equivalence (user, 2026-11-08)
+    d["sls_ok"] = d.w_qp <= d.L_y / W_LIMIT             # marked where it fails, not part of the equivalence
     d["M_ok"], d["w_ok"], d["make"] = equivalents(d, r)
-    d["serv_ok"] = np.isfinite(d.w)                   # every module below the peak of its M-k under g + q along its stretch (user, 2026-11-07)
+    d["serv_ok"] = np.isfinite(d.w)                   # every module below the peak of its M-k under g + q along its stretch
     d["equiv"] = d.M_ok & d.make & d.serv_ok          # the size of w is information, carrying g + q is a requirement
     d["M_req"] = m_required(d, r)
     d["M_ratio"], d["w_ratio"] = d.M_R / d.M_req, d.w / w_reference(d, r)

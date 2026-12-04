@@ -66,7 +66,7 @@ def best_run(model, law, gpu="H100"):
 
 def curve(m, with_ok=False):
     """w [mm], F [N] of the steps of a run from (0, 0), the quarter times its factor, and (with_ok) which steps are in equilibrium: the
-    relative residual within the run's own tolerance (analysis.tol). The convention of every F-w curve (user, 25 Nov 2026): a full dot
+    relative residual within the run's own tolerance (analysis.tol). The convention of every F-w curve: a full dot
     where a step converged, an open dot where not; the non-converged steps stay, except a streak of 8 or more without equilibrium
     (the failure, fesolver.curves.trim at the run's tolerance); the peak is taken over the converged steps only."""
     from fesolver.curves import trim

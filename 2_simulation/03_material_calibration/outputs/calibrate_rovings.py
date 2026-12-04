@@ -1,5 +1,4 @@
-"""The rovings found on three targets at once (user, 28 Oct 2026: "find the reinforcement data, so that it matches
-the tension coupon, the 3pbt and the wccm10"): E_r and the rupture strain eps_u (f_ru = E_r eps_u, the 3-D model
+"""The rovings found on three targets at once: E_r and the rupture strain eps_u (f_ru = E_r eps_u, the 3-D model
 breaks a roving at 1.01 f_ru/E_r).
 
 Sweeps over E_r with the rupture switched off (fru=1e6), the largest roving strain recorded per step (flag rstrain):
@@ -8,7 +7,7 @@ Sweeps over E_r with the rupture switched off (fru=1e6), the largest roving stra
   3PBT      outputs/rov_cal/bend_<law>_Er<k>.json  the law with that concrete (run_bending.py ... mat=m7id id= fru=1e6 rstrain)
   FLAT_MODULE_005  outputs/rov_cal/mod_<law>_Er<k>.json   the law with the module concrete of 5.3c (E 32 701, f_t 2.81, G_F 0.164;
                                               run_flat_module.py ... mat=m7cal Er= fru=1e6 rstrain steps06=18)
-The law is M7 (user, 28 Oct 2026: M7 follows the module's deflection; Cementitious2 loses convergence in the module
+The law is M7 (M7 follows the module's deflection; Cementitious2 loses convergence in the module
 from 5 mm on, 40 to 60 per cent residual), law=c2 for Cementitious2.
 Per target: the rms against its reference (tension: the test mean; 3PBT: the test mean to its end, 42.8 mm;
 FLAT_MODULE_005: ATENA's monitor to its peak, 9.9 mm, with the module's internal force u.f_int/delta, which is the

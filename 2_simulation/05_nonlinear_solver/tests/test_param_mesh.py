@@ -92,7 +92,7 @@ def test_sensitivities_converge_and_match_the_geometry(case, topo, k):
     assert np.abs(S["dX"][vn, :, 0] - J).max() < 1e-5 * max(1.0, np.abs(J).max())
 
 
-# ─── the recorded counts as an argument of the mesher (user, 28 Nov 2026: "do all points") ───────────────────────────────
+# ─── the recorded counts as an argument of the mesher ───────────────────────────────
 
 def _recorded(m):
     from fesolver.swept_mesh import plan_topology
@@ -133,9 +133,7 @@ def test_counts_survive_ten_percent_of_h_with_the_textile_plane(case, topo):
     assert pm.same_topology(m, topo) and m.quality["refused"] == 0
     layers, _, h = textile(pm.case_at(topo, p))
     assert h == pytest.approx(16.5) and layers == pytest.approx([8.25])
-    # since 29 Nov 2026 the tailored profile has no node planes at the textile and one Hex27 layer through the thickness (user:
-    # "the number of element across-thickness need to stay independend of the number of reinforcement layers", "i want one element
-    # along the thickness"): the planes stay those of the base (none), and every column is one element from the lower to the upper
+    # since 29 Nov 2026 the tailored profile has no node planes at the textile and one Hex27 layer through the thickness: the planes stay those of the base (none), and every column is one element from the lower to the upper
     # face, its middle nodes at half the column height (Hex27: nodes 20-25 face centres, the mid-height ring 8-11 of a Hex20 order
     # is not checked; the element array is what the topology fixes)
     assert m.profile["planes"] == pytest.approx(topo["mesh"].profile["planes"]) and m.profile["planes"] == ()

@@ -10,8 +10,7 @@ WB20 = Design(**REFERENCE, e_x=40.0, e_y=20.0, h=15.0)
 
 
 def test_wb20_linear_first_cracking_load(tmp_path):
-    """Linear elastic, l_e 22.5 mm (the deck's mesh): F_cr = 0.399 kN on the swept TET10 mesh since 2026-11-27 (user: "Remove Gmsh,
-    we will not use it"); 0.580 kN on Gmsh's mesh on 2026-11-18 (fesolver 6e0f26e0). F_cr is the load at which the largest principal
+    """Linear elastic, l_e 22.5 mm (the deck's mesh): F_cr = 0.399 kN on the swept TET10 mesh since 2026-11-27; 0.580 kN on Gmsh's mesh on 2026-11-18 (fesolver 6e0f26e0). F_cr is the load at which the largest principal
     stress reaches f_ct: a peak at a stress concentration, so it follows the mesh (-31 % with the mesher)."""
     r = run_design(WB20, Solver(law="linear", mesh_size=22.5), str(tmp_path))
     assert r["ok"], r.get("error")

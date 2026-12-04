@@ -4,7 +4,7 @@ web renderer of VTK) under our own controls.
     runs/<run>/web/index.html          the page: designs table, geometry, design space, F-w of all designs, 3-D view(s)
     runs/<run>/web/designs/<id>.js     the fields of one design, loaded when it is chosen (so 12 or 1200 designs stay fast)
 
-What it does (user, 2026-11-18):
+What it does:
 * table of the designs (a, b, gamma, F_max, M_R, failure mode), sortable; a click shows the design; its geometry and its
   place in the design space beside it;
 * 3-D view: load-step slider from w = 0 and play, field of the concrete (sigma_1, sigma_3, sigma_vM, eps_1, w_cr, eta_c,
@@ -40,8 +40,7 @@ TEMPLATE = HERE / "run_template.html"
 REF_UID = None
 
 #: concrete fields: key in steps.npz -> label, symmetric about zero
-# max. and min. principal strain, signed on a scale symmetric about zero (user, 29 Nov 2026: "in the wb-workflow, you need to
-# implement max and min principal strains")
+# max. and min. principal strain, signed on a scale symmetric about zero
 FIELDS = {"sigma_1": ("σ_1 [MPa]", True), "sigma_3": ("σ_3 [MPa]", True), "sigma_vM": ("σ_vM [MPa]", False), "eps_1": ("max. principal strain $\\varepsilon_1$ [‰]", True),
           "eps_3": ("min. principal strain $\\varepsilon_3$ [‰]", True),
           "w_cr": ("crack opening w_cr [mm] (field)", False), "eta_c": ("compression ε_c/ε_c1 [-]", False)}

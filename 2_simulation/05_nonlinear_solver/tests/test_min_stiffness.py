@@ -1,4 +1,4 @@
-"""The minimal stiffness of the open rows (user, 29 Nov 2026: "you need to regularize, like in atena"): force and tangent stay
+"""The minimal stiffness of the open rows: force and tangent stay
 consistent (finite differences), ratio 0 gives the rows of before, and the 3-D interface keeps K_nn,min on an open broken pair."""
 import numpy as np
 import pytest

@@ -283,7 +283,7 @@
  },
  "preset": "wb10_assembly",
  "title": "WB1.0 \u00b7 2 \u00d7 2 assembly as tested (WB_1, WB_2), quarter",
- "note": "Tailored mesh campaign (29 Nov 2026): WB1.0 2x2 assembly quarter, flat module, conforming joint (fesolver/conforming_mesh.py, one module plan placed by the module maps), augmented-Lagrangian contact on the node pairs (the rigid limit) with the augmentation rho = 1 E / l_e (10 x smaller than conf_al: the check that the AL result does not depend on rho), 2 steps to w 1 mm (user, 29 Nov 2026: \"i want conforming mesh all across the symmetric waterbomb\").",
+ "note": "Tailored mesh campaign (29 Nov 2026): WB1.0 2x2 assembly quarter, flat module, conforming joint (fesolver/conforming_mesh.py, one module plan placed by the module maps), augmented-Lagrangian contact on the node pairs (the rigid limit) with the augmentation rho = 1 E / l_e (10 x smaller than conf_al: the check that the AL result does not depend on rho), 2 steps to w 1 mm.",
  "source": "geometry WB1.0.stp and wb10_parameters.json (the measured neighbour), fesolver/real_assembly.py; test setup 90_Papers/01_JP_Design/nc_review (make_test_setup.py); tests 09_Experimental/WB1.0/Assembly WB_1, WB_2",
  "mesh_profile": "tailored",
  "joint": "conforming"

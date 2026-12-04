@@ -1,9 +1,7 @@
-"""The law "elastic": everything linear in the nonlinear solver (fesolver.nlrun), for a linear DoE (user, 23 Nov 2026: "add the option
-to run the DOE with concrete linear, everything linear").
+"""The law "elastic": everything linear in the nonlinear solver (fesolver.nlrun), for a linear DoE.
 
     concrete   fesolver.nonlinear.Elastic(E, nu): linear elastic, isotropic, no cracking, no crushing
-    rovings    the same embedded rovings as the M7 runs (the design's bars), linear elastic up to f_ru, then rupture (user, 23 Nov
-               2026: "the roving should rupture"), as in the M7 runs
+    rovings    the same embedded rovings as the M7 runs (the design's bars), linear elastic up to f_ru, then rupture, as in the M7 runs
     geometry   small displacements (analysis "geometry": "linear")
 
 The mesh, the supports, the load band and the rovings are those of the M7 campaign, so the two campaigns differ only in the laws.

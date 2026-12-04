@@ -1,5 +1,4 @@
-"""Nodal strains and stresses of a nonlinear run, for any element and any rule (user, 3 Nov 2026: "why do we have these spurious stresses? it
-should be smooth", "the same for the strains").
+"""Nodal strains and stresses of a nonlinear run, for any element and any rule.
 
 The extrapolation of elements.nodal_stresses is exact for a stress linear in the element, which is the elastic TET10. A cracked section is not:
 with one element through the depth a Gauss point at -39 MPa and one at +2 MPa extrapolate to +31 MPa at a corner of a material whose tensile

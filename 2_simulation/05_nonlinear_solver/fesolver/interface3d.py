@@ -1,7 +1,5 @@
 """Zero-thickness 3-D interface element on the paired Quad9 faces of the conforming mesh (10_JP_TailoredMesh, increment 3).
 
-(user, 29 Nov 2026: "so we have node to node contact, that is not actually a contact, this is a 3d interface layer")
-
 The element.  Two Quad9 faces, one on each body, with the same nine points (fesolver/conforming_mesh.py: identical by
 construction); 18 nodes.  The displacement jump [[u]] = u_s - u_m (slave minus master) is interpolated with the Quad9 functions
 N_a and read in the frame of the face (n the outward normal of the slave facet, t1, t2 in its plane): opening g = -[[u]] . n
@@ -22,12 +20,12 @@ values: K_nn, K_tt, f_t, c, tan phi; nothing taken over from its code):
               sigma = K_nn min(g, 0)
   shear       tau_trial = K_tt (s - s_p) (s_p the committed plastic slip); Mohr-Coulomb limit f = max(c - sigma tan phi, 0), and
               f = 0 on a broken or open pair; |tau_trial| > f: radial return tau = f tau_trial / |tau_trial|, the slip goes to s_p
-  failure     "interface_failure" "atena" (default, user 29 Nov 2026: "the zero thickness should have a mohr coulomb law like atena"):
+  failure     "interface_failure": "atena" (default) =
               a pair that fails in tension or reaches the Mohr-Coulomb limit loses f_t and c for good and keeps only friction; an
               open failed pair keeps K_nn,min and K_tt,min (analysis.K_min_ratio); "keep_cohesion" = the law before that date
   settings    "frictionless" (K_tt 0, f_t 0, c 0: frictionless, no tension, the setting of the WB1.0 runs) and "mohr_coulomb"
               (the case's K_tt, f_t, c, tan phi); "frictionless" is the default and the production law of "joint":
-              "conforming" (user, 29 Nov 2026: "drop the AL"); "rigid" (the augmented Lagrangian of joint_matched.MatchedContact)
+              "conforming"; "rigid" (the augmented Lagrangian of joint_matched.MatchedContact)
               stays as an old switch, not converged in the production solver (review B1) and not used
 
 Members for nonlinear.solve (the API of nonlinear.Unilateral, rank-one rows):
@@ -48,7 +46,7 @@ LAWS = ("rigid", "frictionless", "mohr_coulomb")
 
 
 def law_of(an):
-    law = str(an.get("interface_law", "frictionless"))       # the interface layer by default (user, 29 Nov 2026: "drop the AL")
+    law = str(an.get("interface_law", "frictionless"))       # the interface layer by default
     if law not in LAWS:
         raise ValueError(f"interface_law {law!r}: one of {LAWS}")
     return law
@@ -159,7 +157,7 @@ class Interface3DShear(_Rows):
         self.K_tt, self.c, self.tan_phi = float(K_tt), float(c), float(tan_phi)
         self.s_p = np.zeros(self.n_rows)                         # committed plastic slip per row [mm]
         self.kappa = self.K_tt * self.w
-        # (user, 29 Nov 2026: "the zero thickness should have a mohr coulomb law like atena"): "atena" = a pair that has failed, in
+        # failure "atena": a pair that has failed, in
         # tension (sigma > f_t) or in shear (on the Mohr-Coulomb limit), keeps only friction: f_t = c = 0 from then on, and an open
         # failed pair keeps K_tt,min = k_min K_tt; "keep_cohesion" = the law before (cohesion kept after a tension break, no shear
         # failure, no K_tt,min)

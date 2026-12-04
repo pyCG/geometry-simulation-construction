@@ -32,8 +32,7 @@ GROUPS = [("WB1.0_assembly", "WB1.0 assembly, quarter (tests WB_1, WB_2)", "wb10
           ("WB2.0_module", "WB2.0 module", "wb20_module"),
           ("coupon_tension", "coupons, tension (LC3)", "coupon_tension"),
           ("coupon_bending", "coupons, bending (LC3)", "coupon_bending")]
-# max. and min. principal strain, signed on a scale symmetric about zero (user, 29 Nov 2026: "in the wb-workflow, you need to
-# implement max and min principal strains")
+# max. and min. principal strain, signed on a scale symmetric about zero
 FIELDS_NL = {"sigma_1": ("σ_1 [MPa]", True), "sigma_3": ("σ_3 [MPa]", True), "sigma_vM": ("σ_vM [MPa]", False), "eps_1": ("max. principal strain $\\varepsilon_1$ [‰]", True),
              "eps_3": ("min. principal strain $\\varepsilon_3$ [‰]", True),
              "w_cr": ("crack opening w_cr [mm] (field)", False), "eta_c": ("compression ε_c/ε_c1 [-]", False)}
@@ -51,8 +50,7 @@ def _z(a):
     return np.concatenate([np.zeros((1,) + a.shape[1:], a.dtype), a])
 
 
-# ---- the solver combination of a run (user, 23 Nov 2026: "the modules need to have at the beginning of their name which combination
-# of solver they are, K1 D4 and so on"). The ids are those of 10_Modeling/outputs/gpu/combos.py: D1, D2 direct, K01-K64 Krylov,
+# ---- the solver combination of a run. The ids are those of 10_Modeling/outputs/gpu/combos.py: D1, D2 direct, K01-K64 Krylov,
 # S1-S4 domain decomposition (Newton on the GPU), P1-P3 the placement runs on D1. A run of a combination is named
 # <case>_<GPU>_<id>[_warm]; the runs before the combinations get their linear solve as the tag.
 COMBO_RE = re.compile(r"_(H100|B200|A100|M1)_([DKSP]\d+)(_warm)?$")
@@ -103,7 +101,7 @@ GPU_RE = re.compile(r"_(H100|H200|B200|A100|L40S)(_|$)")
 
 
 def device_of(src: str, meta: dict) -> tuple[str, str]:
-    """("GPU" | "CPU", words) of one run (user, 26 Nov 2026: "add the TAG GPU or CPU"): GPU when any part of the run ran on a GPU
+    """("GPU" | "CPU", words) of one run: GPU when any part of the run ran on a GPU
     (a combination D/K/S/P on a GPU, or the linear solves on cuDSS), CPU when the whole run ran on the CPU (the M1 or a cluster
     node). The words are those of the solver combination (combo_of), with the GPU named when the run name carries it."""
     m = COMBO_RE.search(src)
@@ -115,7 +113,7 @@ def device_of(src: str, meta: dict) -> tuple[str, str]:
 
 
 USER = ("user", "simulations defined in pre-processing", "")
-#: the order of the groups on the page (user, 26 Nov 2026: "organize the list of runs"): the material, then the scales module ->
+#: the order of the groups on the page: the material, then the scales module ->
 #: periodic unit -> assembly, WB2.0, then the studies; a group not listed (a category of the user) comes after, by name
 GROUP_ORDER = ["coupon_tension", "coupon_bending", "WB1.0_module", "WB1.0_unit", "WB1.0_assembly", "WB2.0_module",
                "scale_study_wb10", "elstudy_wb10_mq", "gpustudy_wb10_module", "pu_study_wb10_h100", "symstudy_wb10_module", "convstudy_wb10_module", "tangentstudy_wb10_module",
@@ -124,8 +122,7 @@ GROUP_ORDER = ["coupon_tension", "coupon_bending", "WB1.0_module", "WB1.0_unit",
 BY_NAME = ("convstudy_", "tangentstudy_")              # studies whose run names carry their order (R0, R1, ...)
 
 
-#: the single modules of the MDO's designs, one group per round (user, 27 Nov 2026: "Create a design tag for them in WB-workflow and group
-#: them for MDO_0, MDO_1, MDO_2"): runs named MDO_<k>_<design>_<uid> (12_MDO/scripts/mdo_fe_check.py), the groups after the WB2.0 module
+#: the single modules of the MDO's designs, one group per round: runs named MDO_<k>_<design>_<uid> (12_MDO/scripts/mdo_fe_check.py), the groups after the WB2.0 module
 MDO_RE = re.compile(r"^MDO_(\d+)_")
 MDO_TITLE = "MDO_{k} · single modules of the MDO's designs (M-k check, round {k})"
 
@@ -191,8 +188,7 @@ def _started(name: str) -> str:
 
 
 def versions(entries: list[dict]) -> dict:
-    """v1, v2, ... of the runs of every group in the order they were started (user, 19 Nov 2026: "order the modules with a v1, v2,
-    v3"); kept in simulations/run_versions.json, so a number stays with its run when others come or go."""
+    """v1, v2, ... of the runs of every group in the order they were started; kept in simulations/run_versions.json, so a number stays with its run when others come or go."""
     f = SIM / "run_versions.json"
     try:
         V = json.loads(f.read_text()) if f.exists() else {}
@@ -210,7 +206,7 @@ def versions(entries: list[dict]) -> dict:
 
 
 def describe(case: dict, meta: dict | None = None) -> str:
-    """What a run ran, in words (user, 19 Nov 2026: "be clear what did you run in the name"): the model, the supports, the
+    """What a run ran, in words: the model, the supports, the
     interface and the bolts, the load, the kinematics and the law."""
     meta = meta or {}
     an = case.get("analysis") or meta.get("analysis") or {}
@@ -242,7 +238,7 @@ def describe(case: dict, meta: dict | None = None) -> str:
     if an.get("geometry") == "nonlinear":
         parts.append("large displacements")
     parts.append({"m7": "M7", "c2": "Cem2"}.get(an.get("law"), str(an.get("law", ""))))
-    # the tailored mesh campaign (user, 28 Nov 2026: "add it to the WB-Workflow add it to a new campaign"): path following and band
+    # the tailored mesh campaign: path following and band
     if an.get("control") in ("arclength", "indirect"):
         parts.append({"arclength": "arc-length control", "indirect": "indirect control (dissipated energy)"}[an["control"]])
     if an.get("band") == "point":
@@ -298,14 +294,12 @@ def _refs(curve_group: str) -> list[dict]:
 
 EXPERIMENT_SETS = (("wb10_module", "WB1.0 module, tests FOLD-S-24"), ("wb10_assembly", "WB1.0 assembly, tests WB_1 and WB_2 (F with G)"),
                    ("coupon_tension", "coupons in tension"), ("coupon_bending", "coupons in bending"))
-#: reference simulations shown in the same box, on their own tick, for a campaign without FE runs of its own yet (user, 29 Nov 2026: "add the
-#: curve of the WB2.0 PU from atena"): fesolver.curves.references of the set, source "atena"
+#: reference simulations shown in the same box, on their own tick, for a campaign without FE runs of its own yet: fesolver.curves.references of the set, source "atena"
 REFERENCE_SETS = (("wb20_unit", "WB2.0 periodic unit, ATENA simulation"),)
 
 
 def experiments() -> list[dict]:
-    """Every experiment for the experiments box of the page, independent of the runs (user, 26 Nov 2026: "I need to have this option
-    from the experiments, independent of the simulations, so I can activate them"): the built-in tests of each set
+    """Every experiment for the experiments box of the page, independent of the runs: the built-in tests of each set
     (fesolver.curves.references, source test or mean) and the curves added in the Experiment tab (kind experiment) under the title of
     their group. id, set, set title, label (as the run rows name them, so a box ticks the same curve), w [mm], F [kN] from (0, 0)."""
     from fesolver.curves import load_config, references
@@ -361,8 +355,7 @@ def _nl(e: dict):
 
 
 def _element(m: dict) -> dict:
-    """The element, mesher and linear solves of a solver run (fesolver.curves.solver_of; user, 21 Nov 2026: "which ones are
-    TET10, and HEX, you need to add a tag in the left panel")."""
+    """The element, mesher and linear solves of a solver run (fesolver.curves.solver_of)."""
     from fesolver.curves import solver_of
     return solver_of(m)
 
@@ -376,7 +369,7 @@ def _mesh_fact(m: dict) -> str:
 
 
 def _material_facts(m: dict) -> list:
-    """The material of a run as the solver used it (user, 29 Nov 2026: "the material parameters should be shown in right side"): the
+    """The material of a run as the solver used it: the
     analysis record of the meta (its law's values), else the case's material; concrete, then rovings."""
     an, mt = m.get("analysis", {}) or {}, (m.get("case", {}) or {}).get("material", {}) or {}
     g = lambda ka, km=None: an.get(ka, mt.get(km or ka))                      # noqa: E731

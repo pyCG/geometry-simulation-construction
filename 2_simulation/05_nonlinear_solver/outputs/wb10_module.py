@@ -1,6 +1,5 @@
 """The WB1.0 module in the test of a single module: Cementitious2 and M7 of this solver on the model of the ATENA run, against that
-run and against the tests (user, 13 Nov 2026: "run a simulation with Cem2 and M7 compare with the WB1.0 ATENA, and also compare
-with the experimental data ... plot the f-w curve of all 4").
+run and against the tests.
 
 The model is the deck WB1.0/wb_module.gid/AtenaCalculation/wb_module.inp as it stands, read by deck():
   mesh      its 11 108 ten-node tetrahedra on 22 797 nodes (the module a 250, b 403.75, c 161.25, e_x 71.5, h 15 with the web in the
@@ -54,8 +53,7 @@ SPECIMENS = {"WB1": "WB301", "WB2": "WB303", "WB3": "WB304"}
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(HERE))
 NAME = dict(m7="M7", c2="Cementitious2", c2e="Cementitious2, compression of M7")
 COLS = dict(m7="#00838f", c2="#ef6c00", c2e="#ef6c00")
-N_STEPS, SUBSTEP, MAX_ITER, TOL, PIECE = 120, 2, 40, 5e-2, 10.0   # 120 steps of 0.1 mm, a step that does not converge halved up to twice (user, 13 Nov 2026:
-                                                                  # "add more load steps, so you stay in the 5% range"); the runs in ATENA's 30 steps: <law>_30steps.json
+N_STEPS, SUBSTEP, MAX_ITER, TOL, PIECE = 120, 2, 40, 5e-2, 10.0   # 120 steps of 0.1 mm, a step that does not converge halved up to twice; the runs in ATENA's 30 steps: <law>_30steps.json
 
 
 def hms(sec):

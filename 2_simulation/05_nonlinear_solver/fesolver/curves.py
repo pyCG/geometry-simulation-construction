@@ -1,6 +1,5 @@
 """Force against deflection of the runs and of what they are compared with, for the panel *Compare curves* of the
-post-processing (user, 16 Nov 2026: "we should be able to compare the curves from different runs and also with the
-experimental if its available").
+post-processing.
 
 Every curve is {id, label, group, source, w [mm], F [N]} and, for a run, the residual of each step (a step above
 ``CONVERGED`` holds no equilibrium and is drawn hollow). The group says what the curve belongs to, so that a run is shown
@@ -34,16 +33,14 @@ STOP_AFTER = 8                      # as nlrun: a streak of this many steps with
 
 def trim(rec, n=STOP_AFTER, lim=CONVERGED):
     """The curve up to the first streak of n steps in a row without equilibrium: those steps and the rest are dropped, and
-    rec["cut"] says how many and why; then every step without equilibrium that a step in equilibrium follows (rec["dropped"]) (user, 16 Nov 2026: "remove the last part of the curve when you have many steps that does
-    not converge")."""
+    rec["cut"] says how many and why; then every step without equilibrium that a step in equilibrium follows (rec["dropped"])."""
     r = rec.get("resid") or []
     for i in range(len(r) - n + 1):
         if all(x > lim for x in r[i:i + n]):
             k = len(r) - i
             rec.update(w=rec["w"][:i], F=rec["F"][:i], resid=r[:i], cut=dict(steps=k, after=i, reason=f"the last {k} steps without equilibrium (residual above {100 * lim:g} %, {n} or more in a row) are not drawn"))
             break
-    # a step without equilibrium that a later step in equilibrium follows is not drawn either (user, 16 Nov 2026: "remove the points that did not
-    # converge, if you find later equilibrium"); those at the end, with no equilibrium after them, stay and are drawn hollow
+    # a step without equilibrium that a later step in equilibrium follows is not drawn either; those at the end, with no equilibrium after them, stay and are drawn hollow
     r = rec.get("resid") or []
     if r:
         last_ok = max((j for j, x in enumerate(r) if x <= lim), default=-1)
@@ -58,8 +55,7 @@ LAWS = {"c2": "Cementitious2", "m7": "M7"}
 
 
 def solver_of(meta):
-    """The element, mesher and linear solves of a nonlinear run from its meta (user, 21 Nov 2026: "you need to show clearly which
-    solver it uses"). A record without "element" (every run before the swept Hex20 path) is Gmsh TET10; a record without "linsolve"
+    """The element, mesher and linear solves of a nonlinear run from its meta. A record without "element" (every run before the swept Hex20 path) is Gmsh TET10; a record without "linsolve"
     (every run before 21 Nov 2026) ran the default, the direct Cholesky factorisation, as no stored case set analysis.solver.linsolve.
     Returns dict(element: the short tag of the legends, mesher, linsolve, recorded: whether the linear solves are in the record)."""
     meta = meta or {}
@@ -171,8 +167,8 @@ def references(group):
             out.append(dict(id=f"atena:{group}", label="ATENA simulation, WCCM run 000", group=group, source="atena", **_thin(R["w"], 1e3 * np.asarray(R["F"]))))
         except Exception as e:
             out.append(dict(id=f"err:{group}", label=f"ATENA run 000 not readable: {e}", group=group, source="error", w=[], F=[]))
-    elif group == "wb20_unit":                                    # the WB2.0 periodic unit in ATENA (user, 29 Nov 2026: "add the curve of the WB2.0 PU from
-        f = ROOT / "atena" / "WCCM2026_runs" / "ATENA_monitors" / "WCCM_Assembly_Unit.csv"   # atena"): its monitors DISP-Z [m] and REACTION [MN]
+    elif group == "wb20_unit":                                    # the WB2.0 periodic unit in ATENA:
+        f = ROOT / "atena" / "WCCM2026_runs" / "ATENA_monitors" / "WCCM_Assembly_Unit.csv"   # its monitors DISP-Z [m] and REACTION [MN]
         try:                                                     # at monitor set 2, both negative downward, read as the WCCM notebook reads them
             w, F = atena_monitor(f, "DISP-Z", "REACTION")         # (01_plot_read_atena_monitors.ipynb: x -1000, the reaction as it is, no factor)
             out.append(dict(id=f"atena:{group}", label="ATENA simulation, WB2.0 periodic unit (WCCM_Assembly_Unit, NL 1, t 15 mm)", group=group,
@@ -180,8 +176,8 @@ def references(group):
         except Exception as e:
             out.append(dict(id=f"err:{group}", label=f"ATENA periodic unit not readable: {e}", group=group, source="error", w=[], F=[]))
         f = ROOT / "atena" / "WCCM2026_runs" / "ATENA_monitors" / "WCCM_000.csv"   # the module of the same unit, WCCM run 000 (NL 1, t 15 mm), as the
-        try:                                                     # WCCM notebook draws it beside the unit (user, 29 Nov 2026: "did you also add the
-            w, F = atena_monitor(f, "DISP", "REACTION")           # WCCM_000? not the 010")
+        try:                                                     # WCCM notebook draws it beside the unit
+            w, F = atena_monitor(f, "DISP", "REACTION")
             out.append(dict(id=f"atena:{group}:wccm000", label="ATENA simulation, WB2.0 module (WCCM run 000, NL 1, t 15 mm)", group=group,
                             source="atena", w=w, F=F))
         except Exception as e:
@@ -296,7 +292,7 @@ def listing(out_dir):
             if tag:                                                               # every run's legend starts with its element (21 Nov 2026)
                 import re
                 r["label"] = f"[{tag}] " + re.sub(rf"\b{re.escape(tag.split()[0])}(\s*p\s*=\s*2)?\b\s*", "", r["label"], count=1, flags=re.I).strip()
-            if r.get("seconds"):                                                  # how long the run took, in every legend (user, 17 Nov 2026)
+            if r.get("seconds"):                                                  # how long the run took, in every legend
                 sec = int(round(float(r["seconds"])))
                 t = "%dh%02dm%02ds" % (sec // 3600, sec % 3600 // 60, sec % 60)
                 if t not in r["label"]:                                           # a label renamed on the page may carry it already

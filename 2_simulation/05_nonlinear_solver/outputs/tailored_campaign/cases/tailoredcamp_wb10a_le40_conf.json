@@ -282,7 +282,7 @@
  },
  "preset": "wb10_assembly",
  "title": "WB1.0 \u00b7 2 \u00d7 2 assembly as tested (WB_1, WB_2), quarter, conforming",
- "note": "Tailored mesh campaign, run 3 of 3 (user, 29 Nov 2026: \"It should be only 3 runs\"): WB1.0 2x2 assembly quarter, flat c, conforming mesh (fesolver/conforming_mesh.py) with the 3-D interface layer on the paired Quad9 faces (fesolver/interface3d.py), frictionless, no tension, K_nn = 10 E / h, discrete bolts (d_head 30), the full test: 80 steps to w 40 mm, tol 5 %, 1 Hex27 layer, l_e 40 (38.1), perfect bond; F_0 with the layer's own law.",
+ "note": "Tailored mesh campaign, run 3 of 3: WB1.0 2x2 assembly quarter, flat c, conforming mesh (fesolver/conforming_mesh.py) with the 3-D interface layer on the paired Quad9 faces (fesolver/interface3d.py), frictionless, no tension, K_nn = 10 E / h, discrete bolts (d_head 30), the full test: 80 steps to w 40 mm, tol 5 %, 1 Hex27 layer, l_e 40 (38.1), perfect bond; F_0 with the layer's own law.",
  "source": "geometry WB1.0.stp and wb10_parameters.json (the measured neighbour), fesolver/real_assembly.py; test setup 90_Papers/01_JP_Design/nc_review (make_test_setup.py); tests 09_Experimental/WB1.0/Assembly WB_1, WB_2",
  "mesh_profile": "tailored",
  "joint": "conforming",

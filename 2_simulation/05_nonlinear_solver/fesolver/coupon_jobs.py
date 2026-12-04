@@ -1,5 +1,4 @@
-"""The coupons as jobs (user, 3 Nov 2026: "give me the options to change the material by myself and run it again manual in the html and you need to save it as a cache,
-like a job"). One job is one law, one element and one set of parameters on both coupons, in calibration/WB2.0-LC3/coupon_jobs/<id>/: job.json, status.json, the runs of
+"""The coupons as jobs. One job is one law, one element and one set of parameters on both coupons, in calibration/WB2.0-LC3/coupon_jobs/<id>/: job.json, status.json, the runs of
 outputs/run_bending.py and <kind>_results.json for the page. The id is a hash of the parameters, so the same input never runs twice.
 
 submit(p): the job of the parameters p, started in a process of its own unless it is on the disk, so that it outlives the kernel. listing(): all jobs with their status and curves.
@@ -29,7 +28,7 @@ ELEMENTS = {"w12s9e": ("wedge 12, 3 x 9 Simpson, enhanced", ["shell=3x9se"]), "w
 LAWS = {"m7": "M7", "c2": "Cementitious2"}
 
 #: key, label, unit, default: the parameters of a job, the same for both laws; s_F and the band act where the law has them. The defaults: the common set of the tension coupons, outputs/tension_calibration.py
-#: 16 Nov 2026 (user: "it is cracking too late, reduce fctm", "and ajust the E of the textile", "so each matches the mean of experiments"): f_t and E_r
+#: 16 Nov 2026: f_t and E_r
 #: fitted on both coupons on the TET10 FE (G_F 0.95 held, f_ru at the textile's failure strain 1.449 %): the section model's minimax gave
 #: f_t 2.99, E_r 105 GPa; on the FE, Cementitious2: tension 5.4 %, bending 4.7 % (f_t 2.49: 6.8 / 6.2 %, E_r 115 GPa: 6.6 / 3.0 %). Before: 4.45, 110 GPa, 1578.6.
 PARAMS = [("E", "E", "MPa", 33500.0), ("f_c", "f_c", "MPa", 89.5), ("f_t", "f_t, mean", "MPa", 2.99), ("m", "Weibull modulus of f_t, 0 = uniform", "-", 0.0), ("l_f", "strip of the f_t field along x, 0 = per element", "mm", 30.0), ("seed", "seed of the field", "-", 0),
@@ -44,12 +43,12 @@ PARAMS = [("E", "E", "MPa", 33500.0), ("f_c", "f_c", "MPa", 89.5), ("f_t", "f_t,
 OFF = ("s_T", "G_c")                                      # not in the hash without a spacing: the jobs from before them keep their ids
 #: the stepping of the jobs before 16 Nov 2026 (2 mm steps after w = 2 mm, no halving): in the hash only when it differs, so those jobs keep their ids
 LEGACY = {"dw": 2.0, "substep": 0.0, "consistent": 1.0, "l_e": 30.0, "max_it": 40.0, "nostall": 0.0, "equiv": 0.0, "gnl": 0.0}
-# 19 Nov 2026 (user: "why my M7 tension coupon is bending? it should only stretch"): once a crack runs through the 15 mm the section holds
+# 19 Nov 2026: once a crack runs through the 15 mm the section holds
 # by the rovings alone, on the mid-plane (z_r = h/2), a hinge; several cracks make a chain of hinges that bows sideways at no cost in a
 # geometrically linear run (M7 job m7_tet4_4db6fe1d6d: 7.5 mm at mid-length at 3.8 mm of elongation, 5 to 13 mm in every M7 job that
 # reached the rovings). The pull of the rovings straightens the chain only with the geometric nonlinearity: gnl 1 for the tension coupon
 # (TET; the wedges have no Total Lagrangian form), and the grips hold both ends across (outputs/run_bending.py).
-# 16 Nov 2026 (user: "use TET, because the module also use tet"): TET10 with 4 Gauss points at the l_e of the WB2.0 module, as the Simulation's nlrun; and the wedge test
+# 16 Nov 2026: TET10 with 4 Gauss points at the l_e of the WB2.0 module, as the Simulation's nlrun; and the wedge test
 # D (scratchpad conv/): without the stall rule and with up to 150 iterations the secant reached 18 mm with 6 of 72 steps out of equilibrium (the job: 37 of 126).
 # 16 Nov 2026, bending coupon of Cementitious2 to 16 mm (scratchpad conv/): the consistent tangent broke down at w = 14 mm for good (430 -> 738 N,
 # the same with halving to 1/32, and also without the spacing law at 12 mm); with the secant only the steps without equilibrium stay single and

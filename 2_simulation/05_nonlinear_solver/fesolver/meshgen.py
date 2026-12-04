@@ -1,7 +1,7 @@
 """Small mesh helpers for the notebooks and the tests: a structured box of ten-node tetrahedra (tension coupon, bending
 beam) and node selections on planes and boxes.
 
-Since 27 Nov 2026 without gmsh (user: "Remove Gmsh, we will not use it"): the box is the structured Hex20 box of
+Since 27 Nov 2026 without gmsh: the box is the structured Hex20 box of
 fesolver/hex20.py cut into TET10 by swept_mesh.tets_of_hexes (two prisms per hexahedron, three tetrahedra per prism, the
 diagonals through the smallest node number), the node order of fesolver.elements (corners 0-3, mids 4:(0,1) 5:(1,2) 6:(0,2)
 7:(0,3) 8:(2,3) 9:(1,3)), every element of positive volume."""

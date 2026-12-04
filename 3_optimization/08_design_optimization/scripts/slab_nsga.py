@@ -2,7 +2,7 @@
 carbon f [kg CO2-eq/m2] and the quasi-permanent deflection w_qp [mm], subject to g_1 ULS and g_3 to g_5, every design on the real M-k (no surrogate).
 
 Outer vector, integer steps:  x = (n_x, n_y, L_z, e_x, n_E, A_f), n_E the most extra layers a module may take; h is not searched, it is the thinnest
-                              castable plate of the geometry (least_h) and the extra layers get their room from e_h (user, 2026-11-09).
+                              castable plate of the geometry (least_h) and the extra layers get their room from e_h.
 Inner level, per design:      slab_capacity.evaluate, the fewest extra layers n_E,i and the widest grid s_F,i of every module i in the ULS band,
                               as in the guided search, so that both searches answer the same problem and their results can be compared.
 
@@ -61,8 +61,8 @@ def values(x):
 
 @functools.lru_cache(maxsize=None)
 def least_h(L_z, e_x, n_x, n_y, A_f):
-    """The thinnest castable plate h >= h_min of a geometry, without extra layers: h is not searched (user, 2026-11-09, "minimize h as much as
-    possible, if you need more space at e_x increase e_h"); the extra layers of the strip get their room from e_h alone. None if no h of the interval casts."""
+    """The thinnest castable plate h >= h_min of a geometry, without extra layers: h is not searched but kept
+    as small as possible; the extra layers of the strip get their room from e_h alone. None if no h of the interval casts."""
     return next((float(v) for v in np.arange(sc.H_MIN, sc.H_MAX + 1e-9, sg.H_STEP) if sg.buildable(sg.design(L_z, float(v), e_x, n_x, n_y, 0, A_f))), None)
 
 

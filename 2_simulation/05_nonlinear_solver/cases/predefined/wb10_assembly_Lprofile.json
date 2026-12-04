@@ -271,5 +271,5 @@
  "preset": "wb10_assembly_Lprofile",
  "title": "WB1.0 \u00b7 2 \u00d7 2 assembly on L-profiles (last E row pinned at its outer bottom edges), quarter",
  "note": "wb10_assembly with the bearing strips replaced by the outer bottom edges of the E modules of the last row, held in x, y, z and free to rotate (an L-profile under the end); stacking, bolts, load on the web tops and material as wb10_assembly. Not run yet.",
- "source": "as wb10_assembly; supports: the outer bottom edges of the last row of E modules, pinned (user, 28 Nov 2026)"
+ "source": "as wb10_assembly; supports: the outer bottom edges of the last row of E modules, pinned"
 }

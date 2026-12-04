@@ -1,5 +1,4 @@
-"""Path-dependent direct differentiation (DDM) of the nonlinear F-w curve with respect to a design parameter p (iteration 2, step 3;
-user, 29 Nov 2026: "why do we use secant and not consistent tangent?", "focus on the M7").
+"""Path-dependent direct differentiation (DDM) of the nonlinear F-w curve with respect to a design parameter p (iteration 2, step 3).
 
 The discrete problem of step n: R_n(u_n, X(p), h_{n-1}(p)) = f_int(u_n; X, h_{n-1}) + f_rov(u_n; X) - lam_n f_ext - f_0(X) = 0 on the
 reduced space u = T q + lam g, with the history h_{n-1} committed at the end of step n-1 and the implicit update inside the step

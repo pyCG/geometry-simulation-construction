@@ -194,8 +194,7 @@ def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
     app.mount("/geo/facade", _facade_page.create_app())
     finder = {}
 
-    # the backward page of the symmetric assembly as the one of the façade (user, 19 Nov 2026: "the backward interface of the symmetric
-    # should be like the one from the façade, with the 3d visualization"): the static plan and module drawings of the finder give way to
+    # the backward page of the symmetric assembly as the one of the façade: the static plan and module drawings of the finder give way to
     # the forward page's 3D view in the panel of the selected assembly; every design the finder shows (a row, the family sliders e_x, e_y,
     # the kind TM, TMS, TMSE) is built there, assembly or module
     FINDER_3D = """<style>.views{display:none!important} #symview{display:block;width:100%;height:620px;border:1px solid #d5dde6;border-radius:6px;background:#fff;margin-top:6px}
@@ -385,8 +384,7 @@ def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
         _th.Thread(target=work, daemon=True).start()
         return dict(task=t["id"])
 
-    # ---- the MDO's designs as FE simulations of the single module, in rounds MDO_k (wbpipe.mdo_batch; user, 27 Nov 2026: "You should use the
-    # WB-workflow app for that, not the tokens"): the dialog "simulate designs" of the MDO tab
+    # ---- the MDO's designs as FE simulations of the single module, in rounds MDO_k (wbpipe.mdo_batch): the dialog "simulate designs" of the MDO tab
     from . import mdo_batch as _mb
 
     @app.get("/mdo_batch/sources")
@@ -468,7 +466,7 @@ def create_app(run_dir: Path, config: str | None = None) -> FastAPI:
     @app.post("/stop_run")
     def stop_run(body: dict = Body(...)):
         """Stop a nonlinear run the app did not start itself (python -m wbpipe.record_nl or fesolver.nlrun, by its case name): its
-        process ends, the steps it finished stay in <name>_nl_meta.json, its status says stopped (user, 19 Nov 2026)."""
+        process ends, the steps it finished stay in <name>_nl_meta.json, its status says stopped."""
         import signal
         import subprocess
         name = str(body.get("name") or "")

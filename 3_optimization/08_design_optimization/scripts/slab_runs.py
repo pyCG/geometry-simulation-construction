@@ -1,4 +1,4 @@
-"""slab_runs - the searches of the page, each kept with its inputs so that it can be opened, run again or removed (user, 2026-11-09).
+"""slab_runs - the searches of the page, each kept with its inputs so that it can be opened, run again or removed.
 
     output/Slab_Comparison/runs/<id>/run.json            inputs, method, state, progress, time, the best design once opened
                                     family.csv, family_w.npy, family_search.json, family.csv.log    what the search writes
@@ -27,8 +27,8 @@ ROOT = os.path.join(sc.OUTPUT_DIR, "runs")
 SCRIPTS = dict(guided=["slab_guided.py"], nsga=["slab_pareto.py"], ga=["slab_single.py", "ga"], sa=["slab_single.py", "sa"])
 METHODS = dict(guided="guided", nsga="NSGA-II", ga="GA", sa="SA")
 STORED = "stored"              # the id prefix of a search stored before the list
-NAMES = "names.json"           # the names of the stored searches, which have no run.json (user, 2026-11-15)
-HIDDEN = "hidden.json"         # stored searches taken off the list, their files kept (user, 2026-11-15)
+NAMES = "names.json"           # the names of the stored searches, which have no run.json
+HIDDEN = "hidden.json"         # stored searches taken off the list, their files kept
 ARCHIVE = os.path.join(sc.OUTPUT_DIR, "runs_archive")   # runs taken off the list by archive(), moved, not erased
 class _Lock:
     """The lock of the list, for the threads of this process and for every other process that runs the queue (the page server and a notebook
@@ -127,7 +127,7 @@ def changes(values):
 
 
 def auto_name(values, method, label=None, stored=False, with_method=False):
-    """The name a run gets when it is made: floor, reinforcement, the module limits when they are not the defaults (user, 2026-11-15). The method
+    """The name a run gets when it is made: floor, reinforcement, the module limits when they are not the defaults. The method
     is not in the name since 2026-11-16, its row shows it in the selection; with_method gives the earlier names, to rename them."""
     v = dict(slab_inputs.DEFAULTS, **values)
     lx, ly = float(v["L_x"]) / 1000.0, float(v["L_y"]) / 1000.0

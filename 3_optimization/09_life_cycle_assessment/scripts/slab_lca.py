@@ -19,7 +19,7 @@ LEVELS = ("low", "central", "high")
 
 
 def one_gwp(model):
-    """One kg CO2-eq and one price per unit of each material (user, 2026-11-06): low and high take the central value, the ranges of lca_model.yaml stay there as sources."""
+    """One kg CO2-eq and one price per unit of each material: low and high take the central value, the ranges of lca_model.yaml stay there as sources."""
     for group in ("gwp", "price"):
         for v in model[group].values():
             if isinstance(v, dict) and "central" in v:

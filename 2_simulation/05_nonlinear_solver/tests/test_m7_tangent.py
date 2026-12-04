@@ -1,5 +1,5 @@
 """The forward-mode consistent tangent of the M7 update (fesolver/m7_tangent.py) against central finite differences of the same
-implicit update (user, 29 Nov 2026: "focus on the M7"): elastic, tensile softening with the crack band scaling, unloading, reloading,
+implicit update: elastic, tensile softening with the crack band scaling, unloading, reloading,
 compression, the compressive boundary, shear on the frictional boundary, mixed; and one-sided along the step at a branch switch.
 The full study with every state: outputs/sensitivity/m7_tangent_check.py."""
 import sys

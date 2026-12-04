@@ -7,8 +7,7 @@ The case is the one of ``fesolver.run`` with an ``analysis`` entry::
                  "E_r": 114000, "f_ru": 1592.3, "A_warp": 1.85, "A_weft": 0.67,
                  "n_steps": 30, "rupture": true, "set": "WB2.0-LC3, common", "light": false, "geometry": "linear"}
 
-"geometry": "nonlinear" (user, 18 Nov 2026: "the assembly has large deformations ... implement a geometric nonlinearity ... this should
-not be default, the user needs to activate it when he defines the simulation") solves with large displacements and rotations, the
+"geometry": "nonlinear" solves with large displacements and rotations, the
 Total Lagrangian formulation of nonlinear.solve(geometry=...): Green-Lagrange strain into the laws, second Piola-Kirchhoff stress
 out, the initial-stress matrix, the rovings along their current chords, the interface and bearing rows along the current
 normals ("follow_contact": true; off by default, it lost the equilibrium of the WB1.0 quarter from w = 6.5 mm). The strain maps of such a run are Green-Lagrange strains, the stress maps the second Piola-Kirchhoff stress (equal to the
@@ -21,7 +20,7 @@ every module (the solids' ``X_LR``), embedded as truss pieces. Both laws are mad
 update, 4 Gauss points, the secant matrix every iteration, the residual limit 5 %, the best iterate of a step that does
 not converge. An imposed displacement is ramped over the steps, the force loads with it, the self-weight is permanent.
 
-A bolted kind (user, 13 Nov 2026: "include the Cem2 and M7, so we can simulate modules and assemblies") keeps the model of the
+A bolted kind keeps the model of the
 linear run: the holes in the mesh, every bolt as two fastening points with a Timoshenko shank between them, the overlap of the
 plates a frictionless contact, the shank and the head bearing in compression only. The linear run finds the closed part by an
 active set, one factorisation per pass. Here the state changes inside the iterations of the laws, so the unilateral conditions
@@ -53,7 +52,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "outputs"))              # module_calibration: the equivalent constants of both laws
 
 
-STOP_AFTER = 8          # a run stops after this many steps in a row without equilibrium (user, 16 Nov 2026: "it can stops and write in the log that the next 7-8 steps did not converged")
+STOP_AFTER = 8          # a run stops after this many steps in a row without equilibrium
 NO_EQUILIBRIUM = 0.10   # the residual above which a step holds no equilibrium (as fesolver.curves.CONVERGED and coupon_html.CONVERGED)
 
 
@@ -94,7 +93,7 @@ def laws_of(an, X, tets, tick=lambda p, m: None, element=None):
     c2 = q["c2"]
     if law == "c2":
         return Cementitious2(E=E, nu=nu, ft=f_t, fc=-f_c, Gf=G_F, wd=-c2["wd"], fc0=-c2["fc0"], eps_cp=-c2["ecp"], band="volume", crush_at="peak"), float(c2["eps_c1"])
-        # cracked concrete loses capacity: fc_red (0.45) and crush_kills_tension on, the latter at the compressive peak (user 17 Nov 2026)
+        # cracked concrete loses capacity: fc_red (0.45) and crush_kills_tension on, the latter at the compressive peak
     bands = nl.element_bands(X, tets, element)
     f = mc.m7_field(E, f_t, f_c, G_F, np.clip(bands, b_min if b_min > 0.0 else None, b_max if b_max > 0.0 else None) if (b_min > 0.0 or b_max > 0.0) else bands, kn)
     if f is None:
@@ -122,7 +121,7 @@ def imperfection_field(centres, length, seed):
 
 
 def imperfect(law, X, tets, o):
-    """The law with its tensile strength scattered per element (user, 25 Nov 2026: the perfectly symmetric module localises four
+    """The law with its tensile strength scattered per element (the perfectly symmetric module localises four
     cracks at once at a bifurcation, so a small imperfection lets one crack open first): ft_factor = 1 + cov g, g the smooth
     field of imperfection_field, clipped to 1 +- 3 cov. M7 only (its ft_factor per point, tiled per element by the law call)."""
     import dataclasses
@@ -228,8 +227,7 @@ def springs_of(sysm, tie, bearing, kappa_A, n_total, prox=None, facet_contact=Tr
 
 
 def load_schedule(an):
-    """The load factors the run stops at (user, 19 Nov 2026: "add a solver tab in the setup of the simulation, where i can choose
-    the solver and load steps and substeps"): ``analysis.load_steps`` = [{end, substeps}, ...], ``end`` the share of the imposed
+    """The load factors the run stops at: ``analysis.load_steps`` = [{end, substeps}, ...], ``end`` the share of the imposed
     displacement (or of the force loads) reached at the end of the load step, in (0, 1], increasing; each load step goes there in
     ``substeps`` equal increments from the end of the one before, and every substep is solved and recorded (the stations of
     nonlinear.solve's ``schedule``). None without load steps: ``n_steps`` equal steps, as before."""
@@ -255,8 +253,7 @@ SOLVER = dict(method="full", tangent="secant", line_search=True, history="implic
 #: accel, rupture_generations, stop_factor (25 Nov 2026, convergence study of v10): "anderson" = Anderson acceleration of the secant
 #: iteration; "one" = one generation of roving ruptures per step (Reinforcement implicit_rupture=False) instead of the cascade
 #: inside the iterations; stop_factor > 0 stops the run after a step whose residual exceeds stop_factor x tol (ATENA's
-#: STEP_STOP_RESIDUAL factor, 10 in its deck). The defaults are the runs of before, except stop_factor: 10 since 25 Nov 2026
-#: (user: "do all 4 steps then and fix it"), so a run ends at the failure instead of writing steps without equilibrium; 0 = off.
+#: STEP_STOP_RESIDUAL factor, 10 in its deck). The defaults are the runs of before, except stop_factor: 10 since 25 Nov 2026, so a run ends at the failure instead of writing steps without equilibrium; 0 = off.
 #: the computation options of the Solver tab (20 Nov 2026): each one selects an implementation, the first value is the reference that
 #: stays the default. They act through the environment of this process (fe_kernels, eig3 and krylov read it), set by
 #: computation_env() before the solver modules are imported.
@@ -293,8 +290,8 @@ def computation_env(an):
         if v not in COMPUTE[k]:
             raise ValueError(f"analysis.solver.{k} = {v!r}: one of {', '.join(COMPUTE[k])}")
     env = {}
-    dev = an.get("device")                                     # the two solver paths (user, 26 Nov 2026: "only on GPU and only on CPU,
-    if dev not in (None, "cpu", "gpu"):                        # so when I dont have access to GPU, I can run it on CPU")
+    dev = an.get("device")                                     # the two solver paths: only on the GPU or only on the CPU,
+    if dev not in (None, "cpu", "gpu"):                        # so every case also runs on a machine without a GPU
         raise ValueError(f"analysis.device = {dev!r}: cpu or gpu")
     if dev == "gpu":                                           # the GPU-only path: law, strains, force, tangent, cuDSS and rovings
         env.update(FE_DEVICE="gpu", FE_LINSOLVE="cudss", FE_WARP_DEVICE="cuda")   # on the device, the env of combo D1 (fesolver/gpu_newton.py, gpu_place.py)
@@ -350,9 +347,7 @@ def solver_text(an, n_steps, mesh_text="swept TET10"):
 
 
 def bolt_config(case, bolts, solids):
-    """The bolts of a case (user, 19 Nov 2026: "add the bolts discretely with the interface model with the diameter of the bolt
-    like the hole, and the head diameter as an input parameter ... the head of the bolt has an interface with the modules and
-    you need to consider it for the conforming mesh"): ``case["bolt"]`` = {model, d_b, d_head}.
+    """The bolts of a case: ``case["bolt"]`` = {model, d_b, d_head}.
 
       model "discrete" (default): the shank is an elastic Timoshenko beam from the head to the nut, its two ends on the outer
             faces (the exits); it bears on the hole wall (d_b = the hole, no clearance) where it is at that height (the wall
@@ -399,8 +394,7 @@ def discrete_shanks(bolts, bolt_mat, mesh=None):
             S = b["sets"][m]
             S["x_P"] = np.asarray(S["p1"], float).copy()
             if mesh is not None and getattr(mesh, "hole_mesh", None) == "graded":
-                # no washer circle in the mesh (hole_mesh "graded", user 29 Nov 2026: "they still have the O around", asked: "Keep hole,
-                # no ring"): every face of the exit facet near the hole takes the share of its area inside the annulus r_b <= rho <=
+                # no washer circle in the mesh (hole_mesh "graded"): every face of the exit facet near the hole takes the share of its area inside the annulus r_b <= rho <=
                 # r_head (clipped in the plane normal to the axis), so the head bears on the true washer area
                 h = mesh.holes[(m, b["hole"][m])]
                 T = np.asarray(mesh.facet_tris[(m, b["exit_facet"][m])])
@@ -466,13 +460,12 @@ def shank_weights(b, x, d):
 
 
 def contact_load(mesh, entry, beam_dof, n_total, kappa_A):
-    """The load of a rigid beam that can only push (user, 19 Nov 2026: the HEB of the WB1.0 rig is not simulated, the load is
+    """The load of a rigid beam that can only push (the HEB of the WB1.0 rig is not simulated, the load is
     the line of the beam on the web tops, but where the assembly sags more than the beam it stops pushing it down; the
     cylinders were displacement controlled). The beam is one extra node at ``beam_dof`` (its x, y fixed, its z the imposed
     displacement of the entry, ramped); every node P of the loaded facets is tied to it by a one-sided spring along z,
     overlap p = u_Pz - u_Bz (positive while the beam would enter the facet: it pushes with kappa A_P p), open when the
-    facet has sagged below the beam (p < 0: no force, the load goes to the regions still in contact). No bed (user,
-    19 Nov 2026: "ignore the mortar"): run_nl lowers the beam onto the assembly sagged under its weight and the pretension
+    facet has sagged below the beam (p < 0: no force, the load goes to the regions still in contact). No bed: run_nl lowers the beam onto the assembly sagged under its weight and the pretension
     until it touches the highest node; the stiffness per area ``kappa_A`` of the steel on the concrete is the one of the
     interface elements (K_nn). Returns the
     nonlinear.Unilateral, the node of every row and its tributary area."""
@@ -509,9 +502,9 @@ def plate_groups(supports, tol=1.0):
 
 
 def hinge_plates(mesh, by_index, plates, n_total, kappa_A):
-    """The supports of the WB1.0 rig (user, 19 Nov 2026: "the support should be smooth when it is simply supported"): a bearing plate
-    welded on a cylinder along the support line, so the plate turns about that line; "the real supports are plates normal to the
-    surface, so the module is allowed to slide parallel to the plate"). A line support with "hinge": true is one rigid plate against
+    """The supports of the WB1.0 rig: a bearing plate
+    welded on a cylinder along the support line, so the plate turns about that line. The plates are normal to the
+    surface, so the module can slide parallel to them. A line support with "hinge": true is one rigid plate against
     its facet, one extra node per support (``plates[i]["dof"]``: its x slot is the rotation theta about the line, its y, z fixed):
     every node P of the support strip (the band of the line on its facet, constraints.support_basis) rests on the plate by a
     one-sided spring along the outward normal n of the facet, overlap p = u_P . n - theta n . (t x (P - p0)) (positive while the
@@ -586,7 +579,7 @@ def bolt_state(mesh, bolts, bolt_mat, springs, u, f):
 
 
 class SkinLaw:
-    """The smooth fields of the skin (user, 19 Nov 2026: "why are the stresses so spurious? you need to smooth it"), as the coupon pages
+    """The smooth fields of the skin, as the coupon pages
     make them (fesolver.recovery): the strain of every skin node is the linear fit over the patch of the integration points around it
     (Zienkiewicz and Zhu), the stress is the material law at the node, driven by that strain through the steps with a history of its own
     at the band of the node. The mean of the elements at a node, before, mixed with one element through the 15 mm plate the bending
@@ -689,7 +682,7 @@ def run_nl(spec, out_dir, progress=None, verbose=True):
                       mesh_stiffness, n_total_dofs, prepare_bolts, q_base, skin_of, skin_of_any, step_wall_rows)
 
     case = load_case(spec)
-    if case.get("parametric"):                                    # a design p on the base topology (user, 29 Nov 2026: "use it"):
+    if case.get("parametric"):                                    # a design p on the base topology:
         from . import param_run                                   # the mesh X(p) and the frozen rovings, fesolver/param_run.py
         if not param_run.ACTIVE[0]:
             return param_run.run_param(case, out_dir, progress=progress, verbose=verbose)
@@ -865,9 +858,9 @@ def run_nl(spec, out_dir, progress=None, verbose=True):
             # Lagrangian in place of the node-to-surface rows with K_nn
             from .joint_matched import contact_of
             if mesh.joint.get("kind") == "conforming" and an.get("interface_law", "frictionless") != "rigid":
-                # "joint": "conforming" with "interface_law" "frictionless" / "mohr_coulomb" (fesolver/interface3d.py, user 29 Nov 2026:
-                # "this is a 3d interface layer"): the zero-thickness interface element on the paired Quad9 faces, "frictionless" by
-                # default (user, 29 Nov 2026: "drop the AL"); "rigid" keeps the augmented Lagrangian of the pairs (dropped, not used)
+                # "joint": "conforming" with "interface_law" "frictionless" / "mohr_coulomb" (fesolver/interface3d.py): the zero-thickness
+                # interface element on the paired Quad9 faces, "frictionless" by
+                # default; "rigid" keeps the augmented Lagrangian of the pairs (dropped, not used)
                 from .interface3d import members_of
                 springs["contact"], springs["contact_shear"] = members_of(mesh, sysm, n_all, an, K_c, log=lambda m: log(f"[{hms(time.time() - t0)}] {m}", flush=True))
             else:
@@ -887,7 +880,7 @@ def run_nl(spec, out_dir, progress=None, verbose=True):
         if F_p:                                               # the initial force of the shanks: the plates compress under the heads, a shank keeps a part of it
             tick(8.5, "pretension: the initial force of the shanks on the elastic state")
             K0 = (sp.block_diag([mesh_stiffness(mesh, float(an["E"]), float(an["nu"])), sp.csr_matrix((n_all - n3, n_all - n3))]) + Kx).tocsr()
-            # "joint": "conforming" (user, 29 Nov 2026: "i want conforming mesh all across the symmetric waterbomb"; review I1): the
+            # "joint": "conforming" (review I1): the
             # calibration with the joint by its own law (pretension_joint "own", interface3d.elastic_with_joint), the rest as before;
             # every other joint, or "elastic": all springs by their elastic tangents as before
             own = (getattr(mesh, "joint", None) or {}).get("kind") == "conforming" and an.get("pretension_joint", "own") == "own"
@@ -916,8 +909,8 @@ def run_nl(spec, out_dir, progress=None, verbose=True):
     if plate_springs and extra is None:                           # an assembly without bolts on hinged supports
         extra = dict(n=n_all - n3, K=K_th, springs=list(plate_springs))
     if beam is not None:                                          # the beam rows join the other one-sided springs
-        if f0 is not None:                                        # the beam is lowered onto the assembly as it hangs under its weight and the pretension (no bed,
-            tick(8.7, "the beam: the elastic state under the self-weight and the pretension, the beam lowered onto it")    # user 19 Nov 2026: "ignore the mortar")
+        if f0 is not None:                                        # the beam is lowered onto the assembly as it hangs under its weight and the pretension (no bed)
+            tick(8.7, "the beam: the elastic state under the self-weight and the pretension, the beam lowered onto it")
             K0 = sp.block_diag([mesh_stiffness(mesh, float(an["E"]), float(an["nu"])), sp.csr_matrix((n_all - n3, n_all - n3))]).tocsr()
             own = (getattr(mesh, "joint", None) or {}).get("kind") == "conforming" and an.get("pretension_joint", "own") == "own"
             jm = []
@@ -940,7 +933,7 @@ def run_nl(spec, out_dir, progress=None, verbose=True):
         extra = extra or dict(n=n_all - n3, K=None, springs=[])
         extra["springs"] = list(extra["springs"]) + [beam]
     if float(an.get("K_min_ratio", 0.0)) > 0.0 and extra is not None:
-        # (user, 29 Nov 2026: "you need to regularize, like in atena"): the open rows keep K_min_ratio x their stiffness
+        # the open rows keep K_min_ratio x their stiffness
         n_m = nl.set_min_stiffness(extra["springs"], an["K_min_ratio"])
         log(f"[{hms(time.time() - t0)}] open contact and interface rows keep {float(an['K_min_ratio']):g} x their normal stiffness "
             f"(ATENA's K_nn,min), {n_m} members", flush=True)
@@ -965,7 +958,7 @@ def run_nl(spec, out_dir, progress=None, verbose=True):
     piece_mode = str(an.get("roving_pieces", "host" if hexmesh else "step"))
     reinf = nl.Reinforcement(X, tets, bars, E_r=E_r, f_y=f_ru, eps_y=f_ru / E_r, step=float(an.get("piece", 10.0)), element=element, pieces=piece_mode,
                             implicit_rupture=sv["implicit_rupture"], rupture_w=float(an.get("rupture_w", 0.0)),
-                            # analysis.bond "perfect" (as before) or "slip" with analysis.bond_law (nonlinear.BondLaw) (user, 28 Nov 2026: "roving bond-slip")
+                            # analysis.bond "perfect" (as before) or "slip" with analysis.bond_law (nonlinear.BondLaw)
                             **({"bond": "slip", "bond_law": an.get("bond_law")} if an.get("bond", "perfect") == "slip" else {}),
                             # analysis.roving_outside "tie" (as before) or "drop": the pieces with an end outside the solid left out (28 Nov 2026)
                             **({"outside": "drop"} if an.get("roving_outside", "tie") == "drop" else {}),
@@ -1130,8 +1123,7 @@ def run_nl(spec, out_dir, progress=None, verbose=True):
     tick(10, f"solving: {len(tets)} {el_name}, {reinf.n_pieces} roving pieces, {T.shape[1]} retained dofs of {n_all}"
          + (f", {len(bolts)} bolts, {sum(q.n_rows for q in extra['springs'])} unilateral nodes" if bolts else ""), step=0, n_steps=n_steps)
     log(f"[{hms(time.time() - t0)}] solver: " + solver_text(an, n_steps, mesh_text), flush=True)
-    # path following and the band per Gauss point (user, 28 Nov 2026: "add path following past the peak", "crack band per Gauss point
-    # for Hex27"): analysis.control None (the load factor of every step given, as before) or "arclength", analysis.arc its options
+    # path following and the band per Gauss point: analysis.control None (the load factor of every step given, as before) or "arclength", analysis.arc its options
     # (nonlinear.solve), analysis.band "element" (as before) or "point"; both in the meta of the run
     meta["control"] = an.get("control") or "given"; meta["band"] = str(an.get("band", "element"))
     nl.solve(X, tets, law, {}, fext=fext, f0=f0, reinf=reinf, n_steps=n_steps, schedule=schedule, max_iter=int(an.get("max_iter", 40)), tol=float(an.get("tol", 5e-2)),

@@ -1,6 +1,5 @@
 """A nonlinear run of a design p through the fixed-topology mesh X(p) (fesolver/param_mesh.py) and the frozen roving pieces
-(fesolver/param_rovings.py), for the design sensitivities (user, 29 Nov 2026: "use it", "it should be already integrated in the
-workflow").
+(fesolver/param_rovings.py), for the design sensitivities.
 
 What it does, in plain words
   The case gets the key "parametric" = {"topology": <npz of param_mesh.topology + param_rovings.freeze>, "p": {...}, "coupling":
@@ -46,7 +45,7 @@ def base_case(path=BASE_CASE, name="sens_wb10q_le40_p0"):
     p = case["parameters"]
     case["parameters"] = dict(p, c=float(flat_c(float(p["a"]), float(p["gamma"]))))
     case["name"] = name
-    case["note"] = (case.get("note", "") + " Design sensitivities (user, 29 Nov 2026: \"use it\"): the flat module, "
+    case["note"] = (case.get("note", "") + " Design sensitivities: the flat module, "
                     "c = c_flat(a, gamma).").strip()
     return case
 

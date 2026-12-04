@@ -62,13 +62,13 @@ class Cementitious2:
     crush_at: str = "elastic"   # where that rule acts: "elastic" = past fc0/E (ATENA); "peak" = past the compressive peak, total strain
                                 # fc/E + eps_cp, i.e. crushed. "peak" for the constants equivalent to M7, whose fc0 is 5 to 11 % of fc
                                 # (outputs/material_equivalence.json): at fc0/E the rule would act at 0.14 per mille, over every compressed
-                                # point long before crushing (user 17 Nov 2026: cracked and crushed concrete lose their capacity)
+                                # point long before crushing (cracked and crushed concrete lose their capacity)
     band: str = "projected"     # crack band: "projected" = element size projected into the crack direction (ATENA Fig. 2-20),
                                 # per frame direction; "volume" = (6 V_e)^(1/3) for every direction
     fc_red: float = 0.45        # ATENA FC_REDUCTION r_c^lim (Theory Eq. 2.78): compressive strength of a cracked point
                                 # scaled by r_c = 1/(0.8 + 170 eps_1) >= r_c^lim, eps_1 the largest fracturing strain; None = off.
                                 # 0.45: the limit Kollegger et al. 1988 derived for concrete reinforced with a fine mesh (ATENA Theory
-                                # Sec. 2.1.8), the textile grids; cracked concrete loses capacity (user, 17 Nov 2026: "turn it all")
+                                # Sec. 2.1.8), the textile grids; cracked concrete loses capacity
     form: str = "sqrt"          # secant matrix of the cracked point in its frame: "compliance" = ATENA's (Rots & Blaauwendraad,
                                 # Theory after Eq. 2.48): D_s = (C_e + diag(c_i))^-1 with the crack compliance c_i = (1 - r_i)/(r_i E)
                                 # on the normals only, the elastic Poisson coupling untouched; "sqrt" = orthotropic-damage form with

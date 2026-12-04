@@ -1,6 +1,6 @@
 # LCA and material-cost coefficients of the slab comparison, 6 x 6 m residential floor.
 # Boundary: cradle to gate A1-A3, materials only. No formwork, moulds, labour, transport or end of life.
-# The coefficients are ASSUMED (user decision, 2026-11-04). "seen" names a value found in a search result
+# The coefficients are ASSUMED. "seen" names a value found in a search result
 # that supports the assumption; it was read from the result text, not from the primary document.
 # central is used for the headline, low and high for the band. Read by scripts/slab_lca.py (stage 09), used by the MDO of stage 08.
 # The constants in 12_MDO/scripts/0000_MAIN_CONTROL.py are not replaced: the papers depend on them.
@@ -23,7 +23,7 @@ gwp:   # kg CO2-eq per unit
     low: 136.2
     central: 136.2
     high: 136.2
-    seen: "own input since 2026-11-06 (user), not a function of C30/37; start value 136.2, the earlier 0.6 x C30/37"
+    seen: "own input since 2026-11-06, not a function of C30/37; start value 136.2, the earlier 0.6 x C30/37"
   rc_concrete_low_carbon:
     unit: m3
     low: 162.0
@@ -111,7 +111,7 @@ textile:   # one layer of the impregnated carbon textile
   warp_tex: 3200.0
   weft_tex: 800.0
   spacing_mm: 12.7
-  rho_fibre_kg_m3: 1730.0   # 3200 tex over the warp roving area 1.85 mm2 of the dataset (user, 2026-11-06), the A_warp of the section model
+  rho_fibre_kg_m3: 1730.0   # 3200 tex over the warp roving area 1.85 mm2 of the dataset, the A_warp of the section model
   fibre_volume_fraction: 0.55   # calibrated on the measured WB 2.0 strands
   rho_resin_kg_m3: 1150.0   # assumed
 

@@ -1,5 +1,4 @@
-"""The saved geometries of the Geometry tab (user, 19 Nov 2026: "a button to reset and set the geometry to default, and save
-predefined geometries in a list, like WB1.0 and WB2.0"), one list per page:
+"""The saved geometries of the Geometry tab, one list per page:
 
 sym     the forward page (waterbomb.symmetric.module_page): its own presets, 01_Symmetric_Waterbomb/presets/<name>.json, so the
         page on its own and its notebook list the same ones (WB2.0, WB1.0 seeded there);

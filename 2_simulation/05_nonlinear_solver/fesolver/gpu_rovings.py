@@ -101,8 +101,7 @@ class DeviceRovings:
             raise ValueError("gpu_rovings: the geometrically nonlinear rovings stay on the host")
         if getattr(reinf, "rupture_w", 0.0) > 0.0:
             raise ValueError("gpu_rovings: the gradual rupture (rupture_w > 0) stays on the host")
-        # the options of nonlinear.Reinforcement of 28 Nov 2026 (user, 28 Nov 2026: "the whole simulation need to run on two versions,
-        # complete on CPU or complete on GPU"): compression="elastic" in _stiff_k; bond="slip": the pieces carry the two slip dofs
+        # the options of nonlinear.Reinforcement of 28 Nov 2026: compression="elastic" in _stiff_k; bond="slip": the pieces carry the two slip dofs
         # of their ends in fi / fw (the same kernels), the bond springs are fesolver/gpu_members.DeviceBond
         if getattr(reinf, "compression", "soft") not in ("soft", "elastic"):
             raise ValueError(f"gpu_rovings: compression {reinf.compression!r}")

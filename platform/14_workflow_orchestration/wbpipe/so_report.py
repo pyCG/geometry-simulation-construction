@@ -1,7 +1,6 @@
 """The report of the surrogate optimisation (notebooks/mk_surrogate.ipynb): the surrogate models the objective and chooses the next simulation.
 
-User, 24 Nov 2026: "rewrite the mk_surrogate ipynb, I want only the optimizer surrogate, not the simulation surrogate, clean it, show the
-mathematics, the objective and how it is set up". The method and the runs are in wbpipe.surrogate_opt; this module draws the figure and the
+The method and the runs are in wbpipe.surrogate_opt; this module draws the figure and the
 tables from its results (runs/surrogate/surrogate_opt/). Figures in LaTeX (wbpipe.fw_figures style), PDF and PNG in
 runs/surrogate/surrogate_opt/report/.
 
@@ -219,8 +218,7 @@ def fig_loop(ctx) -> Path:
 
 
 # ============================================================================================================= M-k only: full vs surrogate
-# User, 24 Nov 2026: "forget the FE, focus only on the M-K, you have the full run of the M-K optimization workflow, then run the surrogate
-# and compare". Full = differential evolution directly on M-k (surrogate_opt.mk_full) and the dense reference (surrogate_opt.mk_optimum);
+# Full = differential evolution directly on M-k (surrogate_opt.mk_full) and the dense reference (surrogate_opt.mk_optimum);
 # surrogate = the loop of Ha and Carstensen on M-k (surrogate_opt.bench). The FE functions above (fig_loop, designs_table) stay unused.
 S_PER_EVAL = 0.41                    # s per M-k evaluation (module built + M-k), measured on the Mac M1 Pro, one core
 
@@ -395,7 +393,7 @@ ORANGE_SO = "#e08a2c"
 
 
 # ------------------------------------------------------------------------------------------------------------- the predicted curve
-# User, 24 Nov 2026: "we need to predict the curve Fcr and wcr and Fmax and wmax", then chose "one surrogate per value": the loop (objective
+# One surrogate per curve value: the loop (objective
 # F_cr / V) and the fixed DoE fit one cubic RBF per curve value on the same simulations (surrogate_opt.curve_study).
 CURVE_SYM = dict(F_cr_kN=r"$F_{cr}$", w_cr_mm=r"$w_{cr}$", F_max_kN=r"$F_{max}$", w_max_mm=r"$w_{max}$")
 

@@ -1,5 +1,4 @@
-"""Patch tests of the zero-thickness 3-D interface element (fesolver/interface3d.py, 29 Nov 2026; user: "so we have node to node
-contact, that is not actually a contact, this is a 3d interface layer"): two Hex27 blocks with coincident interface nodes (the
+"""Patch tests of the zero-thickness 3-D interface element (fesolver/interface3d.py, 29 Nov 2026): two Hex27 blocks with coincident interface nodes (the
 blocks of tests/test_joint_matched.py), the element as node-pair rows with the Gauss-Lobatto weights of the Quad9 faces.
 
   uniform      a uniform pressure through the joint: t = K_nn [[u]] exactly at every node, also on unequal element widths
@@ -303,7 +302,7 @@ def test_history_committed_on_a_best_iterate_increment():
 
 
 def test_atena_failure_friction_kmin_and_fd():
-    """(user, 29 Nov 2026: "the zero thickness should have a mohr coulomb law like atena"): an intact pair keeps its cohesion with
+    """: an intact pair keeps its cohesion with
     f_t = 0 in compression; a pair that opened loses it for good and, open, keeps K_tt,min; force and stiffness of the stick and the
     open states agree with finite differences."""
     from fesolver import nonlinear as nl

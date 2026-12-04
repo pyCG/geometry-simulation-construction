@@ -1,8 +1,7 @@
 """The FE surrogate of the MDO (Part B of notebooks/mdo_surrogate.ipynb), one function per cell: the DoE of the module and the curve GP on
 the M7 runs (v10 model) of the WB-Workflow's DoE campaign.
 
-Moved from 14_Production/wbpipe/gp_steps.py on 27 Nov 2026 (user: "the FE surrogate is based on the M7 ... you can move it to 12, because
-after we solve MK, the next surrogate will be the FE for the MDO"). The GP itself (wbpipe.curve_gp), the DoE (wbpipe.doe) and the FE
+Moved from 14_Production/wbpipe/gp_steps.py on 27 Nov 2026. The GP itself (wbpipe.curve_gp), the DoE (wbpipe.doe) and the FE
 campaign (wbpipe.doe_fe, python -m wbpipe doe) stay in 14_Production (here platform/14_workflow_orchestration), which runs them; this module reads them. Every expensive step is cached
 on disk (platform/14_workflow_orchestration/runs/surrogate/...) and read again unless recalculate=True.
 """

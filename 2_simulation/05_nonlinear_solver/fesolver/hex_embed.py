@@ -1,4 +1,4 @@
-"""The rovings in the swept Hex20 mesh, compiled (user, 21 Nov 2026: "find a way that the Hex20R is faster than TET10").
+"""The rovings in the swept Hex20 mesh, compiled.
 
 The profile of the WB1.0 module (outputs/swept_mesh/hex20_speed.md) put the Hex20R run behind TET10 for two reasons:
 

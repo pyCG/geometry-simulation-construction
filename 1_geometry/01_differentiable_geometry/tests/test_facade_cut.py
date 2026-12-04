@@ -103,7 +103,7 @@ def test_bolts_on_the_half_of_facet_vii(wb):
     f = fc.closed_forms(wb)
     fc.set_facade_bolt(wb, vertical=False)                  # the TMSEB placement: d2 = 0 is kept
     B = fc.bolt_ur(wb)
-    # reference node V, the ridge node of facet VII, e_b 40 mm by default (user, 2026-10-28)
+    # reference node V, the ridge node of facet VII, e_b 40 mm by default
     assert np.allclose(B["X"], [f["x_V"], wb.e_y, f["z"]]) and B["e_b"] == fc.FACADE_BOLT["e_b"] == 40.0
     assert abs(B["v1"] @ B["n"]) < 1e-12 and abs(B["v2"] @ B["n"]) < 1e-12
     # distance e_b from both edges at V, the ridge V-M and the edge to facet VI, in the plane of facet VII
@@ -122,7 +122,7 @@ def test_bolts_on_the_half_of_facet_vii(wb):
 
 
 def test_screws_on_vertical_lines(wb):
-    """Default (user, 2026-11-10): every screw of the façade on a line x = (m + 1/2) S_x, d2 derived,
+    """Default: every screw of the façade on a line x = (m + 1/2) S_x, d2 derived,
     the distance e_b to the ridge V-M kept."""
     from waterbomb.symmetric import facade_view as fv
     fc.set_facade_bolt(wb)
@@ -210,7 +210,7 @@ def test_fixing_closed_forms(wb):
 
 
 def test_facade_is_the_modules_and_their_screws():
-    """No brackets and no bars by default (user, 2026-10-28); the fixing is built only when asked for."""
+    """No brackets and no bars by default; the fixing is built only when asked for."""
     from waterbomb.symmetric import facade_view as fv
     d = fv.scene_query({})
     assert "error" not in d and d["fix"] == [] and d["rails"] == [] and len(d["bolts"]) == 32

@@ -1,6 +1,6 @@
 """Stage 4, web: the page of the run (wbpipe.web, vtk.js under our own controls) and the F-w figure of every FE design.
 
-ParaView was removed on 26 Nov 2026 (user: "Do we need Paraview? Is it inside the WB-Workflow Web? if not, remove it."): the web
+ParaView was removed on 26 Nov 2026: the web
 page already shows every design's fields, rovings, cracks and boundary conditions, so the VTK files, the pvpython renders of the
 report and the GUI scripts are gone. The raw fields of the solver stage (fields/<design>/skin.npz, steps.npz, rovings.npz,
 cracks.npz) stay the source of the page, so a change of the page never needs a new FE run.

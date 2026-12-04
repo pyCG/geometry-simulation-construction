@@ -1,5 +1,4 @@
-"""WB1.0 with M7 (secant) on the tailored meshes, against the module tests (user, 29 Nov 2026: "run the WB1.0 with the new tet and hex
-conforming for the WB1.0 material and the single module and periodic unit, compare both with experiments, using m7 of course").
+"""WB1.0 with M7 (secant) on the tailored meshes, against the module tests.
 
 Runs (simulations/, the WB1.0 material of the M7 comparison, set "WB1.0 ATENA deck"; l_e 40 -> 38.1 mm, one element layer):
   module quarter  Hex27T  m7cmp_wb10q_secant_noedge           TET10T  m7cmp_wb10q_TET10T_secant_noedge (quad plan cut) and

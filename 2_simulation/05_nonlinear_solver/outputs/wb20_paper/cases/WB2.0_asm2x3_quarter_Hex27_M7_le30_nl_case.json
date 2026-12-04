@@ -22,7 +22,7 @@
  },
  "title": "WB2.0 \u00b7 2 x 3 TMSEB assembly, quarter (M7, Hex27)",
  "note": "bolted (beam bolts, 5 kN), frictionless interface; supports and load: see outputs/wb20_paper/make_cases.py",
- "paper": "05_JP_Modeling (M7, Hex27, l_e 30; user 27 Nov 2026)",
+ "paper": "05_JP_Modeling (M7, Hex27, l_e 30)",
  "kind": "TMSEB",
  "parameters": {
   "a": 120.0,

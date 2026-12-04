@@ -1,7 +1,6 @@
 """The TET10 mesh of an assembly (step 2 of the README), on the swept mesher of fesolver/swept_mesh.py.
 
-Until 26 Nov 2026 every solid was meshed here with gmsh. Since 27 Nov 2026 (user: "Why the geometry goes to gmesh, if we have
-our own mesh? ... Remove Gmsh, we will not use it") the solver has one mesher, the swept one: the Hex20 columns of every body
+Until 26 Nov 2026 every solid was meshed here with gmsh. Since 27 Nov 2026 the solver has one mesher, the swept one: the Hex20 columns of every body
 (bolt holes as O-grids, the webs sharing their footprint with the module, the steps of the slits tied) and, for TET10, the same
 mesh cut into tetrahedra (swept_mesh.tet10_of). ``mesh_assembly`` and ``mesh_solid`` keep their signatures so every caller
 reads the same mesh object as before: ``AssemblyMesh`` fields (nodes, node_module, tets (T, 10), tet_module, facet_tris

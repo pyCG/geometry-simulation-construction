@@ -1,7 +1,6 @@
 """Isotropic, graded triangles of a plan region: the plan mesh of the "tri" plan (TET10, Gmsh-like) and of the graded bolt patches.
 
-User, 29 Nov 2026: "the parametrized mesh should look like similar the tetmesh from gmesh, it was well organized" (Gmsh was removed on
-27 Nov 2026, user: "Remove Gmsh, we will not use it": so the look, not the program) and "remove the O ring, it is destroying the mesh".
+It replaces Gmsh, which was removed on 27 Nov 2026, and the O-grid rings around the bolt holes.
 
 triangulate(region, segs, h, fixed=(), points=()) meshes a polygon (shapely, holes allowed) in triangles of size h(x):
 

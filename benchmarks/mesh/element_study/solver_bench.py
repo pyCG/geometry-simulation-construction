@@ -1,5 +1,4 @@
-"""Speed and memory of the linear solvers on the reduced systems of the WB1.0 module quarter, M1 CPU (user, 27 Nov 2026: "add it to
-the report, how much memory, how the speed, like a senior nvidia").
+"""Speed and memory of the linear solvers on the reduced systems of the WB1.0 module quarter, M1 CPU.
 
 The linear study of run_study.py timed every solver once at l_e 20 mm. This benchmark follows the timing rules of the GPU work
 (15_GPU_FEM): a warm-up run that is discarded, then repeats with median and min-max, the phases timed apart, the true residual checked,

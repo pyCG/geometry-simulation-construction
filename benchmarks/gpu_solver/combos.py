@@ -33,9 +33,9 @@ from fesolver import gpu_solvers as gs  # noqa: E402
 CASE = "WB1.0_module_Hex20R_M7_fast_nl_case.json"     # the v10 module (simulations/; copied into the cluster tree's outputs/gpu/cases)
 NAME = "WB1.0_module_Hex20R_M7_fast"
 CAP_FACTOR = 3.0
-# the short list (fits about 0.8 GPU-h with the phase profile; coordinator, 24 Nov 2026) and the full list
+# the short list (fits about 0.8 GPU-h with the phase profile; 24 Nov 2026) and the full list
 SHORT = ["D1", "D2", "K01", "K03", "K05", "K09", "K17", "K33", "K49", "S1"]
-# the first list (coordinator's selection from the measured evidence, outputs/gpu/selection/factorial_selection.pdf, 24 Nov 2026):
+# the first list (selected from the measured evidence, outputs/gpu/selection/factorial_selection.pdf, 24 Nov 2026):
 # on v10 now D1, D2, K01, K03, K05 and the placement study; K02, K04, K06-K16 dropped (dominated or failed); K17-K64 and S1-S4 later
 # (multi-GPU, assemblies, consistent tangent), their runs deferred
 FIRST = ["D1", "D2", "K01", "K03", "K05"]

@@ -49,7 +49,7 @@ input[type=number],input[type=text],select{font:inherit;font-size:13px;padding:2
 input[type=number]{width:64px}
 button.red{border-color:#cc071e;color:#cc071e;font-weight:bold;padding:5px 16px} button.red:hover{background:#fbeeee}
 main{display:grid;grid-template-columns:minmax(440px,1.5fr) minmax(360px,1fr);gap:12px;padding:12px 16px}
-#page-pre main{grid-template-columns:minmax(360px,1fr) minmax(440px,1.5fr)} #page-pre main>div:first-child{order:2} #page-pre main>div:nth-child(2){order:1}    /* the menu and its panels on the left, the view on the right (user, 19 Nov 2026) */
+#page-pre main{grid-template-columns:minmax(360px,1fr) minmax(440px,1.5fr)} #page-pre main>div:first-child{order:2} #page-pre main>div:nth-child(2){order:1}    /* the menu and its panels on the left, the view on the right */
 main>div:first-child{position:sticky;top:8px;align-self:start}
 main table th,main table td{text-align:left}
 main table input[type=number]{width:54px;font-size:11px;padding:1px 3px} main table select.ldt{font-size:11px;padding:1px 2px}
@@ -242,7 +242,7 @@ __LMFONT__
   </section>
   <section class="panel" data-sub="mesh" hidden>
    <h2>Mesh</h2>
-   <div class="row" style="align-items:flex-start"><div style="display:flex;flex-direction:column;gap:6px"><label class="f" title="the element size in the plan of the plate (user, 29 Nov 2026: "just let a field where i can put the element size and how many elements along the thickness"); the tailored meshes snap it to a whole multiple of the roving spacing"><span>element size l<sub>e</sub> [mm]</span><input id="le" type="number" step="1" min="1"></label>
+   <div class="row" style="align-items:flex-start"><div style="display:flex;flex-direction:column;gap:6px"><label class="f" title="the element size in the plan of the plate; the tailored meshes snap it to a whole multiple of the roving spacing"><span>element size l<sub>e</sub> [mm]</span><input id="le" type="number" step="1" min="1"></label>
     <label class="f" id="meshlayersbox" title="elements through the thickness h of the plate, every element type (the reduced Hex20R needs at least 2; TET10: the swept columns of n layers cut into tetrahedra)"><span>elements through the thickness n</span><input id="meshlayers" type="number" step="1" min="1" max="8" style="width:60px"></label></div>
     <div id="meshsketch" style="flex:1;min-width:360px;max-width:620px"></div></div>
    <div class="row"><label class="f" title="the element of the mesh, as the tags of the results"><span>mesh</span><select id="mesher"><option value="tet10">TET10 (swept columns cut into tetrahedra)</option><option value="tet10t">TET10T tailored (the tailored columns cut into tetrahedra)</option><option value="hex20r">Hex20R (2x2x2 Gauss)</option><option value="hex20w">Hex20W (Hex20R, wedge tips)</option><option value="hex20">Hex20 (full 3x3x3 Gauss)</option><option value="hex27">Hex27 (Q2, 3x3x3 Gauss)</option><option value="hex27w">Hex27W (Hex27, wedge tips)</option><option value="hex27t">Hex27T tailored (l_e a multiple of the roving spacing)</option></select></label><label class="f" id="meshsweepbox" title="Direction of the Hex20 columns through the plate: vertical (along z, the default) or along the normal of the plate inside every facet, turning to the vertex columns at its edges (fewer sheared hexahedra on the steep flanks, a worse worst element at the turns)"><span>columns</span><select id="meshsweep"><option value="vertical">vertical</option><option value="normal">along the normal</option></select></label><button class="s" id="meshbtn">mesh the assembly</button><label><input type="checkbox" id="showmesh" checked> show the mesh on the solids</label><label title="Colour every surface face by the scaled Jacobian of its element (1 ideal, 0 flat; Hex20: min over the corners and the Gauss points, TET10: min over the corners) and draw the edges of the elements below the threshold through the solid, so that poor elements inside the module are seen too"><input type="checkbox" id="showq"> element quality</label><label class="f" id="qthrbox" title="Elements below this scaled Jacobian are drawn with their edges (at most 0.5)"><span>below</span><input id="qthr" type="number" step="0.05" min="0" max="0.5" value="0.2" style="width:52px"></label><span class="note" id="qlegend"></span><span class="note" id="meshinfo">no mesh yet: the button meshes the assembly on the server with the element size l<sub>e</sub> of the case</span></div>
@@ -438,7 +438,7 @@ const dropFacet = (m, fi) => { for (const k of loadsOnFacet(m, fi)) C.loads[k].f
 const dropEdge = (m, a, b) => { for (const k of loadsOnEdge(m, a, b)) C.loads[k].edges = C.loads[k].edges.filter(([mm, x, y]) => !(mm === m && Math.min(x, y) === Math.min(a, b) && Math.max(x, y) === Math.max(a, b))); };
 
 // ---- load groups: types, inputs, text -------------------------------------------------------------
-// ---- sketches of the conditions (user, 19 Nov 2026: "sketch how the boundary condition works when we choose them"): one per kind in use,
+// ---- sketches of the conditions: one per kind in use,
 // a section across the support or the loaded line; the model of each: fesolver.constraints (held nodes), fesolver.nlrun (hinge_plates, contact_load)
 const SK = (() => {
   const W = 300, H = 140, BL = "#00549f", GR = "#8a96a3", RD = "#cc071e", GN = "#2e8b57";
@@ -504,11 +504,10 @@ function ldSketches() { const out = [];
   if (C.loads.some(L => L.type === "displacement" && !L.unilateral)) out.push([SK.disp(), "<b>imposed displacement</b>: the loaded nodes follow u exactly, also where the structure would sag more (they are pulled back), so the force can include pulls the rig cannot apply."]);
   if (C.loads.some(L => L.type === "displacement" && L.unilateral)) out.push([SK.push(), "<b>push only</b>: a rigid beam moved by u on the loaded facets, lowered onto the assembly as it hangs; each node is pushed while it touches the beam and free when it sags below it. Nonlinear runs."]);
   return sketchBox(out); }
-// ---- the palette of the conditions, left of the view (user, 19 Nov 2026: "bring the panel to the left side. I need to be able to select
-// the boundary conditions, like an icon, then it expands and shows a bit deeper explanation"): a click selects the kind for what is added
+// ---- the palette of the conditions, left of the view: a click selects the kind for what is added
 // next (the selection with Enter, a line of "Line on a facet") and opens its card
 const BCMODE = {k: null, hinge: false, push: false, ent: null};
-const ENTSVG = {                                                     // the glyphs of the entities (user, 19 Nov 2026: "add icons to the point, line, volume")
+const ENTSVG = {                                                     // the glyphs of the entities
   point: '<svg viewBox="0 0 40 28" width="34" height="24"><polygon points="4,20 24,24 36,10 16,6" fill="#e6e9ee" stroke="#8a96a3"/><circle cx="20" cy="15" r="4" fill="currentColor"/></svg>',
   line: '<svg viewBox="0 0 40 28" width="34" height="24"><polygon points="4,20 24,24 36,10 16,6" fill="#e6e9ee" stroke="#8a96a3"/><line x1="4" y1="20" x2="24" y2="24" stroke="currentColor" stroke-width="3.5"/></svg>',
   surface: '<svg viewBox="0 0 40 28" width="34" height="24"><polygon points="4,20 24,24 36,10 16,6" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="1.5"/></svg>',
@@ -544,7 +543,7 @@ const BCT = [
   {k: "small", unit: "&epsilon; small, linear", g: "geometry", label: "small displacements", gnl: false, sk: () => SK.gnl(false),
    what: "Geometrically linear: strains and equilibrium on the undeformed shape.",
    how: "The small-strain tensor of the displacements; the loads and supports keep their points and directions. Fast and robust; a rotation shows up as a strain, and a chain of cracked sections has no straightening stiffness from the tension.",
-   use: "The assemblies (user, 19 Nov 2026: no geometric nonlinearity on the assembly), most modules."},
+   use: "The assemblies (no geometric nonlinearity on the assembly), most modules."},
   {k: "large", unit: "Green-Lagrange", g: "geometry", label: "large displacements", gnl: true, sk: () => SK.gnl(true),
    what: "Geometrically nonlinear (Total Lagrangian): strains and equilibrium on the deformed shape.",
    how: "Green-Lagrange strain and second Piola-Kirchhoff stress with the initial-stress matrix; the rovings pull along their current chords; supports and loads act on the moving points in their global directions; the interface normals stay undeformed unless asked. A rigid rotation strains nothing, and a tension stiffens the bending out of its line.",
@@ -602,7 +601,7 @@ function bcCounts() { const c = {}; for (const s of C.supports || []) { const k 
   const LK = {plan_load: "plan", pressure: "pres", traction: "trac", edge_load: "edge"}; if ($("selfw") && $("selfw").checked) c.sw = 1;
   for (const L of C.loads || []) { const k = L.type === "displacement" ? (L.unilateral ? "push" : "disp") : LK[L.type]; if (k) c[k] = (c[k] || 0) + 1; } return c; }
 function bcActive(t) { return t.g === "concrete" ? $("law").value === t.law : t.g === "mesh" ? Math.abs(+$("le").value - t.le) < 1e-6 : t.g === "geometry" ? $("gnl").checked === t.gnl : false; }
-function bcPalette() { const n = bcCounts();                            // supports and loads in their own windows (user, 19 Nov 2026), the others in one
+function bcPalette() { const n = bcCounts();                            // supports and loads in their own windows, the others in one
   const boxOf = g => CUR_SUB === "bc" ? (g === "support" ? "bcpal_sup" : "bcpal_load") : "bcpal", html = {};
   for (const g of SUBGROUPS[CUR_SUB] || []) { const id = boxOf(g); let h = CUR_SUB === "bc" ? "" : `<div class="gh">${GROUPS[g]}</div>`;
     const items = BCT.filter(t => t.g === g), sel = items.findIndex(q => q.k === BCMODE.k);
@@ -761,8 +760,8 @@ function draw() {
   for (const L of C.loads) for (const [, , q] of L.points || []) { const c = proj(q); arrows += `<circle cx="${c[0]}" cy="${-c[1]}" r="5" fill="#cc071e" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" pointer-events="none" style="r:${0.006 * diag}px"/>` + arrow(q, loadDir(L, [0, 0, 1]), true); }
   for (const L of C.loads) for (const [, , a, b] of L.lines || []) { arrows += seg(a, b, "#cc071e", 3.5); for (const f of [0.25, 0.5, 0.75]) arrows += arrow(a.map((v, i) => v + f * (b[i] - v)), loadDir(L, [0, 0, 1]), L.type === "displacement"); }
   for (const sp of C.supports) if (sp.line) arrows += seg(sp.line[0], sp.line[1], "#00549f", 4);
-  // a supported edge on top of everything, also where it lies under another piece (user, 28 Nov 2026, the L-profile edges of the last E
-  // row under the boundary pieces: "it is not being shown"): a thick line, and a pin (triangle) at its ends and middle when held in x, y, z
+  // a supported edge on top of everything, also where it lies under another piece (the L-profile edges of the last E
+  // row under the boundary pieces): a thick line, and a pin (triangle) at its ends and middle when held in x, y, z
   for (const sp of C.supports) { if (!sp.edge) continue; const sol = G.solids.find(x => x.index === sp.module); if (!sol) continue;
     const A = sol.X[sp.edge[0]], B = sol.X[sp.edge[1]]; arrows += seg(A, B, "#00549f", 6);
     if (["x", "y", "z"].every(d => (sp.directions || []).includes(d))) for (const f of [0, 0.5, 1]) { const c = proj(A.map((v, k) => v + f * (B[k] - v))), r = 0.012 * diag;
@@ -914,7 +913,7 @@ function lineClick(m, fi, x, y) { const q = pickOnFacet(m, fi, x, y); if (!q) re
   linePieces(a.p, b.p).then(addLines).catch(e => { $("lnnote").innerHTML = `<span class="bad">${e.message}</span>`; draw(); }); }
 
 // ---- inputs, case JSON, tables ----------------------------------------------------------------
-// the heights z [mm] of the textile layers typed in the z field (user, 28 Nov 2026: "define more than one layer along the thickness"):
+// the heights z [mm] of the textile layers typed in the z field:
 // the numbers inside the plate 0 < z < h, sorted; an empty field = none (the n_L layers evenly through h)
 function zLayers() { const h = +$("h").value; return ($("zL").value || "").split(/[,;\s]+/).map(Number).filter(z => isFinite(z) && z > 0 && z < h).sort((a, b) => a - b); }
 function homog() { const M = C.material, h = C.parameters.h; const Vf = M.include ? M.n_layers * (M.A_warp / M.l_x + M.A_weft / M.l_y) / h : 0;
@@ -969,9 +968,9 @@ function solverCell(v) {     // the element as a coloured tag, then the linear s
 }
 function hms(sec) { sec = Math.round(sec); return `${Math.floor(sec / 3600)}h${String(Math.floor(sec % 3600 / 60)).padStart(2, "0")}m${String(sec % 60).padStart(2, "0")}s`; }
 function isNL() { return C.analysis && C.analysis.law !== "linear"; }
-// the mesh list (user, 29 Nov 2026: "the diferent types of mesh should be available in the list in the WB-workflow"): every element
+// the mesh list: every element
 // of the solver as the tags of the results (fesolver/curves.solver_of), the mesher, tips, rule and profile of each
-const MESHTYPE = {tet10: {mesher: "gmsh", tips: "split"}, tet10t: {mesher: "gmsh", tips: "wedge", profile: "tailored"},   // tet10t: user 29 Nov 2026, "can we also have the tailored version of the tet?" hex20r: {mesher: "swept", tips: "split", n_gauss: 2}, hex20w: {mesher: "swept", tips: "wedge", n_gauss: 2},
+const MESHTYPE = {tet10: {mesher: "gmsh", tips: "split"}, tet10t: {mesher: "gmsh", tips: "wedge", profile: "tailored"},   // tet10t: the tailored version of the TET10. hex20r: {mesher: "swept", tips: "split", n_gauss: 2}, hex20w: {mesher: "swept", tips: "wedge", n_gauss: 2},
   hex20: {mesher: "swept", tips: "split", n_gauss: 3}, hex27: {mesher: "swept27", tips: "split", n_gauss: 3}, hex27w: {mesher: "swept27", tips: "wedge", n_gauss: 3},
   hex27t: {mesher: "swept27", tips: "wedge", n_gauss: 3, profile: "tailored"}};
 function meshTypeOf(c) { if (c.mesh_profile === "tailored") return (c.element === "TET10" || c.mesher === "gmsh") ? "tet10t" : "hex27t"; const m = mesherOf(c), w = c.tips === "wedge";
@@ -979,15 +978,14 @@ function meshTypeOf(c) { if (c.mesh_profile === "tailored") return (c.element ==
 function meshFix() {                                              // the joints matched/conforming need the Hex27 and vertical columns; the band the interface joint
   const T = MESHTYPE[$("mesher").value] || MESHTYPE.tet10, h27 = T.mesher === "swept27", tet = T.mesher === "gmsh";
   // conforming: Hex27, or TET10 cut from the conforming Hex27 (29 Nov 2026); matched: Hex27 only. The standard for an assembly is
-  // conforming (user, 29 Nov 2026: "all meshs of the assemblies should be conforming"): chosen when the case names no joint
+  // conforming: chosen when the case names no joint
   [...$("meshjoint").options].forEach(o => o.disabled = o.value === "matched" ? !h27 : o.value === "conforming" ? !(h27 || tet) : false);
   if (!C.joint && isAssembly() && (h27 || tet)) $("meshjoint").value = "conforming";
   if ($("meshjoint").selectedOptions[0] && $("meshjoint").selectedOptions[0].disabled) $("meshjoint").value = "interface";
   const j = $("meshjoint").value; if (j !== "interface") $("meshsweep").value = "vertical";
   $("meshsweep").disabled = j !== "interface"; $("meshband").disabled = j !== "interface"; if (j !== "interface") $("meshband").value = "0";
   $("meshholesbox").hidden = j !== "conforming";
-  // single module or assembly (user, 29 Nov 2026: "the mesh part needs to identify if i have an assembly or a single module, and make the
-  // options for these two available"): the joint and its holes for an assembly only, the web where the geometry has one
+  // single module or assembly: the joint and its holes for an assembly only, the web where the geometry has one
   const asm = isAssembly(), web = (G.solids || []).some(q => q.type === "W"), quarter = !!(G.quarter || C.module_quarter || (C.real && C.real.quarter) || C.symmetry);
   const nb = (G.solids || []).filter(q => q.type !== "W").length, nbolt = (G.bolts || []).length;
   $("meshjointbox").hidden = !asm; if (!asm) { $("meshjoint").value = "interface"; $("meshholesbox").hidden = true; $("meshband").disabled = false; }
@@ -996,7 +994,7 @@ function meshFix() {                                              // the joints 
     : `<b>${quarter ? "module quarter" : "single module"}</b>${web ? " with its web" : ""}: the mid-span band${web ? " and the web" : ""}`; }
 function designDiff() { const K = ["a", "b", "c", "e_x", "e_y", "gamma", "h"], P = C.parameters || {}, Q = G.parameters || {};   // the geometry is stale when a
   return K.some(k => Math.abs((+P[k] || 0) - (+Q[k] || 0)) > 1e-9); }                                                                      // design value differs (other keys: the case's)
-function meshSketch() {                                          // the two numbers of the mesh drawn (user, 29 Nov 2026: "illustrate it"): a strip of the plate in
+function meshSketch() {                                          // the two numbers of the mesh drawn: a strip of the plate in
   const el = $("meshsketch"); if (!el) return;                    // section (thickness h, n elements) and in plan (l_e, the rovings at their spacing s)
   const h = +(C.parameters || {}).h || 15, n = Math.max(1, Math.round(+$("meshlayers").value || 1)), le0 = Math.max(1, +$("le").value || 20);
   const M = C.material || {}, s = Math.min(+M.l_x || 12.7, +M.l_y || 12.7), T = MESHTYPE[$("mesher").value] || MESHTYPE.tet10, tl = T.profile === "tailored";
@@ -1048,8 +1046,7 @@ function lawUI() {                                                // what the co
   lsRender();
   const sb = document.querySelector("#subnav button.active"); if (sb) showSub(sb.dataset.sub);
 }
-// ---- the Solver tab (user, 19 Nov 2026: "add a solver tab in the setup of the simulation, where i can choose the solver and load steps and
-// substeps, add a plot to visualize it"): the options of nonlinear.solve and the load steps, each to a share of the load in equal substeps
+// ---- the Solver tab: the options of nonlinear.solve and the load steps, each to a share of the load in equal substeps
 const SV0 = {method: "full", tangent: "secant", line_search: true, history: "implicit", criteria: "residual", bisections: 0, kernels: "numba", eig: "numpy", linsolve: "direct", mesher: "gmsh"};
 function svRead() { return {method: $("svmethod").value, tangent: $("svtangent").value, line_search: $("svls").checked, history: $("svhist").value, criteria: $("svcrit").value, bisections: Math.max(0, Math.round(+$("svbis").value || 0)), kernels: $("svkern").value, eig: $("sveig").value, linsolve: $("svlin").value, mesher: $("mesher").value === "swept" ? "swept" : "gmsh"}; }      // svmesh mirrors the Mesh tab; nlrun reads the case's "mesher"
 function svWrite(o) { o = Object.assign({}, SV0, o || {}); $("svmethod").value = o.method; $("svtangent").value = o.tangent; $("svls").checked = !!o.line_search; $("svhist").value = o.history; $("svcrit").value = o.criteria; $("svbis").value = o.bisections; $("svkern").value = o.kernels; $("sveig").value = o.eig; $("svlin").value = o.linsolve; $("svmesh").value = $("mesher").value || "gmsh"; }
@@ -1092,7 +1089,7 @@ function lsPlot(L, W) { const svg = $("lsplot"); if (!svg) return; const Wd = Ma
      + `<text x="14" y="${(mt + H - mb) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 14 ${(mt + H - mb) / 2})">${W ? "imposed displacement w [mm]" : "load [% of the full load]"}</text>`;
   svg.setAttribute("viewBox", `0 0 ${Wd} ${H}`); svg.setAttribute("height", H); svg.innerHTML = g; }
 function showSub(k) {                                             // one sub-tab of the simulation at a time; boundary conditions and loads share the selection
-  if (k === "loads") k = "bc";                                     // the loads are in the boundary conditions (user, 19 Nov 2026)
+  if (k === "loads") k = "bc";                                     // the loads are in the boundary conditions
   CUR_SUB = k; setTimeout(() => { if (typeof bcPalette === "function") bcPalette(); }, 0);
   document.querySelectorAll("#subnav button").forEach(b => b.classList.toggle("active", b.dataset.sub === k));
   document.querySelectorAll("#page-pre [data-sub]").forEach(e => { if (e.tagName === "BUTTON") return; const on = e.dataset.sub.split(" ").includes(k); e.hidden = !on || (e.id === "boltpanel" && !BOLTED.includes($("kind").value)); });
@@ -1774,8 +1771,8 @@ def geometry_json(kind="TMSE", parameters=None, assembly=None, web=None, real=No
             from .geometry import extra_solids
             solids = solids + extra_solids(extra, n_mod)
     pairs = touching_facets(solids)
-    if real:                                                     # the bolts of the tested stacking, as run_case and nlrun build them (user, 28 Nov 2026:
-        from .real_assembly import case_bolts                    # "you need to add the bolts looks like the assembly has no bolts": the page drew none)
+    if real:                                                     # the bolts of the tested stacking, as run_case and nlrun build them
+        from .real_assembly import case_bolts
         bolts = case_bolts(dict(real=real, tie="contact" if (tie == "contact" or kind.endswith("B")) else tie), solids)
         for s_ in solids:
             s_.pop("package_bolts", None)                         # the bolt records live in ``bolts``, not in every solid of the page

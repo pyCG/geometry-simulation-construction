@@ -1,8 +1,5 @@
 """F-w files of the linear elastic DoE, a Gaussian-process surrogate on them, and Bayesian optimisation on the surrogate.
 
-User, 24 Nov 2026: "create a folder and save one file for each design and then train the bayesian optimization on it as surrogate";
-"i just want f-w, not a full field".
-
 1. Files (write_fw_files). One JSON per DoE row in runs/surrogate/fe_elastic/fw/<set>_<uid>.json: the design (the 13 variables of
    wbpipe.doe and the thickenings as the FE model built them), the scalars of the run and its force-deflection curve:
        k      stiffness [kN/mm], slope between the two linear steps

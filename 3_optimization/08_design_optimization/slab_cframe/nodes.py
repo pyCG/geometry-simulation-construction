@@ -1,5 +1,4 @@
-"""slab_cframe/nodes.py - the slab comparison of 12_MDO as cframe nodes (user, 2026-11-15: "create the slab_comparison app, using the cframe
-interface").
+"""slab_cframe/nodes.py - the slab comparison of 12_MDO as cframe nodes.
 
 The data come from scripts/slab_app.py, the functions the anywidget page of notebooks/slab_comparison.ipynb calls, and from slab_runs and
 slab_compare; this package only draws them. One run is open at a time (slab_app keeps it module-wide and in runs/active.txt, shared with the

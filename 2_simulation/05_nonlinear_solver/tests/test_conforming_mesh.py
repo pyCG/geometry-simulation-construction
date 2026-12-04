@@ -1,5 +1,4 @@
-"""The conforming mesh across the symmetric waterbomb (fesolver/conforming_mesh.py, 29 Nov 2026; user: "i want conforming mesh all
-across the symmetric waterbomb") on the WB1.0 2 x 2 assembly quarter (package stacking, flat c, 16 bolts):
+"""The conforming mesh across the symmetric waterbomb (fesolver/conforming_mesh.py, 29 Nov 2026) on the WB1.0 2 x 2 assembly quarter (package stacking, flat c, 16 bolts):
 
   pairs       every contact facet of every piece lies on a facet of E (A1), F = T_i^-1 T_j maps region j onto region i exactly,
               all maps of the quadrant are one point reflection rho about the quadrant's centre
@@ -149,8 +148,7 @@ def test_recorded_topology_reproduces_the_base(pu_mesh):
 
 
 def test_wb20_unit_conforming_hex27_and_tet10():
-    """The WB2.0 periodic unit quarter on the conforming joint (user, 29 Nov 2026: "all meshs of the assemblies should be conforming",
-    "use the c_flat"): c = c_flat, the free pockets of the second pass in triangles (swept_mesh.assign_intervals), and the TET10 cut of
+    """The WB2.0 periodic unit quarter on the conforming joint: c = c_flat, the free pockets of the second pass in triangles (swept_mesh.assign_intervals), and the TET10 cut of
     the conforming Hex27 with the paired diagonals alike: every slave node has its master at the same point, and every TRI6 face of a
     contact its twin on the other body."""
     import json

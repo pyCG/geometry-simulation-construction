@@ -1,6 +1,5 @@
 """The module FLAT_MODULE_005 with M7 for a material of the user's choice, against ATENA's monitor (notebook
-cg_solver_fe, Section 5.5; user, 28 Oct 2026: "for the M7 and the module, give me the option to change the
-material and rerun the model and compare to the WCCM10").
+cg_solver_fe, Section 5.5).
 
 run(mat, steps=30, recalculate=False): the module through run_flat_module.py mat=m7cal with the flags E= ft= fc= Gf= Er=
 fru= (the concrete through module_calibration.m7_constants: k1 and c17 so that the uniaxial peaks are f_t and f_c,
@@ -10,8 +9,7 @@ of the values; read unless recalculate=True or no cache; a cache older than the 
 compare(mat, steps=30): ATENA and this run with its split, the ratio to ATENA, and a table of every cached run.
 mat["law"] = "c2": Cementitious2 instead of M7 (run_flat_module.py mat=c2cal, the same flags).
 campaign(mats, steps=30, procs=4): the modules FLAT_MODULE_001 to 006 (MODULES holds their cache keys) for each material, in
-parallel; campaign_plot(mats): one plot per module against ATENA's monitor (user, 29 Oct 2026: "run WCCM1 up to 10,
-for Cem2 and M7 and compare with ATENA. 1 plot for each WCCM" / "run 6 distinct modules, add the 12"). The runs keep their
+parallel; campaign_plot(mats): one plot per module against ATENA's monitor. The runs keep their
 snapshots (flag snap: displacements and broken pieces per step) for failure_study."""
 import json, os, subprocess, sys, time
 from pathlib import Path

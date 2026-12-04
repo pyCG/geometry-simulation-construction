@@ -1,5 +1,4 @@
-"""Predefined simulations of the structural page: the modules and assemblies that were tested or modelled, ready to solve
-(user, 16 Nov 2026: "did you set the WB1.0 and WB2.0 ... as predefined simulations? so i can analyse it directly").
+"""Predefined simulations of the structural page: the modules and assemblies that were tested or modelled, ready to solve.
 
 Every preset is a case of ``fesolver.run`` / ``fesolver.nlrun`` built from the geometry of the package, so the lines and
 facets it names are found on the solids of these parameters, not typed. The material is given twice: in the keys of the
@@ -16,7 +15,7 @@ same JSON opens on the page and runs from the command line. The sources of every
                  line y = 0: on the web top (its faces, the plate covers the 15 mm) and, the ridge being an edge, on four lines 2.7 mm beside the ridges
                  (|x| 165 to 350). Concrete and rovings of the deck. The module of the package has 0.2 L (1.8 %) more concrete
                  than the deck's at the lateral facets near the ends (the deck's ridge ends of the STEP), not modelled.
-  wb20_module    WB2.0, one module (E), no web (user, 16 Nov 2026), with the supports and the load of the ATENA deck of the WCCM
+  wb20_module    WB2.0, one module (E), no web, with the supports and the load of the ATENA deck of the WCCM
                  run 000 (the WB2.0 module, atena/WCCM2026_runs): the support lines y = +-342.65 on the lower facets fixed in x,
                  y, z, and u_z on the four facets of the load band (z 84.27, |y| <= 20, |x| >= 80.03), 30 steps of 0.6 mm.
                  The WB2.0 module alone has no neighbour and so no bolt holes: TMSE. Concrete and rovings of the final
@@ -44,8 +43,7 @@ OUT = HERE.parent / "cases" / "predefined"
 
 WB10 = dict(a=250.0, b=403.75, c=161.25, e_x=71.5, e_y=0.0, gamma=0.583, h=15.0)       # WB1.0.stp, presets/WB1.0.json
 WB20 = dict(a=120.0, b=330.0, c=120.0 / (1.0 + math.sin(0.524)), e_x=40.0, e_y=20.0, gamma=0.524, h=15.0)   # WB2.0/wb20_parameters.json
-# c = c_flat(a, gamma) = a / (1 + sin gamma) = 79.981 mm, not the recorded 80 mm (user, 29 Nov 2026: "use the c that match exactly",
-# "use the c_flat"): with c = 80 the WB2.0 module is 0.019 mm off flat, every placement of the assembly turns the vertical by 0.006 deg
+# c = c_flat(a, gamma) = a / (1 + sin gamma) = 79.981 mm, not the recorded 80 mm: with c = 80 the WB2.0 module is 0.019 mm off flat, every placement of the assembly turns the vertical by 0.006 deg
 # and drops 0.02 mm, and the conforming joint (the standard for assemblies) cannot share one plan; the record keeps the built 80
 
 #: WB1.0 deck (wb_module.inp): concrete E, nu, f_t, f_c, G_F; rovings 1.85 mm2 (y, warp) and 0.67 mm2 (x, weft), E_r, f_ru
@@ -60,7 +58,7 @@ LAW_TAG = {"c2": "Cem2", "m7": "M7", "linear": "linear"}                        
 SOURCES = {
     "wb10_module_quarter_tailored": "as wb10_module_quarter; mesh: fesolver/tailored_mesh.py (28 Nov 2026)",
     "wb20_module_tailored": "as wb20_module; mesh: fesolver/tailored_mesh.py (28 Nov 2026)",
-    "wb10_assembly_Lprofile": "as wb10_assembly; supports: the outer bottom edges of the last row of E modules, pinned (user, 28 Nov 2026)",
+    "wb10_assembly_Lprofile": "as wb10_assembly; supports: the outer bottom edges of the last row of E modules, pinned",
     "wb10_assembly": "geometry WB1.0.stp and wb10_parameters.json (the measured neighbour), fesolver/real_assembly.py; test setup 90_Papers/01_JP_Design/nc_review (make_test_setup.py); tests 09_Experimental/WB1.0/Assembly WB_1, WB_2",
     "coupon_tension": "coupon_jobs.DEFAULTS (outputs/tension_calibration.py), runs in calibration/WB2.0-LC3/coupon_jobs/",
     "coupon_bending": "coupon_jobs.DEFAULTS (outputs/tension_calibration.py), runs in calibration/WB2.0-LC3/coupon_jobs/",
@@ -129,8 +127,7 @@ def wb10_module(law="c2"):
 
 
 def wb10_module_quarter(law="c2"):
-    """wb10_module on its quarter x >= 0, y >= 0 (user, 25 Nov 2026: "I want the perfect module, not an imperfect one, to break
-    the symmetry, you can run a quarter symmetry on the single module"): the perfect geometry, the same deck supports and load
+    """wb10_module on its quarter x >= 0, y >= 0: the perfect geometry, the same deck supports and load
     where they fall in the quarter (support line y = 286.4 for x 0 to 259.6, the valley edge 0 to 71.5 held in x and y, the ridge
     line x 165 to 350 at y = 2.7, the web top), u_x = 0 on every facet in x = 0 and u_y = 0 on every facet in y = 0 (module and
     web), the curve the reaction times 4 (``symmetry.factor``). The quarter keeps the deformation symmetric: the four cracks
@@ -186,7 +183,6 @@ def wb20_module(law="c2"):
 
 REAL_WB10 = dict(t_pad=8.0, web_top=144.6, quarter=True)                       # the tested stacking (fesolver.real_assembly), a quarter of it
 F_P_WB10 = 5000.0      # N per bolt: the torque of the test is not recorded; an M10 tightened with a spanner, about 10 Nm, F = T / (0.2 d) = 5 kN
-                       # (user, 17 Nov 2026: "what is missing maybe is the pre-stressing in the bolts")
 
 
 def _underside_lines(S, x0, x1, y, roles=("corner", "centre", "boundary")):
@@ -222,20 +218,17 @@ def wb10_assembly(law="c2", quarter=True, F_p=F_P_WB10, stacking="package", mesh
     """WB1.0, the assembly tests WB_1 and WB_2: the 2 x 2 assembly with the tested stacking (real lattice, 8 mm pads, webs of
     every piece), a line support along x under the outer trapezoids on each support axis (a band of 50 mm, the bearing plate) (y = centre +- 750, x = column axis
     +- 301, the bearing plates of the rig), and the load imposed on the web tops of the middle row (the centre module and its
-    two half pieces), where the beam lay on its mortar bed (user, 16 Nov 2026: "you dont need to model the rig, you can do a
-    line load and line support"). The corner modules rest on the pads in frictionless contact, each pad held by its two bolts,
+    two half pieces), where the beam lay on its mortar bed. The corner modules rest on the pads in frictionless contact, each pad held by its two bolts,
     pretensioned by F_p.
 
-    quarter (default; user, 17 Nov 2026: "simulate a quarter of it with symmetric boundary conditions, so it runs in a 1/4 of
-    the time"): the quarter x >= x_c, y >= y_c (real_assembly.build), u_x = 0 on every facet in the plane x = x_c and u_y = 0
+    quarter (default): the quarter x >= x_c, y >= y_c (real_assembly.build), u_x = 0 on every facet in the plane x = x_c and u_y = 0
     on every facet in y = y_c, the support line y_c + 750 on z (both lines are rollers then); the curve is its reaction times
     4 (``symmetry.factor``). Without quarter: the whole assembly, pinned at y_c - 750 and a roller at y_c + 750.
 
-    stacking "package" (user, 18 Nov 2026: "remove the pad, and use the extruded version with h, so the module is
-    compatible"): the TMSB sheets extruded by h along z at the package's lattice, the corner modules directly on the lower
+    stacking "package": the TMSB sheets extruded by h along z at the package's lattice, the corner modules directly on the lower
     pieces (no pad), one conforming mesh of all bodies (mesh.mesh_conforming); the name gets "_nopad".
 
-    load "line" (user, 18 Nov 2026: "the load should be continuous along the module width in the middle"): besides the web
+    load "line": besides the web
     tops, the imposed displacement also on the ridges of the middle row where they cross the midspan line y = y_c (the
     mortar bed under the beam along the whole width), the nodes within load_band / 2 of that line; the name gets "_line".
 
@@ -296,17 +289,14 @@ def wb10_assembly(law="c2", quarter=True, F_p=F_P_WB10, stacking="package", mesh
 
 
 def wb10_assembly_Lprofile(law="c2", quarter=True, **kw):
-    """wb10_assembly on L-profiles (user, 28 Nov 2026: "an assembly quarter of WB1.0, but with the supports not in the normal of the facet,
-    but as if the structure was supported at its most outter edges on top of an L-profile? bloking xyz movement, but allowing rotation").
+    """wb10_assembly on L-profiles.
 
-    The bearing strips under the outer trapezoids go; the assembly rests instead on the E modules of the last row at each end of the span
-    (user, same day: "you need to select the it on the module under, not the one on top, it would be the last row of E modules and support
-    on the E edges"): the edges of those E modules at their outer end (largest y; smallest y too for the whole assembly) on their lowest
+    The bearing strips under the outer trapezoids go; the assembly rests instead on the E modules of the last row at each end of the span: the edges of those E modules at their outer end (largest y; smallest y too for the whole assembly) on their lowest
     level (smallest z), the bottom strips where the module would sit on the horizontal leg of an L-profile across x. Every node of these
     edges is held in x, y and z; a line of solid nodes held in all three directions still turns about the line, so the support is a pin.
     The quarter keeps only its outer end (the other end is the mirror). Everything else (stacking, bolts, interface, symmetry planes,
     load on the web tops, material, mesh) is wb10_assembly, so the two differ only by the
-    supports. Not run yet (user: "dont run them, just build and add them, so I can check the boundary conditions first")."""
+    supports. Not run yet."""
     from . import real_assembly as ra
     from .constraints import edge_facets
     c = wb10_assembly(law=law, quarter=quarter, **kw)
@@ -351,7 +341,7 @@ def coupon(kind):
 
 
 def tailored(base):
-    """The case of ``base`` on the tailored mesh (fesolver/tailored_mesh.py, user 28 Nov 2026): Hex27, wedge tips, node planes at the
+    """The case of ``base`` on the tailored mesh (fesolver/tailored_mesh.py): Hex27, wedge tips, node planes at the
     textile layers, l_e a whole multiple of the roving spacing (the case's mesh_size snapped by the profile)."""
     def fn():
         c = base()

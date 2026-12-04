@@ -1,6 +1,4 @@
-"""The WB1.0 assembly as it was tested (WB_1, WB_2): the real stacking of the pieces, not the package's (user, 16 Nov 2026:
-"taking WB1.0 and its already calibrated module, can you simulate an assembly? like in the experiment", then, offered the
-package's lattice or the real one: "Build the real stacking first").
+"""The WB1.0 assembly as it was tested (WB_1, WB_2): the real stacking of the pieces, not the package's lattice.
 
 The package stacks its z-extruded sheets directly, so its diagonal neighbour sits at (509.6, 423.1) mm; the real modules have
 the 15 mm sheet normal to the facets and an 8 mm compensation pad between the stacked facets, and the bolt holes of
@@ -110,21 +108,19 @@ def build(params, grid=None, neighbour=None, t_pad=8.0, web_top=144.6, kind="TMS
 
     unit and quarter together: the quarter x >= 0, y >= 0 of the unit, symmetry planes x = 0 and y = 0 (26 Nov 2026).
 
-    unit (user, 24 Nov 2026: "a periodic assembly unit of WB1.0, it means it is the module + 4 quarters assembled to it"): the
+    unit: the
     package's unit assembly (geometry.UNIT, the ATENA unit of atena/export): the full module 0 ("centre", the lower piece) and
     the quarters of its four diagonal neighbours ("corner", resting on it in contact and bolted, as the corner modules of the
     2 x 2 on its centre module); one pitch of the lattice, the outline through the axes of the four neighbours. Each quarter
     keeps half of its module's xz web (UNIT_WEB). grid is not used.
 
-    quarter: only the quarter x >= x_c, y >= y_c of the 2 x 2 assembly, the mid-planes through the centre module's axes
-    (user, 17 Nov 2026: "simulate a quarter of it with symmetric boundary conditions"). The stacking is mirror-symmetric
+    quarter: only the quarter x >= x_c, y >= y_c of the 2 x 2 assembly, the mid-planes through the centre module's axes. The stacking is mirror-symmetric
     about both (to 0.11 mm, the corner drop), so the three pieces the planes cut become the package's quarter pieces at the
     same placement (QUARTER_TYPES), the rest of the quarter stays whole and every piece outside is left out; the cut pieces
     keep their share of the built webs (QUARTER_WEB: the centre module half of its 15 mm xz web). ``symmetry`` of the result
     gives the planes (x_c, y_c); the solids are numbered from 0 again, ``full_index`` the number in the full assembly.
 
-    stacking "package" (user, 18 Nov 2026: "remove the pad, and use the extruded version with h, so the module is
-    compatible, but without the pad"): the pieces stay at the package's lattice of the TMS sheets extruded by h along z,
+    stacking "package": the pieces stay at the package's lattice of the TMS sheets extruded by h along z,
     where the underside of a corner module lies in the plane of the top of each lower piece it rests on (the facets
     coincide, nothing overlaps), so there is no pad and no drop; the corner modules touch the lower pieces in frictionless
     contact (``interfaces``), the bolts go straight through both sheets (``bolts``)."""
@@ -151,8 +147,7 @@ def build(params, grid=None, neighbour=None, t_pad=8.0, web_top=144.6, kind="TMS
         b = np.asarray(s["transform"][1], float)
         _move(s, [b[0] * (k[0] - 1), b[1] * (k[1] - 1), 0.0])
     symmetry = None
-    if quarter and unit:                       # the unit quarter (user, 26 Nov 2026: "all modules need to be simulated as quarters ...
-        # periodic unit quarter"): the quarter x >= 0, y >= 0 of the full module (the piece Q_ll of module_quarter_solids, half its
+    if quarter and unit:                       # the unit quarter: the quarter x >= 0, y >= 0 of the full module (the piece Q_ll of module_quarter_solids, half its
         # 15 mm xz web) and the corner quarter Q_ur that lies wholly in that quadrant; the planes x = 0 and y = 0 are the symmetry planes
         q = _unplace(assembly_solids(mod, kind, [[0, 1, 1, "Q_ll"]])[1])
         q.update(index=0, role="centre", web_build=QUARTER_WEB[1])
@@ -251,8 +246,7 @@ CATALOGUE = ("E", "V_l", "V_r", "H_u", "H_l", "Q_ur", "Q_ul", "Q_ll", "Q_lr")
 
 def package_quarter(mod, kind, instructions, quarter=True, centre=None, tol=1.0):
     """The package's own assembly (TMSEB or TMSB with the module's bolt_config, no pads, no webs) cut to its quarter x >= x_c,
-    y >= y_c with the bolts of the package, for the WB2.0 runs of the paper (user, 27 Nov 2026: "WB2.0 single module, WB2.0
-    periodic unit (module + 4 quarters), WB2.0 assembly as 2x2, and 2x3 TMSEB"; every model a quarter, user 26 Nov 2026). The
+    y >= y_c with the bolts of the package, for the WB2.0 runs of the paper (every model a quarter). The
     WB1.0 path (build: the measured holes of WB1.0.stp, pads, webs) stays as it was.
 
     The mid-planes go through the centre of the plan box (or ``centre``). A piece that lies wholly in the quarter stays, one that
@@ -470,8 +464,7 @@ def bolts(solids, record=None, d_b=10.0, d_head=17.0, h_head=6.5, tol=1e-3):
 
 
 def module_quarter_solids(mod, kind="TMS", web=None):
-    """The quarter x >= 0, y >= 0 of the single module, in the module's frame (user, 25 Nov 2026: "I want the perfect module, not
-    an imperfect one, to break the symmetry, you can run a quarter symmetry on the single module"): the package's quarter piece
+    """The quarter x >= 0, y >= 0 of the single module, in the module's frame: the package's quarter piece
     Q_ll (the centre module of the 2 x 2 cut by both mid-planes) moved back by its placement, so its points are those of the
     module where x, y >= 0 (_unplace: on its vertices to 1e-13 mm since 27 Nov 2026, before 0.027 mm off), and its web the half of the 15 mm xz web
     on its side (QUARTER_WEB). The case puts u_x = 0 on x = 0, u_y = 0 on y = 0 and doubles nothing else: the reaction

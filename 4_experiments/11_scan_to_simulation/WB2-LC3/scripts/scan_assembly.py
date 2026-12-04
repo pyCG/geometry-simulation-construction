@@ -1133,7 +1133,7 @@ def slab_network(n_x, n_y, series="E", names=None, sigma=None):
 
 
 # ===================================================================
-# placement by the facet centroids, and the overlaps it leaves (user 2026-11-23)
+# placement by the facet centroids, and the overlaps it leaves
 # ===================================================================
 #
 # The correction of _pass removes every overlap above TOL by a rigid motion, which can tilt a piece by several degrees to
@@ -1257,7 +1257,7 @@ def slab_overlaps(n_x, n_y, series="E", names=None, pose="facet", hv=None, hh=No
 
 
 # ===================================================================
-# elastic accommodation of the overlaps (user 2026-11-23: does the elasticity of a fabricated module allow the assembly)
+# elastic accommodation of the overlaps (does the elasticity of a fabricated module allow the assembly)
 # ===================================================================
 #
 # An overlap of depth delta at a point between pieces k and l is taken up elastically when both facets bend away by

@@ -1,5 +1,4 @@
-"""Design sensitivities of the FE response from the geometric parametrization X(p) (user, 29 Nov 2026: "use it", "it should be
-already integrated in the workflow"): the elastic range by direct differentiation (DDM), the whole F-w curve by central
+"""Design sensitivities of the FE response from the geometric parametrization X(p): the elastic range by direct differentiation (DDM), the whole F-w curve by central
 differences of fixed-topology runs (fesolver/param_run.py).
 
 What is differentiated
@@ -345,7 +344,7 @@ def normalised(p0, Q, dQ):
 
 # ─── the nonlinear curve ───────────────────────────────────────────────────────────────────────────────────────────────
 
-CONVERGED = 0.05        # tol of the runs (user: 5 %); a step at or below it is converged
+CONVERGED = 0.05        # tol of the runs (5 %); a step at or below it is converged
 
 
 def curve_of(meta, factor=1.0):

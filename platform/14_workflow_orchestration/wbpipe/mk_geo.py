@@ -1,7 +1,6 @@
 """The surrogate benchmark on M-k data: only the geometry varies, one textile layer.
 
-User, 24 Nov 2026: "try to use only a, b, gamma, h, e_x, e_y, 1 layer reinf, fixed", then "no, do it with m-K". So the data are not FE runs
-but the M-k section tool (wbpipe.mk_features) on the one-layer geometry DoE (wbpipe.doe_geo, CSV_1L): 6 sampled inputs a, b, gamma, h,
+The data are not FE runs but the M-k section tool (wbpipe.mk_features) on the one-layer geometry DoE (wbpipe.doe_geo, CSV_1L): 6 sampled inputs a, b, gamma, h,
 e_x, e_y; n_L = 1, n_E = 0, A_f = 1, s_W = s_F = 12.7 mm, h_e = h_t = 0 fixed (WB2.0); no self-weight, as the geometry DoE.
 Sets: reference 1 + screening 20 + fill 100 = 121 training, validation 25, test 25 (the noise rows repeat screening designs on other
 meshes; the M-k tool has no mesh, so they are left out).

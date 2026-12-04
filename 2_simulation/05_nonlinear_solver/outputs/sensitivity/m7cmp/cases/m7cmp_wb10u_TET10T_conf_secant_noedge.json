@@ -191,7 +191,7 @@
   "load_facets": 2
  },
  "title": "WB1.0 \u00b7 periodic unit quarter, conforming tailored TET10, M7, secant matrix (no valley edge support)",
- "note": "M7 secant vs consistent tangent (user, 29 Nov 2026: \"we can compare m7 secant and tangent\"): from tailoredcamp_wb10u_le40_conf_knn.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the secant matrix (the default). | No x,y edge support on the mid-span valley bottom (0,0,0)-(71.5,0,0): redundant with the x=0/y=0 symmetry planes (user, 29 Nov 2026: \"yes\" to rerunning without it). | tailored TET10 (user, 29 Nov 2026: \"run the WB1.0 with the new tet and hex conforming ... compare both with experiments, using m7\"): element TET10, the rest as m7cmp_wb10u_secant_noedge, the conforming Hex27 cut with the paired diagonals alike Holes: hole_mesh \"graded\" (user, 29 Nov 2026: \"they still have the O around\", asked: \"Keep hole, no ring\").",
+ "note": "M7 secant vs consistent tangent: from tailoredcamp_wb10u_le40_conf_knn.json, analysis.law m7, band_max 26.5 mm (no M7 fit of the WB1.0 concrete at bands >= 27.8 mm), the secant matrix (the default). | No x,y edge support on the mid-span valley bottom (0,0,0)-(71.5,0,0): redundant with the x=0/y=0 symmetry planes; rerun without it. | tailored TET10: element TET10, the rest as m7cmp_wb10u_secant_noedge, the conforming Hex27 cut with the paired diagonals alike Holes: hole_mesh \"graded\".",
  "mesh_profile": "tailored",
  "joint": "conforming",
  "conforming_plan": [

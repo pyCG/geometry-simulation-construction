@@ -1,5 +1,4 @@
-"""The structural level of nonlinear.solve on the device (user, 23 Nov 2026: "You need to optimize the whole solver and structure to run
-only on GPU"). Switch FE_DEVICE=gpu; the default (FE_DEVICE unset or "cpu") is the code of before, unchanged.
+"""The structural level of nonlinear.solve on the device. Switch FE_DEVICE=gpu; the default (FE_DEVICE unset or "cpu") is the code of before, unchanged.
 
 Stage 1 (this file). With cuDSS the linear algebra of the WB1.0 module run was 7 % of the run; the rest was the CPU work around it:
 the strains at the integration points, the internal force, the element matrices B^T D B, their scatter into the 3 x 3 blocks of

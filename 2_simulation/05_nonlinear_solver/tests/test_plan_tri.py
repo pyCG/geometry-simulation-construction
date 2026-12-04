@@ -1,5 +1,4 @@
-"""The triangle plan and the graded bolt holes (user, 29 Nov 2026: "remove the O ring, it is destroying the mesh", "they still have the O
-around" (asked: "Keep hole, no ring") and "the parametrized mesh should look like similar the tetmesh from gmesh, it was well organized"):
+"""The triangle plan and the graded bolt holes (a hole without a ring, the look of a Gmsh tetrahedral mesh):
 
   triangulate   every line piece an edge, the triangles tile the region, isotropic (smallest angle, radius ratio), graded at a centre
   module plan   the WB1.0 unit quarter's plan in triangles: N = rho(N) on Omega' exactly, no flat triangle

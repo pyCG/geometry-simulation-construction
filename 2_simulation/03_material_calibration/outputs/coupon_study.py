@@ -1,5 +1,4 @@
-"""The WB2.0 coupons with M7 for rovings of the user's choice, against the tests (notebook cg_solver_fe, Section 5.6;
-user, 28 Oct 2026: "with these values of reinforcement, simulate the tension and 3pbt coupon").
+"""The WB2.0 coupons with M7 for rovings of the user's choice, against the tests (notebook cg_solver_fe, Section 5.6).
 
 The concrete is that of mat (f_t, f_c, G_F, the M7 constants through module_calibration.m7_constants as for the
 module) with E 33 500 MPa of the prisms; without f_t in mat, the coupons' M7 of record (outputs/point_identification.json,
